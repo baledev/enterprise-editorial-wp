@@ -1,0 +1,45 @@
+name: Feature
+description: Satu unit pekerjaan dengan acceptance criteria yang bisa diverifikasi
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Satu Issue = satu branch = satu PR. Acceptance criteria harus bisa dicentang
+        oleh reviewer, bukan sekadar "fitur berjalan".
+  - type: textarea
+    id: context
+    attributes:
+      label: Konteks / masalah
+      description: Apa yang terjadi sekarang, dan kenapa perlu diubah?
+      placeholder: "Contoh: Campaign belum terdaftar sebagai CPT, sehingga tidak muncul di REST API..."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Yang dikerjakan
+      description: Perubahan konkret yang diharapkan dari PR ini.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Daftar kondisi yang harus terpenuhi. Tiap baris harus bisa diverifikasi.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Di luar cakupan
+      description: Hal yang sengaja tidak dikerjakan agar PR tetap kecil.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Catatan / referensi
+      description: Link dokumentasi, issue terkait, atau keputusan desain sebelumnya.

@@ -1,0 +1,60 @@
+# enterprise-editorial-wp
+
+Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan theme klasik [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
+
+## Prasyarat
+
+| Tool | Versi minimum | Catatan |
+| --- | --- | --- |
+| Node.js | 20 | CI memakai 24 |
+| npm | 10 | |
+| Composer | 2.x | untuk autoload + PHPCS |
+| Docker | — | `wp-env` menjalankan WordPress di container |
+| PHP | 8.2 | disediakan `wp-env`; hanya perlu di host bila menjalankan Composer di luar container |
+
+## Setup
+
+```bash
+npm ci
+(cd plugins/pulsetech-core && composer install)
+npm run env:start
+```
+
+`composer install` **wajib** dijalankan: `plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `pulsetech-core.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini plugin fatal saat diaktifkan.
+
+Setelah environment menyala:
+
+- Situs: <http://localhost:8888>
+- Admin: <http://localhost:8888/wp-admin> — `admin` / `password`
+- WP-CLI: `npm run wp -- <perintah>` (contoh: `npm run wp -- plugin list`)
+
+## Perintah
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run env:start` | Nyalakan environment |
+| `npm run env:stop` | Matikan environment |
+| `npm run wp -- <cmd>` | Jalankan WP-CLI di container |
+| `npm run test` | Placeholder — belum ada test suite (selalu `exit 1`) |
+| `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `PHPCompatibilityWP`) |
+| `cd plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
+| `npx wp-scripts lint-js --no-error-on-unmatched-pattern` | ESLint |
+
+Perintah lint di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
+
+## Struktur
+
+```text
+.github/                   CI + template issue/PR
+plugins/pulsetech-core/
+  PostTypes/               CPT: guest_author, campaign
+  Taxonomies/              Taxonomy: topic
+  src/                     Bootstrap plugin (PSR-4)
+  pulsetech-core.php       Entry point plugin
+themes/pulsetech-theme/    Theme klasik minimal
+.wp-env.json               Konfigurasi environment lokal
+```
+
+## Kontribusi
+
+Alur lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md). Ringkasnya: satu tiket → satu branch → satu PR. `main` hanya menerima merge lewat PR dengan dua status check hijau.
