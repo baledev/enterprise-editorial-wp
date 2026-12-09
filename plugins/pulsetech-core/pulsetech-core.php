@@ -4,6 +4,8 @@
  * Description: Business logic: CPT, taxonomy, REST, cache.
  * Version: 0.1.0
  * Requires PHP: 8.2
+ *
+ * @package PulseTech_Core
  */
 
 namespace PulseTech\Core;
