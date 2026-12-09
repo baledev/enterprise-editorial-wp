@@ -1,0 +1,21 @@
+# Dependencies
+/vendor/
+**/vendor/
+/node_modules/
+**/node_modules/
+
+# Build output
+/build/
+**/build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# wp-env overrides
+.wp-env.override.json
+
+# Logs and OS/editor files
+*.log
+.DS_Store

@@ -1,0 +1,14 @@
+{
+  "core": null,
+  "phpVersion": "8.2",
+  "plugins": [
+    "./plugins/pulsetech-core",
+    "https://downloads.wordpress.org/plugin/query-monitor.latest-stable.zip"
+  ],
+  "themes": ["./themes/pulsetech-theme"],
+  "config": {
+    "WP_DEBUG": true,
+    "SCRIPT_DEBUG": true,
+    "WP_ENVIRONMENT_TYPE": "local"
+  }
+}
