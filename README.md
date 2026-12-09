@@ -1,6 +1,6 @@
 # enterprise-editorial-wp
 
-Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan theme klasik [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
+Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan block theme [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
 
 ## Prasyarat
 
@@ -21,6 +21,13 @@ npm run env:start
 ```
 
 `composer install` **wajib** dijalankan: `plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `pulsetech-core.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini plugin fatal saat diaktifkan.
+
+Aktifkan theme dan set jumlah artikel per halaman arsip:
+
+```bash
+npm run wp -- theme activate pulsetech-theme
+npm run wp -- option update posts_per_page 12
+```
 
 Setelah environment menyala:
 
@@ -49,9 +56,10 @@ Perintah lint di atas sama persis dengan yang dijalankan CI ([`.github/workflows
 plugins/pulsetech-core/
   PostTypes/               CPT: guest_author, campaign
   Taxonomies/              Taxonomy: topic
-  src/                     Bootstrap plugin (PSR-4)
+  src/                     Bootstrap plugin dan aturan editor (PSR-4)
   pulsetech-core.php       Entry point plugin
-themes/pulsetech-theme/    Theme klasik minimal
+themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
+docs/                      Arsitektur dan design system
 .wp-env.json               Konfigurasi environment lokal
 ```
 
