@@ -1,0 +1,29 @@
+/* Only what theme.json cannot express. Values come from --wp--* variables. */
+
+.pulsetech-card-grid {
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width)), 1fr));
+}
+
+.pulsetech-card-grid > li {
+	margin-block: 0;
+}
+
+.wp-block-post-title a {
+	text-decoration: none;
+}
+
+.wp-block-post-title a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+:where(.wp-block-post-featured-image img) {
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+/* Block gap lands on the template part wrapper, which theme.json cannot target. */
+footer.wp-block-template-part {
+	margin-block-start: 0;
+}
