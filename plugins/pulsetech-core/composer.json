@@ -18,6 +18,10 @@
         "wp-coding-standards/wpcs": "^3.4",
         "phpcompatibility/phpcompatibility-wp": "^2.1"
     },
+    "scripts": {
+        "lint": "phpcs",
+        "lint:fix": "phpcbf"
+    },
     "autoload": {
       "psr-4": {
         "PulseTech\\Core\\": "src/"

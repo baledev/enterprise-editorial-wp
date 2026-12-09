@@ -1,10 +1,24 @@
 <?php
+/**
+ * Plugin bootstrap.
+ *
+ * @package PulseTech_Core
+ */
+
 namespace PulseTech\Core;
 
 use PulseTech\Core\PostTypes\GuestAuthor;
 use PulseTech\Core\Taxonomies\Topic;
 
+/**
+ * Wires the plugin's components into WordPress.
+ */
 final class Plugin {
+	/**
+	 * Registers the plugin's hooks.
+	 *
+	 * @return void
+	 */
 	public function register(): void {
 		add_action( 'init', [ new GuestAuthor(), 'register' ] );
 		add_action( 'init', [ new Topic(), 'register' ] );
