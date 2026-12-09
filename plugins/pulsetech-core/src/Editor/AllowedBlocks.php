@@ -1,0 +1,53 @@
+<?php
+/**
+ * Editor block allowlist.
+ *
+ * @package PulseTech_Core
+ */
+
+namespace PulseTech\Core\Editor;
+
+/**
+ * Restricts which blocks can be used in articles.
+ */
+final class AllowedBlocks {
+	/**
+	 * Blocks available when editing a post.
+	 */
+	private const POST_BLOCKS = [
+		'core/paragraph',
+		'core/heading',
+		'core/image',
+		'core/list',
+		'core/list-item',
+		'core/quote',
+		'core/embed',
+		'core/columns',
+		'core/column',
+		'core/group',
+	];
+
+	/**
+	 * Registers the filter.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_filter( 'allowed_block_types_all', [ $this, 'filter' ], 10, 2 );
+	}
+
+	/**
+	 * Applies the allowlist to posts and leaves other editors untouched.
+	 *
+	 * @param bool|string[]            $allowed Allowed block types so far.
+	 * @param \WP_Block_Editor_Context $context Current editor context.
+	 * @return bool|string[]
+	 */
+	public function filter( $allowed, $context ) {
+		if ( ! empty( $context->post ) && 'post' === $context->post->post_type ) {
+			return self::POST_BLOCKS;
+		}
+
+		return $allowed;
+	}
+}
