@@ -6,11 +6,15 @@
 	background-color: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--ink);
 
-	> :first-child {
+	// The direct-child selectors cover posts still saved with the v1 markup,
+	// which has no body wrapper.
+	> :first-child,
+	> .pt-callout__body > :first-child {
 		margin-block-start: 0;
 	}
 
-	> :last-child {
+	> :last-child,
+	> .pt-callout__body > :last-child {
 		margin-block-end: 0;
 	}
 

@@ -27,6 +27,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 ├── CONTRIBUTING.md                 # Alur kerja tiket → branch → PR
 ├── docs/
 │   ├── architecture.md             # Dokumen ini
+│   ├── block-deprecations.md       # Aturan mengubah markup atau attribute block
 │   ├── design-brief.md             # Daftar nilai design token
 │   └── design-system.md            # Alasan keputusan desain
 ├── plugins/
@@ -153,6 +154,12 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** Source block berada di `plugins/pulsetech-core/blocks/src/`, di-build dengan `wp-scripts` ke `blocks/build/`, lalu didaftarkan oleh `Blocks\Registrar` dari setiap `block.json`.
 - **Alasan:** Konten tetap utuh saat theme diganti. Jika block didaftarkan theme, mengganti theme membuat block di post lama tidak dikenali editor, dan block dinamis tidak ter-render.
 - **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `blocks/build/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
+
+### ADR-009 — Perubahan markup block statis wajib disertai deprecation
+- **Status:** Accepted.
+- **Konteks:** Markup block statis tersimpan di dalam konten post. Jika hasil `save()` berubah, editor menandai block di post lama sebagai invalid.
+- **Keputusan:** Setiap perubahan `save()` atau attribute menambah entri `deprecated` pada block terkait, dengan tes manual di PR. Aturan lengkap di [block-deprecations.md](block-deprecations.md).
+- **Konsekuensi:** `deprecated.js` terus bertambah dan versi lama tidak dihapus. Konten lama baru berubah ke markup baru saat isinya diedit lalu disimpan, sehingga CSS harus tetap mendukung markup lama.
 
 ## 5. Status saat ini (catatan)
 

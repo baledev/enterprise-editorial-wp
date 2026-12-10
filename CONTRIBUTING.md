@@ -55,6 +55,7 @@ Satu folder per block di `plugins/pulsetech-core/blocks/src/<nama>/` berisi `blo
 
 - Package `@wordpress/*` yang di-import ditambahkan ke `devDependencies` di `package.json` root, agar ESLint bisa me-resolve-nya.
 - Block yang harus bisa dipakai di `post` ditambahkan ke daftar di `src/Editor/AllowedBlocks.php`.
+- Mengubah `save()` atau attribute block yang sudah ada wajib mengikuti [`docs/block-deprecations.md`](docs/block-deprecations.md).
 
 ## Menulis test
 
