@@ -13,6 +13,8 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
+import { clampPerPage, MAX_PER_PAGE, MIN_PER_PAGE } from './utils';
+
 // The default "edit" context is refused for users who cannot manage terms,
 // which would leave Authors with an empty list.
 const TOPIC_QUERY = { per_page: 100, context: 'view', _fields: 'id,name' };
@@ -90,11 +92,11 @@ export default function Edit( { attributes, setAttributes } ) {
 						<RangeControl
 							__next40pxDefaultSize
 							label={ __( 'Jumlah artikel', 'pulsetech-core' ) }
-							min={ 1 }
-							max={ 12 }
+							min={ MIN_PER_PAGE }
+							max={ MAX_PER_PAGE }
 							// A value typed in the code editor may be out of
-							// range; render.php applies the same limits.
-							value={ Math.min( 12, Math.max( 1, perPage ) ) }
+							// range.
+							value={ clampPerPage( perPage ) }
 							onChange={ ( value ) =>
 								setAttributes( { perPage: value ?? 6 } )
 							}
