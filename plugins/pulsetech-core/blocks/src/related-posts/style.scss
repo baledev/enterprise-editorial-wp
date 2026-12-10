@@ -1,0 +1,44 @@
+// Styles target .pt-related, not the block class: the editor preview nests the
+// server markup inside a second element carrying that class.
+// Same grid as .pulsetech-card-grid, for themes without it. :where() has no
+// specificity, so the theme's rule wins whatever the stylesheet order.
+:where(.pt-related) {
+	display: grid;
+	gap: var(--wp--preset--spacing--40, 1.5rem);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width, 18rem)), 1fr));
+}
+
+.pt-related {
+	padding: 0;
+	list-style: none;
+}
+
+.pt-related__item {
+	margin: 0;
+	background-color: var(--wp--preset--color--surface, transparent);
+	color: var(--wp--preset--color--ink, inherit);
+}
+
+.pt-related__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.pt-related__title {
+	margin-block: 0;
+	padding: var(--wp--preset--spacing--40, 1.5rem);
+	font-size: var(--wp--preset--font-size--large, 1.5rem);
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a:hover,
+	a:focus-visible {
+		text-decoration: underline;
+	}
+}

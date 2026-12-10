@@ -40,6 +40,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       │   │   ├── article-spotlight/ # pulsetech/article-spotlight (dynamic)
 │       │   │   ├── callout/        # pulsetech/callout (static, InnerBlocks)
 │       │   │   ├── hero-editorial/ # pulsetech/hero-editorial (static)
+│       │   │   ├── related-posts/  # pulsetech/related-posts (dynamic)
 │       │   │   └── topic-collection/ # pulsetech/topic-collection (dynamic)
 │       │   └── build/              # Hasil `npm run build`, tidak di-commit
 │       ├── src/                    # Kode ber-namespace PSR-4
@@ -171,7 +172,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 | Pertanyaan | Static | Dynamic |
 | --- | --- | --- |
 | Konten hanya ditulis editor, tanpa data eksternal? | ✅ Hero, Callout | |
-| Bergantung data yang berubah (post, term, user)? | | ✅ Spotlight, Topic Collection |
+| Bergantung data yang berubah (post, term, user)? | | ✅ Spotlight, Topic Collection, Related Posts |
 | Perlu cache atau query terkontrol di server? | | ✅ |
 | Struktur markup sering berubah? | Risiko deprecation | ✅ Lebih aman |
 
@@ -181,7 +182,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
-- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), dan `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, belum di-cache).
+- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, belum di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Test suite otomatis belum ada; `npm run test` masih placeholder.
 
