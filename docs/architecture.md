@@ -142,8 +142,8 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`.
-- **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal. `JS test` baru memblokir merge setelah ditambahkan ke required checks proteksi `main`.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
+- **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal.
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
 - **Status:** Accepted.
