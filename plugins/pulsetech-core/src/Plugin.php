@@ -7,6 +7,7 @@
 
 namespace PulseTech\Core;
 
+use PulseTech\Core\Blocks\Registrar;
 use PulseTech\Core\Editor\AllowedBlocks;
 use PulseTech\Core\PostTypes\GuestAuthor;
 use PulseTech\Core\Taxonomies\Topic;
@@ -25,5 +26,6 @@ final class Plugin {
 		add_action( 'init', [ new Topic(), 'register' ] );
 
 		( new AllowedBlocks() )->register();
+		( new Registrar( dirname( __DIR__ ) . '/blocks/build' ) )->register();
 	}
 }
