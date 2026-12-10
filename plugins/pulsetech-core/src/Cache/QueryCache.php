@@ -11,7 +11,7 @@ namespace PulseTech\Core\Cache;
  * Caches the post IDs a query returns, and drops them all when content changes.
  *
  * Every key carries the group's version, so bumping that version orphans all
- * entries at once; they then expire through their TTL. Without a persistent
+ * entries at once; they then expire after their lifetime. Without a persistent
  * object cache nothing outlives the request.
  */
 final class QueryCache {
@@ -62,10 +62,9 @@ final class QueryCache {
 	 *
 	 * @param array<int|string, mixed> $key_parts Every argument that changes the result.
 	 * @param callable                 $callback  Runs the query and returns post IDs.
-	 * @param int                      $ttl       Lifetime in seconds.
 	 * @return array<int>
 	 */
-	public function remember( array $key_parts, callable $callback, int $ttl = 300 ): array {
+	public function remember( array $key_parts, callable $callback ): array {
 		// Read before the callback runs: a change during the query then leaves
 		// the result under the old version.
 		$version = wp_cache_get_last_changed( self::GROUP );
@@ -78,7 +77,7 @@ final class QueryCache {
 
 		$ids = array_map( 'intval', $callback() );
 
-		wp_cache_set( $key, $ids, self::GROUP, $ttl );
+		wp_cache_set( $key, $ids, self::GROUP, 5 * MINUTE_IN_SECONDS );
 
 		return $ids;
 	}

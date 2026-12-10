@@ -118,6 +118,7 @@ final class ArticlesController {
 					$public_args + [
 						'posts_per_page' => $per_page,
 						'fields'         => 'ids',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and the matching IDs are cached by QueryCache.
 						'tax_query'      => [
 							[
 								'taxonomy' => 'topic',

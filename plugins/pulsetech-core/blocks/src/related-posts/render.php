@@ -28,11 +28,13 @@ $related = new WP_Query(
 		'post_status'            => 'publish',
 		'has_password'           => false,
 		'posts_per_page'         => 3,
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Excludes one ID, not a list that grows.
 		'post__not_in'           => [ $current_id ],
 		'no_found_rows'          => true,
 		'ignore_sticky_posts'    => true,
 		// The markup shows no terms; only a %category% permalink needs them.
 		'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed, and the query is limited to 3 posts without a total count.
 		'tax_query'              => [
 			[
 				'taxonomy'         => 'topic',
