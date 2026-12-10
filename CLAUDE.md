@@ -35,9 +35,9 @@ npm run wp -- <command>                           # WP-CLI inside the container
 (cd plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
 ```
 
-There are no test files yet and no PHP test runner; `npm run test` is a placeholder that always fails. Verify runtime behaviour in wp-env.
+Unit tests live in a `test/` folder inside the block and cover pure helpers only; `npm run test` is an alias for `test:unit`. There is no PHP test runner. Verify runtime behaviour in wp-env.
 
-CI (`.github/workflows/ci.yml`) has two required checks: `PHP lint` (`composer lint`) and `JS lint` (`npm run lint:js` followed by `npm run build`).
+CI (`.github/workflows/ci.yml`) has two required checks: `PHP lint` (`composer lint`) and `JS lint` (`npm run lint:js` followed by `npm run build`). A third job, `JS test` (`npm run test:unit`), runs on every PR but is not a required check.
 
 ## Architecture
 
@@ -66,4 +66,4 @@ One Issue, one branch, one PR. `CONTRIBUTING.md` has the full rules.
 - Conventional Commits, one explainable change per commit.
 - PR: fill in `.github/pull_request_template.md` completely, with `Closes #<issue>` on the first line.
 - Self-review by leaving at least one comment on the riskiest line of the diff.
-- `main` is protected: merge commit only, branch up to date, both checks green, all conversations resolved.
+- `main` is protected: merge commit only, branch up to date, required checks green, all conversations resolved.

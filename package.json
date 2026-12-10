@@ -13,8 +13,8 @@
     "build": "wp-scripts build --source-path=plugins/pulsetech-core/blocks/src --output-path=plugins/pulsetech-core/blocks/build --webpack-copy-php",
     "start": "wp-scripts start --source-path=plugins/pulsetech-core/blocks/src --output-path=plugins/pulsetech-core/blocks/build --webpack-copy-php",
     "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern",
-    "test:unit": "wp-scripts test-unit-js --passWithNoTests",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:unit": "wp-scripts test-unit-js",
+    "test": "npm run test:unit"
   },
   "keywords": [],
   "author": "",

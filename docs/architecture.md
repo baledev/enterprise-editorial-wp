@@ -22,7 +22,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 
 ```text
 .
-├── .github/                        # CI (PHP + JS lint, build), template Issue dan PR
+├── .github/                        # CI (lint, build, unit test), template Issue dan PR
 ├── .wp-env.json                    # Environment lokal wp-env
 ├── CONTRIBUTING.md                 # Alur kerja tiket → branch → PR
 ├── docs/
@@ -142,8 +142,8 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib.
-- **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal. Belum ada job test (test suite belum ada).
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`.
+- **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal. `JS test` baru memblokir merge setelah ditambahkan ke required checks proteksi `main`.
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
 - **Status:** Accepted.
@@ -178,13 +178,19 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 
 - **Konsekuensi:** Block dynamic menambah kerja server di setiap request (belum di-cache) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
 
+### ADR-011 — Unit test JavaScript dengan Vitest pada helper murni
+- **Status:** Accepted.
+- **Konteks:** Butuh test otomatis di CI. `wp-scripts test-unit-js` menjalankan Vitest; Jest hanya tersedia lewat `test-unit-jest`.
+- **Keputusan:** Pakai Vitest. Logika yang perlu dites dipisah menjadi helper murni di `utils.js` milik block, dengan test di folder `test/` di sebelahnya.
+- **Konsekuensi:** Test cepat dan tidak butuh WordPress, tetapi komponen editor dan `render.php` tidak tercakup. Batas yang juga ditulis di PHP (mis. jumlah artikel Topic Collection) harus dijaga sama secara manual.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
 - Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, belum di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
-- Test suite otomatis belum ada; `npm run test` masih placeholder.
+- Unit test JavaScript (Vitest) baru mencakup helper Topic Collection. Unit test PHP dan test end-to-end belum ada.
 
 ## 6. Cara verifikasi cepat
 
@@ -198,6 +204,7 @@ npm run env:start
 
 (cd plugins/pulsetech-core && composer lint)
 npm run lint:js
+npm run test:unit
 ```
 
-Lint PHP/JS dan build adalah gate CI; `env:start` adalah verifikasi runtime lokal.
+Lint PHP/JS, build, dan unit test dijalankan CI; `env:start` adalah verifikasi runtime lokal.

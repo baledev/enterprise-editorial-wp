@@ -47,13 +47,13 @@ Setelah environment menyala:
 | `npm run wp -- <cmd>` | Jalankan WP-CLI di container |
 | `npm run build` | Build custom block untuk produksi |
 | `npm start` | Build custom block dalam mode watch |
-| `npm run test:unit` | Vitest (belum ada file test) |
-| `npm run test` | Placeholder — belum ada test suite (selalu `exit 1`) |
+| `npm run test:unit` | Unit test JavaScript (Vitest) |
+| `npm run test` | Sama dengan `npm run test:unit` |
 | `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `PHPCompatibilityWP`) |
 | `cd plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
 | `npm run lint:js` | ESLint |
 
-Perintah lint dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
+Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
 
 ## Struktur
 

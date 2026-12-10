@@ -14,7 +14,7 @@ Semua yang diposting di GitHub ditulis dalam **bahasa Inggris**: judul dan deskr
 3. **Commit** memakai [Conventional Commits](https://www.conventionalcommits.org/): `feat(campaign): register campaign CPT`, `fix(topic): add missing labels`, `docs: document composer install`. Satu commit = satu perubahan yang bisa dijelaskan.
 4. **Push branch dan buka PR** ke `main`. Isi template secara lengkap; tulis `Closes #<nomor-issue>` di baris pertama.
 5. **Self-review.** Baca diff sendiri dan tinggalkan komentar pada baris yang paling berisiko: mengapa begitu, apa yang disadari tapi diterima, apa yang perlu ditinjau reviewer. Komentar di diff, bukan hanya paragraf di deskripsi.
-6. **Merge** setelah `PHP lint` dan `JS lint` hijau dan conversation resolved. Gunakan merge commit, lalu hapus branch.
+6. **Merge** setelah `PHP lint`, `JS lint`, dan `JS test` hijau dan conversation resolved. Gunakan merge commit, lalu hapus branch.
 
 ### Aturan `main`
 
@@ -23,7 +23,7 @@ Semua yang diposting di GitHub ditulis dalam **bahasa Inggris**: judul dan deskr
 - push langsung ditolak, termasuk oleh admin;
 - force-push dan penghapusan branch dilarang;
 - PR wajib, branch harus up-to-date dengan `main` sebelum merge;
-- `PHP lint` dan `JS lint` wajib hijau;
+- `PHP lint` dan `JS lint` wajib hijau (`JS test` berjalan di setiap PR tetapi belum menjadi required check);
 - semua conversation harus resolved.
 
 ## Format PR
@@ -45,6 +45,7 @@ PR kecil lebih cepat direview: pisahkan refactor dari perubahan perilaku, dan ja
 ```bash
 (cd plugins/pulsetech-core && composer lint)
 npm run lint:js
+npm run test:unit
 npm run build
 npm run env:start   # bila perubahan menyentuh runtime WordPress
 ```
@@ -59,4 +60,10 @@ Satu folder per block di `plugins/pulsetech-core/blocks/src/<nama>/` berisi `blo
 
 ## Menulis test
 
-Belum ada test suite: `npm run test:unit` (Vitest) sudah tersedia tetapi belum ada file test, `npm run test` masih placeholder, dan `composer.json` belum punya skrip test. Selama itu belum ada, bagian **How to test** pada PR adalah bukti utama — tulis langkah yang benar-benar kamu jalankan, termasuk output yang diharapkan.
+Unit test JavaScript memakai Vitest. `npm run test:unit` (atau `npm test`) menjalankannya, dan job `JS test` di CI menjalankan perintah yang sama pada setiap PR.
+
+- Simpan file test di folder `test/` milik block, misalnya `blocks/src/topic-collection/test/utils.test.js`.
+- Yang dites adalah helper murni (tanpa React dan data store) yang dipisah ke `utils.js` dan benar-benar dipakai block.
+- Import `describe`, `it`, dan `expect` dari `vitest`; global tidak diaktifkan.
+
+Belum ada unit test PHP maupun test end-to-end. Untuk perubahan yang tidak tercakup unit test, bagian **How to test** pada PR adalah bukti utama — tulis langkah yang benar-benar kamu jalankan, termasuk output yang diharapkan.
