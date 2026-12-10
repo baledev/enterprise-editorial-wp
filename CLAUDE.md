@@ -2,7 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-WordPress editorial stack: the plugin `plugins/pulsetech-core` and the block theme `themes/pulsetech-theme`, run locally with `@wordpress/env` (Docker). Project docs, issues and PR descriptions are written in Indonesian.
+WordPress editorial stack: the plugin `plugins/pulsetech-core` and the block theme `themes/pulsetech-theme`, run locally with `@wordpress/env` (Docker). Project docs are written in Indonesian; everything posted on GitHub is written in English (see Language).
+
+## Language
+
+Write everything posted on GitHub in English: issue and PR titles and descriptions, comments, review replies and commit messages. This applies even when the conversation or the source issue is in Indonesian. Files under `docs/` and `CONTRIBUTING.md` stay in Indonesian. Older issues and PRs are not rewritten.
 
 ## Commands
 

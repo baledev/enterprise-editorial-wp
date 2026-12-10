@@ -1,33 +1,33 @@
 name: Feature
-description: Satu unit pekerjaan dengan acceptance criteria yang bisa diverifikasi
+description: One unit of work with verifiable acceptance criteria
 title: "[Feature] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Satu Issue = satu branch = satu PR. Acceptance criteria harus bisa dicentang
-        oleh reviewer, bukan sekadar "fitur berjalan".
+        Write this issue in English. One issue = one branch = one PR. A reviewer must be
+        able to tick off each acceptance criterion, not just "the feature works".
   - type: textarea
     id: context
     attributes:
-      label: Konteks / masalah
-      description: Apa yang terjadi sekarang, dan kenapa perlu diubah?
-      placeholder: "Contoh: Campaign belum terdaftar sebagai CPT, sehingga tidak muncul di REST API..."
+      label: Context / problem
+      description: What happens now, and why should it change?
+      placeholder: "Example: Campaign is not registered as a CPT, so it is missing from the REST API..."
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: Yang dikerjakan
-      description: Perubahan konkret yang diharapkan dari PR ini.
+      label: Scope
+      description: The concrete changes expected from the PR.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: Daftar kondisi yang harus terpenuhi. Tiap baris harus bisa diverifikasi.
+      description: Conditions that must be met. Each line must be verifiable.
       value: |
         - [ ] 
         - [ ] 
@@ -36,10 +36,10 @@ body:
   - type: textarea
     id: out-of-scope
     attributes:
-      label: Di luar cakupan
-      description: Hal yang sengaja tidak dikerjakan agar PR tetap kecil.
+      label: Out of scope
+      description: What is deliberately left out to keep the PR small.
   - type: textarea
     id: notes
     attributes:
-      label: Catatan / referensi
-      description: Link dokumentasi, issue terkait, atau keputusan desain sebelumnya.
+      label: Notes / references
+      description: Documentation links, related issues, or earlier design decisions.
