@@ -10,6 +10,7 @@ namespace PulseTech\Core;
 use PulseTech\Core\Blocks\Registrar;
 use PulseTech\Core\Cache\QueryCache;
 use PulseTech\Core\Editor\AllowedBlocks;
+use PulseTech\Core\Http\CacheHeaders;
 use PulseTech\Core\PostTypes\GuestAuthor;
 use PulseTech\Core\Taxonomies\Topic;
 
@@ -27,6 +28,7 @@ final class Plugin {
 		add_action( 'init', [ new Topic(), 'register' ] );
 
 		( new AllowedBlocks() )->register();
+		( new CacheHeaders() )->register();
 		( new QueryCache() )->register();
 		( new Registrar( dirname( __DIR__ ) . '/blocks/build' ) )->register();
 	}
