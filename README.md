@@ -40,7 +40,7 @@ Setelah environment menyala:
 
 ## Redis (opsional)
 
-Tanpa langkah ini situs tetap berjalan, tetapi object cache hanya hidup selama satu request. Dengan Redis, cache (termasuk cache query Topic Collection) bertahan antar request.
+Tanpa langkah ini situs tetap berjalan, tetapi object cache hanya hidup selama satu request. Dengan Redis, cache (termasuk hasil `WP_Query`, ADR-017 di [architecture.md](docs/architecture.md)) bertahan antar request.
 
 Environment harus sudah menyala (`npm run env:start`). Plugin [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) dan `WP_REDIS_HOST` (`pt-redis`) sudah diatur di `.wp-env.json`.
 
@@ -102,7 +102,7 @@ wp-env tidak punya CDN, jadi saat ini perubahan konten baru terlihat setelah cac
 | Term diedit | `term-<ID>` |
 | Menu, template, atau pengaturan situs | seluruh cache |
 
-Hook-nya sama dengan yang dipakai `Cache\QueryCache` (ADR-013). Panjang header dibatasi CDN, sehingga halaman dengan banyak post cukup memakai key `listing`. WordPress VIP punya mekanisme purge sendiri; di sana pakai API platform, bukan header di atas.
+Hook yang relevan: `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships`, dan `edited_term`. Panjang header dibatasi CDN, sehingga halaman dengan banyak post cukup memakai key `listing`. WordPress VIP punya mekanisme purge sendiri; di sana pakai API platform, bukan header di atas.
 
 ## Perintah
 
@@ -130,7 +130,7 @@ plugins/pulsetech-core/
   Taxonomies/              Taxonomy: topic
   blocks/                  Source (src/) dan hasil build custom block
   scripts/                 Script WP-CLI sekali jalan (seed data)
-  src/                     Bootstrap, registrasi block, aturan editor, cache, header HTTP (PSR-4)
+  src/                     Bootstrap, registrasi block, aturan editor, header HTTP, REST (PSR-4)
   pulsetech-core.php       Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
 docs/                      Arsitektur, design system, laporan performa, dan security review
