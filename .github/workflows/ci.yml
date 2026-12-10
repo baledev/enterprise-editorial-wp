@@ -50,4 +50,7 @@ jobs:
         run: npm ci
 
       - name: Run ESLint
-        run: npx wp-scripts lint-js --no-error-on-unmatched-pattern
+        run: npm run lint:js
+
+      - name: Build blocks
+        run: npm run build

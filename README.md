@@ -6,7 +6,7 @@ Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) unt
 
 | Tool | Versi minimum | Catatan |
 | --- | --- | --- |
-| Node.js | 20 | CI memakai 24 |
+| Node.js | 22.22.2 | Batas bawah `@wordpress/scripts` (`^22.22.2 \|\| ^24.15.0 \|\| >=26`); CI memakai 24 |
 | npm | 10 | |
 | Composer | 2.x | untuk autoload + PHPCS |
 | Docker | — | `wp-env` menjalankan WordPress di container |
@@ -17,8 +17,11 @@ Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) unt
 ```bash
 npm ci
 (cd plugins/pulsetech-core && composer install)
+npm run build
 npm run env:start
 ```
+
+`npm run build` menghasilkan custom block di `plugins/pulsetech-core/blocks/build/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
 
 `composer install` **wajib** dijalankan: `plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `pulsetech-core.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini plugin fatal saat diaktifkan.
 
@@ -42,12 +45,15 @@ Setelah environment menyala:
 | `npm run env:start` | Nyalakan environment |
 | `npm run env:stop` | Matikan environment |
 | `npm run wp -- <cmd>` | Jalankan WP-CLI di container |
+| `npm run build` | Build custom block untuk produksi |
+| `npm start` | Build custom block dalam mode watch |
+| `npm run test:unit` | Vitest (belum ada file test) |
 | `npm run test` | Placeholder — belum ada test suite (selalu `exit 1`) |
 | `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `PHPCompatibilityWP`) |
 | `cd plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
-| `npx wp-scripts lint-js --no-error-on-unmatched-pattern` | ESLint |
+| `npm run lint:js` | ESLint |
 
-Perintah lint di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
+Perintah lint dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
 
 ## Struktur
 
@@ -56,7 +62,8 @@ Perintah lint di atas sama persis dengan yang dijalankan CI ([`.github/workflows
 plugins/pulsetech-core/
   PostTypes/               CPT: guest_author, campaign
   Taxonomies/              Taxonomy: topic
-  src/                     Bootstrap plugin dan aturan editor (PSR-4)
+  blocks/                  Source (src/) dan hasil build custom block
+  src/                     Bootstrap, registrasi block, aturan editor (PSR-4)
   pulsetech-core.php       Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
 docs/                      Arsitektur dan design system
