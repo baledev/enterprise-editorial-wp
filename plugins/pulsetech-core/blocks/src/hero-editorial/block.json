@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/hero-editorial",
+	"title": "Hero Editorial",
+	"category": "pulsetech",
+	"icon": "cover-image",
+	"description": "Hero dengan kicker, headline, dan gambar latar.",
+	"textdomain": "pulsetech-core",
+	"attributes": {
+		"kicker": {
+			"type": "string",
+			"source": "html",
+			"selector": ".wp-block-pulsetech-hero-editorial__kicker"
+		},
+		"headline": {
+			"type": "string",
+			"source": "html",
+			"selector": ".wp-block-pulsetech-hero-editorial__headline"
+		},
+		"imageId": {
+			"type": "number"
+		},
+		"imageUrl": {
+			"type": "string"
+		},
+		"align": {
+			"type": "string",
+			"default": "full"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

@@ -36,6 +36,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
 │       ├── blocks/
 │       │   ├── src/                # Source custom block (satu folder per block)
+│       │   │   └── hero-editorial/ # pulsetech/hero-editorial (static)
 │       │   └── build/              # Hasil `npm run build`, tidak di-commit
 │       ├── src/                    # Kode ber-namespace PSR-4
 │       │   ├── Plugin.php          # Bootstrap / registrasi hook
@@ -156,7 +157,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
-- Build pipeline dan `Blocks\Registrar` sudah ada, tetapi belum ada satu pun custom block.
+- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Test suite otomatis belum ada; `npm run test` masih placeholder.
 
