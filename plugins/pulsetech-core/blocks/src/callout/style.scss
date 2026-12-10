@@ -1,0 +1,38 @@
+// The base rules are the default "Info" style; the others override them.
+.wp-block-pulsetech-callout {
+	box-sizing: border-box;
+	padding: var(--wp--preset--spacing--40);
+	border-left: 4px solid var(--wp--preset--color--primary);
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+
+	// Inverted, because the palette has no warning color and accent only
+	// passes contrast on ink.
+	&.is-style-warning {
+		border-left-color: var(--wp--preset--color--accent);
+		background-color: var(--wp--preset--color--ink);
+		color: var(--wp--preset--color--paper);
+
+		// The theme's link color fails contrast on dark backgrounds.
+		a {
+			color: inherit;
+		}
+	}
+
+	&.is-style-quote {
+		padding-inline: 0;
+		border-block: 4px solid var(--wp--preset--color--accent);
+		border-inline: 0;
+		background-color: transparent;
+		font-family: var(--wp--preset--font-family--heading);
+		font-size: var(--wp--preset--font-size--large);
+	}
+}
