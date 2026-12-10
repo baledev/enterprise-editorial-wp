@@ -25,6 +25,7 @@ final class AllowedBlocks {
 		'core/columns',
 		'core/column',
 		'core/group',
+		'pulsetech/hero-editorial',
 	];
 
 	/**

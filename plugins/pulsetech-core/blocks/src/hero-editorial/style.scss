@@ -1,0 +1,45 @@
+.wp-block-pulsetech-hero-editorial {
+	position: relative;
+	isolation: isolate;
+	box-sizing: border-box;
+	padding: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+	background-position: center;
+	background-size: cover;
+
+	// Zero specificity, so a color picked in the editor always wins.
+	:where(&) {
+		background-color: var(--wp--preset--color--ink);
+		color: var(--wp--preset--color--paper);
+	}
+
+	// Tints the image with the block background so the text stays readable.
+	&.has-background-image::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background-color: inherit;
+		opacity: 0.85;
+	}
+
+	// The theme's link color fails contrast on dark backgrounds.
+	a {
+		color: inherit;
+	}
+}
+
+.wp-block-pulsetech-hero-editorial__content {
+	max-width: var(--wp--style--global--content-size);
+	margin-inline: auto;
+}
+
+.wp-block-pulsetech-hero-editorial__kicker {
+	margin-block: 0 var(--wp--preset--spacing--30);
+	font-size: var(--wp--preset--font-size--small);
+	text-transform: uppercase;
+}
+
+.wp-block-pulsetech-hero-editorial__headline {
+	margin-block: 0;
+	font-size: var(--wp--preset--font-size--xxl);
+}
