@@ -24,14 +24,16 @@ if ( is_wp_error( $topic_ids ) || ! $topic_ids ) {
 
 $related = new WP_Query(
 	[
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'has_password'        => false,
-		'posts_per_page'      => 3,
-		'post__not_in'        => [ $current_id ],
-		'no_found_rows'       => true,
-		'ignore_sticky_posts' => true,
-		'tax_query'           => [
+		'post_type'              => 'post',
+		'post_status'            => 'publish',
+		'has_password'           => false,
+		'posts_per_page'         => 3,
+		'post__not_in'           => [ $current_id ],
+		'no_found_rows'          => true,
+		'ignore_sticky_posts'    => true,
+		// The markup shows no terms; only a %category% permalink needs them.
+		'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+		'tax_query'              => [
 			[
 				'taxonomy'         => 'topic',
 				'terms'            => $topic_ids,

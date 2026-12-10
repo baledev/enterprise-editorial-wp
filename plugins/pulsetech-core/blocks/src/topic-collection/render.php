@@ -11,12 +11,14 @@ $topic_id = (int) $attributes['topicId'];
 $layout   = in_array( $attributes['layout'], [ 'card', 'list' ], true ) ? $attributes['layout'] : 'card';
 
 $query_args = [
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'has_password'        => false,
-	'posts_per_page'      => max( 1, min( 12, (int) $attributes['perPage'] ) ),
-	'no_found_rows'       => true,
-	'ignore_sticky_posts' => true,
+	'post_type'              => 'post',
+	'post_status'            => 'publish',
+	'has_password'           => false,
+	'posts_per_page'         => max( 1, min( 12, (int) $attributes['perPage'] ) ),
+	'no_found_rows'          => true,
+	'ignore_sticky_posts'    => true,
+	// The markup shows no terms; only a %category% permalink needs them.
+	'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
 ];
 
 if ( $topic_id > 0 ) {

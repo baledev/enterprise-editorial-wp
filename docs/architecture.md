@@ -38,7 +38,8 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       ├── composer.json           # Autoload + dev tools (PHPCS)
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
 │       ├── scripts/
-│       │   └── seed-topics.php     # Data uji performa (WP-CLI eval-file)
+│       │   ├── seed-topics.php     # Data uji performa (WP-CLI eval-file)
+│       │   └── compare-featured-flags.php  # EXPLAIN flag meta vs taxonomy
 │       ├── blocks/
 │       │   ├── src/                # Source custom block (satu folder per block)
 │       │   │   ├── article-spotlight/ # pulsetech/article-spotlight (dynamic)
@@ -187,6 +188,12 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Konteks:** Butuh test otomatis di CI. `wp-scripts test-unit-js` menjalankan Vitest; Jest hanya tersedia lewat `test-unit-jest`.
 - **Keputusan:** Pakai Vitest. Logika yang perlu dites dipisah menjadi helper murni di `utils.js` milik block, dengan test di folder `test/` di sebelahnya.
 - **Konsekuensi:** Test cepat dan tidak butuh WordPress, tetapi komponen editor dan `render.php` tidak tercakup. Batas yang juga ditulis di PHP (mis. jumlah artikel Topic Collection) harus dijaga sama secara manual.
+
+### ADR-012 — Flag penanda artikel memakai taxonomy, bukan post meta
+- **Status:** Accepted. Belum ada fitur featured yang memakainya.
+- **Konteks:** Penanda seperti "featured" dipakai untuk memilih artikel. `wp_postmeta.meta_value` tidak berindeks, sehingga `meta_query` membaca setiap baris dengan key tersebut.
+- **Keputusan:** Penanda yang dipakai untuk memfilter query disimpan sebagai term taxonomy. Post meta dipakai untuk data yang hanya dibaca per post.
+- **Konsekuensi:** Fitur featured perlu mendaftarkan taxonomy di plugin dan menyediakan kontrolnya di editor. Pengukurannya ada di [performance-report.md](performance-report.md).
 
 ## 5. Status saat ini (catatan)
 

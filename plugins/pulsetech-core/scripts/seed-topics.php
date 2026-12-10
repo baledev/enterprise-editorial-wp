@@ -46,40 +46,47 @@ defined( 'WP_CLI' ) || exit;
 		$term_ids[] = $term->term_id;
 	}
 
-	$post_ids = get_posts(
-		[
-			'post_type'      => 'post',
-			'post_status'    => 'publish',
-			// phpcs:ignore WordPress.WP.PostsPerPageNoUnlimited.posts_per_page_posts_per_page -- A one-off CLI script that needs every ID.
-			'posts_per_page' => -1,
-			'orderby'        => 'ID',
-			'order'          => 'ASC',
-			'fields'         => 'ids',
-		]
-	);
-
 	// Count each term once at the end instead of after every assignment.
 	wp_defer_term_counting( true );
 
+	$index    = 0;
 	$assigned = 0;
 	$featured = 0;
+	$page_no  = 1;
 
-	foreach ( $post_ids as $index => $post_id ) {
-		if ( ! has_term( '', 'topic', $post_id ) ) {
-			$result = wp_set_object_terms( $post_id, $term_ids[ $index % count( $term_ids ) ], 'topic' );
+	// IDs are read in batches so that the query stays bounded on a large site.
+	do {
+		$post_ids = get_posts(
+			[
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => 100,
+				'paged'          => $page_no++,
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'fields'         => 'ids',
+			]
+		);
 
-			if ( is_wp_error( $result ) ) {
-				WP_CLI::error( $result );
+		foreach ( $post_ids as $post_id ) {
+			if ( ! has_term( '', 'topic', $post_id ) ) {
+				$result = wp_set_object_terms( $post_id, $term_ids[ $index % count( $term_ids ) ], 'topic' );
+
+				if ( is_wp_error( $result ) ) {
+					WP_CLI::error( $result );
+				}
+
+				++$assigned;
 			}
 
-			++$assigned;
-		}
+			if ( 4 === $index % 5 ) {
+				update_post_meta( $post_id, '_pt_featured', 1 );
+				++$featured;
+			}
 
-		if ( 4 === $index % 5 ) {
-			update_post_meta( $post_id, '_pt_featured', 1 );
-			++$featured;
+			++$index;
 		}
-	}
+	} while ( $post_ids );
 
 	wp_defer_term_counting( false );
 
@@ -114,7 +121,7 @@ defined( 'WP_CLI' ) || exit;
 		$page = get_post( $page_id );
 	}
 
-	WP_CLI::log( sprintf( 'Published posts: %d', count( $post_ids ) ) );
+	WP_CLI::log( sprintf( 'Published posts: %d', $index ) );
 	WP_CLI::log( sprintf( 'Posts given a topic: %d', $assigned ) );
 	WP_CLI::log( sprintf( 'Featured posts: %d', $featured ) );
 	WP_CLI::log( sprintf( 'Topic archive: %s', get_term_link( $term_ids[0], 'topic' ) ) );
