@@ -144,7 +144,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
 - **Status:** Accepted.
 - **Konteks:** Butuh cara menjalankan situs dari nol yang reproducible lintas mesin.
-- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.2, memuat plugin lokal + Query Monitor, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
+- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.2, memuat plugin lokal + Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
 - **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (plugin) + `npm run env:start`.
 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
@@ -203,7 +203,14 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Konteks:** Topic Collection menjalankan query yang sama di setiap request, sedangkan hasilnya hanya berubah saat konten berubah.
 - **Keputusan:** `Cache\QueryCache` menyimpan ID post, bukan objek, di group object cache `pulsetech_queries`. Setiap key memuat semua argumen yang mengubah hasil dan versi group (`wp_cache_get_last_changed`). Versi dinaikkan pada `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships`, dan `edited_term`. Pemanggil mengambil post dengan query kedua (`post__in`) yang tetap menyaring status dan password, dan berhenti lebih dulu bila daftar ID kosong.
 - **Alasan:** Menaikkan versi membatalkan semua entri sekaligus tanpa perlu tahu key mana yang terdampak. Objek yang disimpan bisa basi; ID tidak. Transient tidak dipakai karena tanpa object cache persisten ia ditulis ke `wp_options`.
-- **Konsekuensi:** Tanpa object cache persisten, cache hanya hidup selama satu request, dan render pertama menambah satu query. Invalidasinya kasar: perubahan post atau term apa pun mengosongkan semua entri. Perubahan yang tidak melewati hook di atas (SQL langsung) baru terlihat setelah TTL (300 detik), kecuali status dan password yang disaring ulang oleh query kedua. Hasil cache dipakai semua pengunjung, jadi query yang di-cache tidak boleh bergantung pada user.
+- **Konsekuensi:** Tanpa object cache persisten, cache hanya hidup selama satu request, dan render pertama menambah satu query. Invalidasinya kasar: perubahan post atau term apa pun mengosongkan semua entri. Tanpa object cache persisten, perubahan lewat SQL langsung terlihat di request berikutnya. Dengan Redis (ADR-014), perubahan itu tidak terlihat sampai ada invalidasi, **termasuk status dan password**: `WP_Query` milik core juga menyimpan hasil kedua query dan objek post-nya, tanpa memakai TTL 300 detik. Ubah konten lewat API WordPress, atau jalankan `wp cache flush` sesudahnya. Hasil cache dipakai semua pengunjung, jadi query yang di-cache tidak boleh bergantung pada user.
+
+### ADR-014 — Object cache persisten Redis untuk environment lokal
+- **Status:** Accepted. Hanya lokal; konfigurasi produksi belum diputuskan.
+- **Konteks:** Tanpa object cache persisten, cache query (ADR-013) hilang di akhir setiap request.
+- **Keputusan:** `.wp-env.json` memuat plugin Redis Object Cache dan mengisi `WP_REDIS_HOST` dengan `pt-redis`. Redis dijalankan manual di network wp-env, dan drop-in dipasang dengan `wp redis enable`. Tanpa drop-in, environment berjalan seperti biasa.
+- **Alasan:** Redis bersifat opsional, sehingga setup dasar tidak bertambah. `host.docker.internal` tidak dipakai karena di Linux mengharuskan port Redis, yang tanpa password, terbuka di luar loopback.
+- **Konsekuensi:** Setelah drop-in terpasang, situs menjawab 500 bila Redis mati; `WP_REDIS_GRACEFUL` tidak lagi berpengaruh sejak plugin 3.1.0. Container perlu dijalankan ulang secara manual (lihat README). Pengukurannya ada di [performance-report.md](performance-report.md).
 
 ## 5. Status saat ini (catatan)
 
