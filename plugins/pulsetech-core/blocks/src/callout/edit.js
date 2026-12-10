@@ -4,9 +4,14 @@ const ALLOWED_BLOCKS = [ 'core/paragraph', 'core/list' ];
 
 export default function Edit() {
 	const blockProps = useBlockProps( { className: 'pt-callout' } );
-	const innerBlocksProps = useInnerBlocksProps( blockProps, {
-		allowedBlocks: ALLOWED_BLOCKS,
-	} );
+	const innerBlocksProps = useInnerBlocksProps(
+		{ className: 'pt-callout__body' },
+		{ allowedBlocks: ALLOWED_BLOCKS }
+	);
 
-	return <div { ...innerBlocksProps } />;
+	return (
+		<aside { ...blockProps } role="note">
+			<div { ...innerBlocksProps } />
+		</aside>
+	);
 }
