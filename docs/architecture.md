@@ -52,6 +52,8 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       │   ├── Plugin.php          # Bootstrap / registrasi hook
 │       │   ├── Blocks/
 │       │   │   └── Registrar.php   # Registrasi block hasil build dan kategorinya
+│       │   ├── Cache/
+│       │   │   └── QueryCache.php  # Cache ID hasil query dan invalidasinya
 │       │   └── Editor/
 │       │       └── AllowedBlocks.php  # Pembatasan block untuk post
 │       ├── PostTypes/              # Definisi CPT (classmap)
@@ -80,6 +82,7 @@ Root namespace plugin: `PulseTech\Core`.
 | --- | --- | --- |
 | `PulseTech\Core\Plugin` | `plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
 | `PulseTech\Core\Blocks\Registrar` | `plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
+| `PulseTech\Core\Cache\QueryCache` | `plugins/pulsetech-core/src/Cache/QueryCache.php` | Menyimpan ID post hasil query di object cache dan membatalkannya saat konten berubah (ADR-013). |
 | `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
 | `PulseTech\Core\PostTypes\GuestAuthor` | `plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
 | `PulseTech\Core\PostTypes\Campaign` | `plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
@@ -88,7 +91,7 @@ Root namespace plugin: `PulseTech\Core`.
 Konvensi:
 
 - Satu class = satu tanggung jawab registrasi/komponen.
-- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()` dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
+- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `QueryCache::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
 - Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
 
 ### Autoload
@@ -181,7 +184,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 | Perlu cache atau query terkontrol di server? | | ✅ |
 | Struktur markup sering berubah? | Risiko deprecation | ✅ Lebih aman |
 
-- **Konsekuensi:** Block dynamic menambah kerja server di setiap request (belum di-cache) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
+- **Konsekuensi:** Block dynamic menambah kerja server di setiap request (cache hanya ada pada query Topic Collection, ADR-013) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
 
 ### ADR-011 — Unit test JavaScript dengan Vitest pada helper murni
 - **Status:** Accepted.
@@ -195,11 +198,18 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** Penanda yang dipakai untuk memfilter query disimpan sebagai term taxonomy. Post meta dipakai untuk data yang hanya dibaca per post.
 - **Konsekuensi:** Fitur featured perlu mendaftarkan taxonomy di plugin dan menyediakan kontrolnya di editor. Pengukurannya ada di [performance-report.md](performance-report.md).
 
+### ADR-013 — Cache query menyimpan ID dan dibatalkan lewat versi
+- **Status:** Accepted. Baru dipakai Topic Collection.
+- **Konteks:** Topic Collection menjalankan query yang sama di setiap request, sedangkan hasilnya hanya berubah saat konten berubah.
+- **Keputusan:** `Cache\QueryCache` menyimpan ID post, bukan objek, di group object cache `pulsetech_queries`. Setiap key memuat semua argumen yang mengubah hasil dan versi group (`wp_cache_get_last_changed`). Versi dinaikkan pada `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships`, dan `edited_term`. Pemanggil mengambil post dengan query kedua (`post__in`) yang tetap menyaring status dan password, dan berhenti lebih dulu bila daftar ID kosong.
+- **Alasan:** Menaikkan versi membatalkan semua entri sekaligus tanpa perlu tahu key mana yang terdampak. Objek yang disimpan bisa basi; ID tidak. Transient tidak dipakai karena tanpa object cache persisten ia ditulis ke `wp_options`.
+- **Konsekuensi:** Tanpa object cache persisten, cache hanya hidup selama satu request, dan render pertama menambah satu query. Invalidasinya kasar: perubahan post atau term apa pun mengosongkan semua entri. Perubahan yang tidak melewati hook di atas (SQL langsung) baru terlihat setelah TTL (300 detik), kecuali status dan password yang disaring ulang oleh query kedua. Hasil cache dipakai semua pengunjung, jadi query yang di-cache tidak boleh bergantung pada user.
+
 ## 5. Status saat ini (catatan)
 
-- `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
+- `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), dan `QueryCache` (invalidasi cache) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
-- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, belum di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
+- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, ID hasil query di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Unit test JavaScript (Vitest) baru mencakup helper Topic Collection. Unit test PHP dan test end-to-end belum ada.
 
