@@ -1,0 +1,162 @@
+# Architecture
+
+Dokumen ini menjelaskan bentuk repositori `enterprise-editorial-wp`: pemisahan tanggung jawab antara plugin dan theme, struktur namespace/autoload, serta keputusan teknis yang sudah diambil.
+
+## 1. Pemisahan plugin dan theme
+
+| Lapisan | Lokasi | Tanggung jawab | Tidak boleh berisi |
+| --- | --- | --- | --- |
+| **Plugin** (`pulsetech-core`) | `plugins/pulsetech-core/` | Business logic yang harus bertahan meski tampilan berganti: custom post type, taxonomy, REST exposure, cache/integrasi, aturan domain. | Markup presentasi, styling, template layout. |
+| **Theme** (`pulsetech-theme`) | `themes/pulsetech-theme/` | Presentasi: template, style, pola tampilan, dan hook tampilan yang spesifik ke UI. | Registrasi CPT/taxonomy, aturan bisnis, integrasi data. |
+
+Alasan utama:
+
+- **Portabilitas data/model.** CPT (`guest_author`, `campaign`) dan taxonomy (`topic`) adalah data editorial. Jika suatu saat theme diganti, data dan perilaku bisnis tetap aktif selama plugin aktif.
+- **Batas perubahan yang jelas.** Perubahan UI (theme) tidak perlu menyentuh registrasi model; perubahan model (plugin) tidak perlu memicu regresi tampilan.
+- **Review lebih tajam.** PR plugin bisa dinilai dari sisi domain/kompatibilitas WordPress; PR theme dari sisi rendering/UX.
+- **Deploy/aktivasi independen.** Plugin bisa diaktifkan/nonaktifkan untuk isolasi masalah tanpa mengubah source theme.
+
+Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi lintas lapisan dilakukan lewat mekanisme WordPress (hook/filter, post type/taxonomy yang terdaftar, REST, meta).
+
+## 2. Struktur direktori
+
+```text
+.
+├── .github/                        # CI (PHP + JS lint), template Issue dan PR
+├── .wp-env.json                    # Environment lokal wp-env
+├── CONTRIBUTING.md                 # Alur kerja tiket → branch → PR
+├── docs/
+│   ├── architecture.md             # Dokumen ini
+│   ├── design-brief.md             # Daftar nilai design token
+│   └── design-system.md            # Alasan keputusan desain
+├── plugins/
+│   └── pulsetech-core/
+│       ├── pulsetech-core.php      # Entry point plugin (WP plugin header)
+│       ├── composer.json           # Autoload + dev tools (PHPCS)
+│       ├── phpcs.xml.dist          # Ruleset lint PHP
+│       ├── src/                    # Kode ber-namespace PSR-4
+│       │   ├── Plugin.php          # Bootstrap / registrasi hook
+│       │   └── Editor/
+│       │       └── AllowedBlocks.php  # Pembatasan block untuk post
+│       ├── PostTypes/              # Definisi CPT (classmap)
+│       │   ├── GuestAuthor.php
+│       │   └── Campaign.php        # File kosong (belum diregistrasi)
+│       └── Taxonomies/             # Definisi taxonomy (classmap)
+│           └── Topic.php
+└── themes/
+    └── pulsetech-theme/            # Block theme
+        ├── style.css               # Theme header
+        ├── theme.json              # Design token dan style global
+        ├── functions.php           # Hook presentasi (pattern, stylesheet)
+        ├── templates/              # index, single, archive, page, page-campaign
+        ├── parts/                  # header, footer
+        ├── patterns/               # Editorial Hero
+        └── assets/                 # CSS tambahan dan font self-hosted
+```
+
+## 3. Struktur namespace dan autoload
+
+### Namespace
+
+Root namespace plugin: `PulseTech\Core`.
+
+| Namespace / class | Lokasi file | Peran |
+| --- | --- | --- |
+| `PulseTech\Core\Plugin` | `plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
+| `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
+| `PulseTech\Core\PostTypes\GuestAuthor` | `plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
+| `PulseTech\Core\PostTypes\Campaign` | `plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
+| `PulseTech\Core\Taxonomies\Topic` | `plugins/pulsetech-core/Taxonomies/Topic.php` | Registrasi taxonomy `topic` untuk `post`. |
+
+Konvensi:
+
+- Satu class = satu tanggung jawab registrasi/komponen.
+- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()` dipanggil langsung untuk memasang filternya.
+- Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
+
+### Autoload
+
+`composer.json` mendefinisikan dua mekanisme (lihat `plugins/pulsetech-core/composer.json`):
+
+```json
+"autoload": {
+  "psr-4": {
+    "PulseTech\\Core\\": "src/"
+  },
+  "classmap": [
+    "PostTypes/",
+    "Taxonomies/"
+  ]
+}
+```
+
+- **PSR-4 (`src/`)** untuk kode inti plugin yang mengikuti pemetaan namespace-ke-path secara langsung (`PulseTech\Core\Plugin` → `src/Plugin.php`).
+- **Classmap (`PostTypes/`, `Taxonomies/`)** untuk komponen domain yang dikelompokkan per jenis. Ini memberi kebebasan penamaan file/folder per domain tanpa memaksa struktur folder mengikuti seluruh segmen namespace.
+
+Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone wajib menjalankan `composer install` di `plugins/pulsetech-core/` sebelum plugin bisa dimuat.
+
+## 4. Keputusan teknis (ADR singkat)
+
+### ADR-001 — Pisahkan business logic ke plugin, presentasi ke theme
+- **Status:** Accepted.
+- **Konteks:** Konten editorial (author tamu, campaign, topik) harus tetap ada saat theme berubah.
+- **Keputusan:** Semua registrasi CPT/taxonomy dan logic domain berada di `pulsetech-core`; `pulsetech-theme` hanya presentasi.
+- **Konsekuensi:** Ada dua unit yang di-deploy/diaktifkan; integrasi lintasnya harus lewat kontrak WordPress (hook, REST, data), bukan coupling langsung.
+
+### ADR-002 — Bootstrap plugin eksplisit via `Plugin::register()`
+- **Status:** Accepted.
+- **Konteks:** Perlu titik masuk tunggal yang mudah dilacak untuk semua hook.
+- **Keputusan:** `pulsetech-core.php` memuat autoload lalu memanggil `(new Plugin())->register()` pada `plugins_loaded`; `Plugin` mendaftarkan komponen ke hook WordPress (`init`).
+- **Konsekuensi:** Alur registrasi terlihat di satu tempat; penambahan komponen baru berarti menambah wiring di `Plugin` (trade-off: eksplisit, tapi `Plugin` perlu diubah per komponen baru).
+
+### ADR-003 — Autoload Composer: PSR-4 untuk `src/`, classmap untuk domain
+- **Status:** Accepted.
+- **Konteks:** Butuh autoload yang andal tanpa `require` manual per file.
+- **Keputusan:** PSR-4 untuk core (`src/`), classmap untuk `PostTypes/` dan `Taxonomies/`.
+- **Konsekuensi:** Penambahan file di folder classmap butuh regenerasi autoload (`composer dump-autoload`) saat class baru ditambah. Composer diperlakukan sebagai dependensi build/dev; `vendor/` tidak di-commit.
+
+### ADR-004 — Standar kode PHP: 10up-Default + PHPCompatibilityWP (PHP 8.2)
+- **Status:** Accepted.
+- **Konteks:** Kode plugin harus konsisten dan kompatibel dengan target PHP.
+- **Keputusan:** PHPCS dengan ruleset `10up-Default` dan `PHPCompatibilityWP`, target `testVersion 8.2-` (`phpcs.xml.dist`). Perintah: `composer lint` / `composer lint:fix`.
+- **Konsekuensi:** Gaya/kompatibilitas ditegakkan otomatis; beberapa pola WordPress perlu menyesuaikan ruleset (mis. prefix, escaping) sejak awal.
+
+### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
+- **Status:** Accepted.
+- **Konteks:** Butuh cara menjalankan situs dari nol yang reproducible lintas mesin.
+- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.2, memuat plugin lokal + Query Monitor, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
+- **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (plugin) + `npm run env:start`.
+
+### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
+- **Status:** Accepted.
+- **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2) dan `npx wp-scripts lint-js --no-error-on-unmatched-pattern` (Node 24) pada pull request.
+- **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal. Belum ada job test (test suite belum ada).
+
+### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
+- **Status:** Accepted.
+- **Konteks:** Editor modern WordPress (Gutenberg) bergantung pada REST.
+- **Keputusan:** CPT `guest_author` dan taxonomy `topic` didaftarkan dengan `show_in_rest => true`.
+- **Konsekuensi:** Entitas langsung tersedia di editor dan REST API; perubahan skema/field ke depan perlu mempertimbangkan kompatibilitas REST.
+
+## 5. Status saat ini (catatan)
+
+- `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
+- `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
+- Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
+- Test suite otomatis belum ada; `npm run test` masih placeholder.
+
+## 6. Cara verifikasi cepat
+
+```bash
+npm ci
+(cd plugins/pulsetech-core && composer install)
+npm run env:start
+# situs: http://localhost:8888
+# admin: http://localhost:8888/wp-admin (admin / password)
+
+(cd plugins/pulsetech-core && composer lint)
+npx wp-scripts lint-js --no-error-on-unmatched-pattern
+```
+
+Lint PHP/JS adalah gate CI; `env:start` adalah verifikasi runtime lokal.
