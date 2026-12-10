@@ -8,7 +8,6 @@
 namespace PulseTech\Core;
 
 use PulseTech\Core\Blocks\Registrar;
-use PulseTech\Core\Cache\QueryCache;
 use PulseTech\Core\Editor\AllowedBlocks;
 use PulseTech\Core\Http\CacheHeaders;
 use PulseTech\Core\PostTypes\GuestAuthor;
@@ -31,7 +30,6 @@ final class Plugin {
 		( new AllowedBlocks() )->register();
 		( new ArticlesController() )->register();
 		( new CacheHeaders() )->register();
-		( new QueryCache() )->register();
 		( new Registrar( dirname( __DIR__ ) . '/blocks/build' ) )->register();
 	}
 }
