@@ -54,8 +54,10 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       │   │   └── Registrar.php   # Registrasi block hasil build dan kategorinya
 │       │   ├── Cache/
 │       │   │   └── QueryCache.php  # Cache ID hasil query dan invalidasinya
-│       │   └── Editor/
-│       │       └── AllowedBlocks.php  # Pembatasan block untuk post
+│       │   ├── Editor/
+│       │   │   └── AllowedBlocks.php  # Pembatasan block untuk post
+│       │   └── Http/
+│       │       └── CacheHeaders.php   # Header Cache-Control untuk pengunjung anonim
 │       ├── PostTypes/              # Definisi CPT (classmap)
 │       │   ├── GuestAuthor.php
 │       │   └── Campaign.php        # File kosong (belum diregistrasi)
@@ -84,6 +86,7 @@ Root namespace plugin: `PulseTech\Core`.
 | `PulseTech\Core\Blocks\Registrar` | `plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
 | `PulseTech\Core\Cache\QueryCache` | `plugins/pulsetech-core/src/Cache/QueryCache.php` | Menyimpan ID post hasil query di object cache dan membatalkannya saat konten berubah (ADR-013). |
 | `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
+| `PulseTech\Core\Http\CacheHeaders` | `plugins/pulsetech-core/src/Http/CacheHeaders.php` | Mengirim `Cache-Control` untuk halaman yang boleh disimpan shared cache (ADR-015). |
 | `PulseTech\Core\PostTypes\GuestAuthor` | `plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
 | `PulseTech\Core\PostTypes\Campaign` | `plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
 | `PulseTech\Core\Taxonomies\Topic` | `plugins/pulsetech-core/Taxonomies/Topic.php` | Registrasi taxonomy `topic` untuk `post`. |
@@ -91,7 +94,7 @@ Root namespace plugin: `PulseTech\Core`.
 Konvensi:
 
 - Satu class = satu tanggung jawab registrasi/komponen.
-- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `QueryCache::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
+- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `QueryCache::register()`, `CacheHeaders::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
 - Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
 
 ### Autoload
@@ -212,9 +215,16 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Alasan:** Redis bersifat opsional, sehingga setup dasar tidak bertambah. `host.docker.internal` tidak dipakai karena di Linux mengharuskan port Redis, yang tanpa password, terbuka di luar loopback.
 - **Konsekuensi:** Setelah drop-in terpasang, situs menjawab 500 bila Redis mati; `WP_REDIS_GRACEFUL` tidak lagi berpengaruh sejak plugin 3.1.0. Container perlu dijalankan ulang secara manual (lihat README). Pengukurannya ada di [performance-report.md](performance-report.md).
 
+### ADR-015 — Edge cache diatur lewat header HTTP, hanya untuk respons yang sama bagi semua orang
+- **Status:** Accepted. Purge belum diimplementasikan.
+- **Konteks:** Edge cache (Cloudflare, Fastly, WP VIP, Pantheon) bergantung pada header dari origin.
+- **Keputusan:** `Http\CacheHeaders` memfilter `wp_headers` dan mengirim `public, max-age=60, s-maxage=300, stale-while-revalidate=600` untuk halaman singular, arsip, halaman post, dan front page milik pengunjung anonim. Post ber-password dan request dengan cookie `wp-postpass_` atau `comment_author_` mendapat header no-cache. `Cache-Control` yang sudah diisi pihak lain tidak ditimpa.
+- **Alasan:** Ini aturan yang harus tetap berlaku saat theme diganti, jadi tempatnya di plugin. No-cache dipilih untuk respons personal, bukan sekadar tanpa header, karena sebagian shared cache tetap menyimpan respons tanpa `Cache-Control`. Post ber-password diperiksa lewat `post_password`, bukan `post_password_required()`, yang bernilai false setelah post dibuka.
+- **Konsekuensi:** Tanpa purge, perubahan konten baru terlihat setelah cache kedaluwarsa. CDN harus dikonfigurasi bypass untuk cookie login, password, dan komentar. Halaman yang menampilkan data per pengunjung dari sumber lain (cookie atau session milik plugin) harus mengisi `Cache-Control` sendiri. Rancangan purge ada di [README](../README.md#cache-header-dan-purge).
+
 ## 5. Status saat ini (catatan)
 
-- `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), dan `QueryCache` (invalidasi cache) sudah di-wire di `Plugin`.
+- `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `QueryCache` (invalidasi cache), dan `CacheHeaders` (header HTTP) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
 - Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, ID hasil query di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).

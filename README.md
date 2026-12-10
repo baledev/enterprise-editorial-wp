@@ -68,6 +68,42 @@ npm run wp -- redis status   # Status: Connected
 npx wp-env run wordpress sudo rm wp-content/object-cache.php
 ```
 
+## Cache header dan purge
+
+Untuk pengunjung anonim, `pulsetech-core` mengirim header berikut pada halaman singular, arsip, halaman post, dan front page:
+
+```text
+Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600
+```
+
+Browser menyimpan halaman 60 detik, shared cache (CDN) 300 detik, lalu CDN boleh menyajikan salinan basi sampai 600 detik sambil mengambil yang baru. Header ini tidak dikirim untuk user login, preview, hasil pencarian, 404, dan feed. Post ber-password, serta request dengan cookie `wp-postpass_*` atau `comment_author_*`, mendapat header no-cache.
+
+```bash
+curl -I http://localhost:8888/
+```
+
+**Konfigurasi CDN yang wajib.** Header hanya mengatur apa yang boleh disimpan, bukan siapa yang menerima salinan tersimpan. CDN harus melewati cache (bypass) bila request membawa cookie `wordpress_logged_in_*`, `wp-postpass_*`, atau `comment_author_*`. Sebagian CDN juga tidak meng-cache HTML secara default dan perlu diaktifkan.
+
+### Strategi purge (belum diimplementasikan)
+
+wp-env tidak punya CDN, jadi saat ini perubahan konten baru terlihat setelah cache kedaluwarsa: normalnya sampai 5 menit, dan lebih lama pada request pertama yang masih mendapat salinan basi. Rancangan untuk produksi:
+
+1. Setiap respons yang bisa di-cache diberi header `Surrogate-Key` (Fastly, Pantheon) atau `Cache-Tag` (Cloudflare) berisi:
+   - `post-<ID>` untuk setiap post yang tampil, termasuk yang dirender block;
+   - `term-<ID>` untuk arsip term dan topic milik post yang tampil;
+   - `front` untuk front page, dan `listing` untuk semua halaman berisi daftar post.
+2. Saat konten berubah, purge key yang terdampak:
+
+| Perubahan | Key yang di-purge |
+| --- | --- |
+| Post terbit diedit | `post-<ID>` |
+| Post terbit, ditarik, dihapus, atau diberi password | `post-<ID>`, `term-<ID>` tiap term-nya, `listing`, `front` |
+| Term post diganti | `post-<ID>`, `term-<ID>` lama dan baru, `listing` |
+| Term diedit | `term-<ID>` |
+| Menu, template, atau pengaturan situs | seluruh cache |
+
+Hook-nya sama dengan yang dipakai `Cache\QueryCache` (ADR-013). Panjang header dibatasi CDN, sehingga halaman dengan banyak post cukup memakai key `listing`. WordPress VIP punya mekanisme purge sendiri; di sana pakai API platform, bukan header di atas.
+
 ## Perintah
 
 | Perintah | Fungsi |
@@ -94,7 +130,7 @@ plugins/pulsetech-core/
   Taxonomies/              Taxonomy: topic
   blocks/                  Source (src/) dan hasil build custom block
   scripts/                 Script WP-CLI sekali jalan (seed data)
-  src/                     Bootstrap, registrasi block, aturan editor (PSR-4)
+  src/                     Bootstrap, registrasi block, aturan editor, cache, header HTTP (PSR-4)
   pulsetech-core.php       Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
 docs/                      Arsitektur, design system, dan laporan performa
