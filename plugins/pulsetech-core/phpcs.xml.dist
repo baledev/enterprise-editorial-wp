@@ -3,7 +3,10 @@
   <file>./src</file>
   <file>./blocks/src</file>
   <file>./pulsetech-core.php</file>
+  <file>./PostTypes</file>
+  <file>./Taxonomies</file>
   <rule ref="10up-Default"/>
+  <rule ref="WordPress-VIP-Go"/>
   <config name="testVersion" value="8.2-"/>
   <rule ref="PHPCompatibilityWP"/>
 </ruleset>

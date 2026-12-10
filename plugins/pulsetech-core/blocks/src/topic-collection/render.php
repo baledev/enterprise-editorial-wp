@@ -29,6 +29,7 @@ $post_ids = ( new \PulseTech\Core\Cache\QueryCache() )->remember(
 		];
 
 		if ( $topic_id > 0 ) {
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and the matching IDs are cached by QueryCache.
 			$id_args['tax_query'] = [
 				[
 					'taxonomy' => 'topic',

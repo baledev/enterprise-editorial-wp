@@ -31,7 +31,8 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │   ├── block-deprecations.md       # Aturan mengubah markup atau attribute block
 │   ├── design-brief.md             # Daftar nilai design token
 │   ├── design-system.md            # Alasan keputusan desain
-│   └── performance-report.md       # Baseline performa dan cara mengulangnya
+│   ├── performance-report.md       # Baseline performa dan cara mengulangnya
+│   └── security-review.md          # Hasil uji serangan REST dan block
 ├── plugins/
 │   └── pulsetech-core/
 │       ├── pulsetech-core.php      # Entry point plugin (WP plugin header)
@@ -141,10 +142,10 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** PSR-4 untuk core (`src/`), classmap untuk `PostTypes/` dan `Taxonomies/`.
 - **Konsekuensi:** Penambahan file di folder classmap butuh regenerasi autoload (`composer dump-autoload`) saat class baru ditambah. Composer diperlakukan sebagai dependensi build/dev; `vendor/` tidak di-commit.
 
-### ADR-004 — Standar kode PHP: 10up-Default + PHPCompatibilityWP (PHP 8.2)
+### ADR-004 — Standar kode PHP: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP (PHP 8.2)
 - **Status:** Accepted.
 - **Konteks:** Kode plugin harus konsisten dan kompatibel dengan target PHP.
-- **Keputusan:** PHPCS dengan ruleset `10up-Default` dan `PHPCompatibilityWP`, target `testVersion 8.2-` (`phpcs.xml.dist`). Perintah: `composer lint` / `composer lint:fix`.
+- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.2-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/src/`, `PostTypes/`, `Taxonomies/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
 - **Konsekuensi:** Gaya/kompatibilitas ditegakkan otomatis; beberapa pola WordPress perlu menyesuaikan ruleset (mis. prefix, escaping) sejak awal.
 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
@@ -228,7 +229,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-016 — REST API: izin eksplisit, input divalidasi lewat schema, output dibatasi
 - **Status:** Accepted.
 - **Konteks:** Endpoint bisa dipanggil siapa saja, tanpa melalui UI.
-- **Keputusan:** Route plugin berada di namespace `pulsetech/v1`. Setiap route punya `permission_callback`; route publik menulis `__return_true` secara eksplisit. Argumen dideklarasikan dengan schema (`type`, `minimum`, `maximum`, `required`) tanpa `sanitize_callback` sendiri. Jumlah item dibatasi.
+- **Keputusan:** Route plugin berada di namespace `pulsetech/v1`. Setiap route punya `permission_callback`; route publik menulis `__return_true` secara eksplisit. Argumen dideklarasikan dengan schema (`type`, `minimum`, `maximum`, `required`) tanpa `sanitize_callback` sendiri. ID resource dibaca dari URL (`get_url_params()`), bukan `$request['id']` yang bisa ditimpa query string atau body. Jumlah item dibatasi.
   - `GET /topics/<id>/articles` — publik. `per_page` 1–12 (default 6). Mengembalikan `id`, `title`, `link`, `excerpt`, `date` dari post terbit tanpa password di topic itu dan turunannya. Topic yang tidak ada menjawab 404.
   - `POST /articles/<id>/pin` — butuh `edit_post` pada post tersebut. `pinned` (boolean, wajib) menyimpan atau menghapus meta `_pt_pinned`.
 - **Alasan:** `sanitize_callback` sendiri (misalnya `absint`) menggantikan sanitasi bawaan, sehingga batas di schema tidak lagi diperiksa.

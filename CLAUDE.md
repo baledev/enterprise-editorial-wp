@@ -30,7 +30,7 @@ npm run test:unit -- path/to/file.test.js -t "test name"   # single test
 npm run wp -- <command>                           # WP-CLI inside the container
 
 # PHP
-(cd plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + PHPCompatibilityWP, PHP 8.2
+(cd plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.2
 (cd plugins/pulsetech-core && composer lint:fix)
 (cd plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
 ```
@@ -45,7 +45,7 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **Plugin bootstrap.** `pulsetech-core.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. Every component is wired there by hand, so a new class does nothing until `src/Plugin.php` references it. Namespace `PulseTech\Core`: `src/` is PSR-4, while `PostTypes/` and `Taxonomies/` are classmap (run `composer dump-autoload` after adding a class to either).
 
-**PHPCS coverage is partial.** `phpcs.xml.dist` checks `src/`, `blocks/src` and `pulsetech-core.php`, but not `PostTypes/` or `Taxonomies/`. A passing `composer lint` says nothing about those two folders.
+**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/src`, `PostTypes/`, `Taxonomies/` and `pulsetech-core.php`, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
 
 **Custom blocks.** One folder per block in `blocks/src/<name>/`. `wp-scripts` builds into `blocks/build/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `blocks/build/*/block.json`. No per-block PHP wiring is needed, but:
 

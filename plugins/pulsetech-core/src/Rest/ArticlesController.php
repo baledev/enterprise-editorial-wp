@@ -90,7 +90,7 @@ final class ArticlesController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_topic_articles( WP_REST_Request $request ) {
-		$topic_id = (int) $request['id'];
+		$topic_id = $this->url_id( $request );
 		$per_page = (int) $request['per_page'];
 
 		// Checked before caching, so made-up IDs do not fill the object cache.
@@ -118,6 +118,7 @@ final class ArticlesController {
 					$public_args + [
 						'posts_per_page' => $per_page,
 						'fields'         => 'ids',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and the matching IDs are cached by QueryCache.
 						'tax_query'      => [
 							[
 								'taxonomy' => 'topic',
@@ -154,7 +155,7 @@ final class ArticlesController {
 	 * @return true|WP_Error
 	 */
 	public function can_pin( WP_REST_Request $request ) {
-		$post = get_post( (int) $request['id'] );
+		$post = get_post( $this->url_id( $request ) );
 
 		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type ) {
 			return new WP_Error(
@@ -183,7 +184,7 @@ final class ArticlesController {
 	 * @return WP_REST_Response
 	 */
 	public function set_pinned( WP_REST_Request $request ): WP_REST_Response {
-		$post_id = (int) $request['id'];
+		$post_id = $this->url_id( $request );
 
 		if ( $request['pinned'] ) {
 			update_post_meta( $post_id, self::PINNED_META_KEY, '1' );
@@ -198,6 +199,18 @@ final class ArticlesController {
 				'pinned' => (bool) get_post_meta( $post_id, self::PINNED_META_KEY, true ),
 			]
 		);
+	}
+
+	/**
+	 * Returns the ID in the route.
+	 *
+	 * $request['id'] would let an "id" in the query string or body override it.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return int
+	 */
+	private function url_id( WP_REST_Request $request ): int {
+		return (int) $request->get_url_params()['id'];
 	}
 
 	/**
