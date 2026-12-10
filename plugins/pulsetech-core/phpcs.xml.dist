@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <ruleset name="PulseTech">
   <file>./src</file>
+  <file>./blocks/src</file>
   <file>./pulsetech-core.php</file>
   <rule ref="10up-Default"/>
   <config name="testVersion" value="8.2-"/>
