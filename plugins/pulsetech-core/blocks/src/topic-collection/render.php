@@ -8,29 +8,53 @@
  */
 
 $topic_id = (int) $attributes['topicId'];
+$per_page = max( 1, min( 12, (int) $attributes['perPage'] ) );
 $layout   = in_array( $attributes['layout'], [ 'card', 'list' ], true ) ? $attributes['layout'] : 'card';
 
-$query_args = [
-	'post_type'              => 'post',
-	'post_status'            => 'publish',
-	'has_password'           => false,
-	'posts_per_page'         => max( 1, min( 12, (int) $attributes['perPage'] ) ),
-	'no_found_rows'          => true,
-	'ignore_sticky_posts'    => true,
-	// The markup shows no terms; only a %category% permalink needs them.
-	'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+// Both queries use these, so a cached ID that is no longer public stays hidden.
+$public_args = [
+	'post_type'           => 'post',
+	'post_status'         => 'publish',
+	'has_password'        => false,
+	'no_found_rows'       => true,
+	'ignore_sticky_posts' => true,
 ];
 
-if ( $topic_id > 0 ) {
-	$query_args['tax_query'] = [
-		[
-			'taxonomy' => 'topic',
-			'terms'    => $topic_id,
-		],
-	];
+$post_ids = ( new \PulseTech\Core\Cache\QueryCache() )->remember(
+	[ 'topic-collection', $topic_id, $per_page ],
+	static function () use ( $public_args, $topic_id, $per_page ): array {
+		$id_args = $public_args + [
+			'posts_per_page' => $per_page,
+			'fields'         => 'ids',
+		];
+
+		if ( $topic_id > 0 ) {
+			$id_args['tax_query'] = [
+				[
+					'taxonomy' => 'topic',
+					'terms'    => $topic_id,
+				],
+			];
+		}
+
+		return ( new WP_Query( $id_args ) )->posts;
+	}
+);
+
+// WP_Query ignores an empty post__in and would return every post.
+if ( [] === $post_ids ) {
+	return;
 }
 
-$collection = new WP_Query( $query_args );
+$collection = new WP_Query(
+	$public_args + [
+		'post__in'               => $post_ids,
+		'orderby'                => 'post__in',
+		'posts_per_page'         => count( $post_ids ),
+		// The markup shows no terms; only a %category% permalink needs them.
+		'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+	]
+);
 
 if ( ! $collection->have_posts() ) {
 	return;
