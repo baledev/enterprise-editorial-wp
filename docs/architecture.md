@@ -6,7 +6,7 @@ Dokumen ini menjelaskan bentuk repositori `enterprise-editorial-wp`: pemisahan t
 
 | Lapisan | Lokasi | Tanggung jawab | Tidak boleh berisi |
 | --- | --- | --- | --- |
-| **Plugin** (`pulsetech-core`) | `plugins/pulsetech-core/` | Business logic yang harus bertahan meski tampilan berganti: custom post type, taxonomy, REST exposure, cache/integrasi, aturan domain. | Markup presentasi, styling, template layout. |
+| **Plugin** (`pulsetech-core`) | `plugins/pulsetech-core/` | Business logic yang harus bertahan meski tampilan berganti: custom post type, taxonomy, REST exposure, cache/integrasi, aturan domain, custom block. | Markup presentasi, styling, template layout (kecuali yang melekat pada custom block, lihat ADR-008). |
 | **Theme** (`pulsetech-theme`) | `themes/pulsetech-theme/` | Presentasi: template, style, pola tampilan, dan hook tampilan yang spesifik ke UI. | Registrasi CPT/taxonomy, aturan bisnis, integrasi data. |
 
 Alasan utama:
@@ -22,7 +22,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 
 ```text
 .
-├── .github/                        # CI (PHP + JS lint), template Issue dan PR
+├── .github/                        # CI (PHP + JS lint, build), template Issue dan PR
 ├── .wp-env.json                    # Environment lokal wp-env
 ├── CONTRIBUTING.md                 # Alur kerja tiket → branch → PR
 ├── docs/
@@ -34,8 +34,13 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       ├── pulsetech-core.php      # Entry point plugin (WP plugin header)
 │       ├── composer.json           # Autoload + dev tools (PHPCS)
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
+│       ├── blocks/
+│       │   ├── src/                # Source custom block (satu folder per block)
+│       │   └── build/              # Hasil `npm run build`, tidak di-commit
 │       ├── src/                    # Kode ber-namespace PSR-4
 │       │   ├── Plugin.php          # Bootstrap / registrasi hook
+│       │   ├── Blocks/
+│       │   │   └── Registrar.php   # Registrasi block hasil build dan kategorinya
 │       │   └── Editor/
 │       │       └── AllowedBlocks.php  # Pembatasan block untuk post
 │       ├── PostTypes/              # Definisi CPT (classmap)
@@ -63,6 +68,7 @@ Root namespace plugin: `PulseTech\Core`.
 | Namespace / class | Lokasi file | Peran |
 | --- | --- | --- |
 | `PulseTech\Core\Plugin` | `plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
+| `PulseTech\Core\Blocks\Registrar` | `plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
 | `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
 | `PulseTech\Core\PostTypes\GuestAuthor` | `plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
 | `PulseTech\Core\PostTypes\Campaign` | `plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
@@ -71,7 +77,7 @@ Root namespace plugin: `PulseTech\Core`.
 Konvensi:
 
 - Satu class = satu tanggung jawab registrasi/komponen.
-- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()` dipanggil langsung untuk memasang filternya.
+- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()` dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
 - Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
 
 ### Autoload
@@ -130,7 +136,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2) dan `npx wp-scripts lint-js --no-error-on-unmatched-pattern` (Node 24) pada pull request.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib.
 - **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal. Belum ada job test (test suite belum ada).
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
@@ -139,10 +145,18 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** CPT `guest_author` dan taxonomy `topic` didaftarkan dengan `show_in_rest => true`.
 - **Konsekuensi:** Entitas langsung tersedia di editor dan REST API; perubahan skema/field ke depan perlu mempertimbangkan kompatibilitas REST.
 
+### ADR-008 — Custom block tinggal di plugin
+- **Status:** Accepted. Pengecualian terhadap ADR-001.
+- **Konteks:** Custom block berisi markup dan styling, dua hal yang menurut ADR-001 milik theme. Namun block tersimpan di dalam konten post.
+- **Keputusan:** Source block berada di `plugins/pulsetech-core/blocks/src/`, di-build dengan `wp-scripts` ke `blocks/build/`, lalu didaftarkan oleh `Blocks\Registrar` dari setiap `block.json`.
+- **Alasan:** Konten tetap utuh saat theme diganti. Jika block didaftarkan theme, mengganti theme membuat block di post lama tidak dikenali editor, dan block dinamis tidak ter-render.
+- **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `blocks/build/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
+- Build pipeline dan `Blocks\Registrar` sudah ada, tetapi belum ada satu pun custom block.
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Test suite otomatis belum ada; `npm run test` masih placeholder.
 
@@ -151,12 +165,13 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ```bash
 npm ci
 (cd plugins/pulsetech-core && composer install)
+npm run build
 npm run env:start
 # situs: http://localhost:8888
 # admin: http://localhost:8888/wp-admin (admin / password)
 
 (cd plugins/pulsetech-core && composer lint)
-npx wp-scripts lint-js --no-error-on-unmatched-pattern
+npm run lint:js
 ```
 
-Lint PHP/JS adalah gate CI; `env:start` adalah verifikasi runtime lokal.
+Lint PHP/JS dan build adalah gate CI; `env:start` adalah verifikasi runtime lokal.

@@ -40,10 +40,18 @@ PR kecil lebih cepat direview: pisahkan refactor dari perubahan perilaku, dan ja
 
 ```bash
 (cd plugins/pulsetech-core && composer lint)
-npx wp-scripts lint-js --no-error-on-unmatched-pattern
+npm run lint:js
+npm run build
 npm run env:start   # bila perubahan menyentuh runtime WordPress
 ```
 
+## Menambah custom block
+
+Satu folder per block di `plugins/pulsetech-core/blocks/src/<nama>/` berisi `block.json` dengan `"category": "pulsetech"`. Registrasi berjalan otomatis setelah `npm run build`.
+
+- Package `@wordpress/*` yang di-import ditambahkan ke `devDependencies` di `package.json` root, agar ESLint bisa me-resolve-nya.
+- Block yang harus bisa dipakai di `post` ditambahkan ke daftar di `src/Editor/AllowedBlocks.php`.
+
 ## Menulis test
 
-Belum ada test suite: `npm run test` masih placeholder dan `composer.json` belum punya skrip test. Selama itu belum ada, bagian **How to test** pada PR adalah bukti utama — tulis langkah yang benar-benar kamu jalankan, termasuk output yang diharapkan.
+Belum ada test suite: `npm run test:unit` (Vitest) sudah tersedia tetapi belum ada file test, `npm run test` masih placeholder, dan `composer.json` belum punya skrip test. Selama itu belum ada, bagian **How to test** pada PR adalah bukti utama — tulis langkah yang benar-benar kamu jalankan, termasuk output yang diharapkan.
