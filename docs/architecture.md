@@ -25,16 +25,20 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 ├── .github/                        # CI (lint, build, unit test), template Issue dan PR
 ├── .wp-env.json                    # Environment lokal wp-env
 ├── CONTRIBUTING.md                 # Alur kerja tiket → branch → PR
+├── loadtest.js                     # Load test k6 untuk laporan performa
 ├── docs/
 │   ├── architecture.md             # Dokumen ini
 │   ├── block-deprecations.md       # Aturan mengubah markup atau attribute block
 │   ├── design-brief.md             # Daftar nilai design token
-│   └── design-system.md            # Alasan keputusan desain
+│   ├── design-system.md            # Alasan keputusan desain
+│   └── performance-report.md       # Baseline performa dan cara mengulangnya
 ├── plugins/
 │   └── pulsetech-core/
 │       ├── pulsetech-core.php      # Entry point plugin (WP plugin header)
 │       ├── composer.json           # Autoload + dev tools (PHPCS)
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
+│       ├── scripts/
+│       │   └── seed-topics.php     # Data uji performa (WP-CLI eval-file)
 │       ├── blocks/
 │       │   ├── src/                # Source custom block (satu folder per block)
 │       │   │   ├── article-spotlight/ # pulsetech/article-spotlight (dynamic)

@@ -63,10 +63,12 @@ plugins/pulsetech-core/
   PostTypes/               CPT: guest_author, campaign
   Taxonomies/              Taxonomy: topic
   blocks/                  Source (src/) dan hasil build custom block
+  scripts/                 Script WP-CLI sekali jalan (seed data)
   src/                     Bootstrap, registrasi block, aturan editor (PSR-4)
   pulsetech-core.php       Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
-docs/                      Arsitektur dan design system
+docs/                      Arsitektur, design system, dan laporan performa
+loadtest.js                Load test k6
 .wp-env.json               Konfigurasi environment lokal
 ```
 
