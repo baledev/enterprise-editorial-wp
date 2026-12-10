@@ -1,5 +1,9 @@
 # Panduan kontribusi
 
+## Bahasa
+
+Semua yang diposting di GitHub ditulis dalam **bahasa Inggris**: judul dan deskripsi Issue serta PR, komentar, balasan review, dan pesan commit. Dokumen di `docs/` dan `CONTRIBUTING.md` tetap berbahasa Indonesia.
+
 ## Alur kerja: tiket → branch → PR
 
 1. **Tiket.** Buat Issue dengan form **Feature** dan isi acceptance criteria sebagai daftar yang bisa dicentang. Satu Issue = satu unit pekerjaan.
