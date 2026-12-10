@@ -7,7 +7,6 @@
 
 namespace PulseTech\Core\Rest;
 
-use PulseTech\Core\Cache\QueryCache;
 use WP_Error;
 use WP_Post;
 use WP_Query;
@@ -93,7 +92,6 @@ final class ArticlesController {
 		$topic_id = $this->url_id( $request );
 		$per_page = (int) $request['per_page'];
 
-		// Checked before caching, so made-up IDs do not fill the object cache.
 		if ( ! get_term( $topic_id, 'topic' ) instanceof \WP_Term ) {
 			return new WP_Error(
 				'pulsetech_topic_not_found',
@@ -102,46 +100,21 @@ final class ArticlesController {
 			);
 		}
 
-		// Both queries use these, so a cached ID that is no longer public stays hidden.
-		$public_args = [
-			'post_type'           => 'post',
-			'post_status'         => 'publish',
-			'has_password'        => false,
-			'no_found_rows'       => true,
-			'ignore_sticky_posts' => true,
-		];
-
-		$post_ids = ( new QueryCache() )->remember(
-			[ 'rest-topic-articles', $topic_id, $per_page ],
-			static function () use ( $public_args, $topic_id, $per_page ): array {
-				$query = new WP_Query(
-					$public_args + [
-						'posts_per_page' => $per_page,
-						'fields'         => 'ids',
-						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and the matching IDs are cached by QueryCache.
-						'tax_query'      => [
-							[
-								'taxonomy' => 'topic',
-								'terms'    => $topic_id,
-							],
-						],
-					]
-				);
-
-				return $query->posts;
-			}
-		);
-
-		// WP_Query ignores an empty post__in and would return every post.
-		if ( [] === $post_ids ) {
-			return new WP_REST_Response( [] );
-		}
-
 		$query = new WP_Query(
-			$public_args + [
-				'post__in'       => $post_ids,
-				'orderby'        => 'post__in',
-				'posts_per_page' => count( $post_ids ),
+			[
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'has_password'        => false,
+				'no_found_rows'       => true,
+				'ignore_sticky_posts' => true,
+				'posts_per_page'      => $per_page,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and core caches the query result.
+				'tax_query'           => [
+					[
+						'taxonomy' => 'topic',
+						'terms'    => $topic_id,
+					],
+				],
 			]
 		);
 

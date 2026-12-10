@@ -53,8 +53,6 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       │   ├── Plugin.php          # Bootstrap / registrasi hook
 │       │   ├── Blocks/
 │       │   │   └── Registrar.php   # Registrasi block hasil build dan kategorinya
-│       │   ├── Cache/
-│       │   │   └── QueryCache.php  # Cache ID hasil query dan invalidasinya
 │       │   ├── Editor/
 │       │   │   └── AllowedBlocks.php  # Pembatasan block untuk post
 │       │   ├── Http/
@@ -87,7 +85,6 @@ Root namespace plugin: `PulseTech\Core`.
 | --- | --- | --- |
 | `PulseTech\Core\Plugin` | `plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
 | `PulseTech\Core\Blocks\Registrar` | `plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
-| `PulseTech\Core\Cache\QueryCache` | `plugins/pulsetech-core/src/Cache/QueryCache.php` | Menyimpan ID post hasil query di object cache dan membatalkannya saat konten berubah (ADR-013). |
 | `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
 | `PulseTech\Core\Http\CacheHeaders` | `plugins/pulsetech-core/src/Http/CacheHeaders.php` | Mengirim `Cache-Control` untuk halaman yang boleh disimpan shared cache (ADR-015). |
 | `PulseTech\Core\Rest\ArticlesController` | `plugins/pulsetech-core/src/Rest/ArticlesController.php` | Route `pulsetech/v1`: daftar artikel per topic dan pin artikel (ADR-016). |
@@ -98,7 +95,7 @@ Root namespace plugin: `PulseTech\Core`.
 Konvensi:
 
 - Satu class = satu tanggung jawab registrasi/komponen.
-- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `QueryCache::register()`, `CacheHeaders::register()`, `ArticlesController::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
+- Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `CacheHeaders::register()`, `ArticlesController::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
 - Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
 
 ### Autoload
@@ -191,7 +188,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 | Perlu cache atau query terkontrol di server? | | ✅ |
 | Struktur markup sering berubah? | Risiko deprecation | ✅ Lebih aman |
 
-- **Konsekuensi:** Block dynamic menambah kerja server di setiap request (cache hanya ada pada query Topic Collection, ADR-013) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
+- **Konsekuensi:** Block dynamic menambah kerja server di setiap request (hasil query hanya bertahan antar request bila ada object cache persisten, ADR-017) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
 
 ### ADR-011 — Unit test JavaScript dengan Vitest pada helper murni
 - **Status:** Accepted.
@@ -206,7 +203,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Konsekuensi:** Fitur featured perlu mendaftarkan taxonomy di plugin dan menyediakan kontrolnya di editor. Pengukurannya ada di [performance-report.md](performance-report.md).
 
 ### ADR-013 — Cache query menyimpan ID dan dibatalkan lewat versi
-- **Status:** Accepted. Dipakai Topic Collection dan daftar artikel REST (ADR-016).
+- **Status:** Digantikan ADR-017. `Cache\QueryCache` sudah dihapus; teks di bawah disimpan sebagai riwayat.
 - **Konteks:** Topic Collection menjalankan query yang sama di setiap request, sedangkan hasilnya hanya berubah saat konten berubah.
 - **Keputusan:** `Cache\QueryCache` menyimpan ID post, bukan objek, di group object cache `pulsetech_queries`. Setiap key memuat semua argumen yang mengubah hasil dan versi group (`wp_cache_get_last_changed`). Versi dinaikkan pada `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships`, dan `edited_term`. Pemanggil mengambil post dengan query kedua (`post__in`) yang tetap menyaring status dan password, dan berhenti lebih dulu bila daftar ID kosong.
 - **Alasan:** Menaikkan versi membatalkan semua entri sekaligus tanpa perlu tahu key mana yang terdampak. Objek yang disimpan bisa basi; ID tidak. Transient tidak dipakai karena tanpa object cache persisten ia ditulis ke `wp_options`.
@@ -214,7 +211,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 
 ### ADR-014 — Object cache persisten Redis untuk environment lokal
 - **Status:** Accepted. Hanya lokal; konfigurasi produksi belum diputuskan.
-- **Konteks:** Tanpa object cache persisten, cache query (ADR-013) hilang di akhir setiap request.
+- **Konteks:** Tanpa object cache persisten, hasil query (ADR-017) hilang di akhir setiap request.
 - **Keputusan:** `.wp-env.json` memuat plugin Redis Object Cache dan mengisi `WP_REDIS_HOST` dengan `pt-redis`. Redis dijalankan manual di network wp-env, dan drop-in dipasang dengan `wp redis enable`. Tanpa drop-in, environment berjalan seperti biasa.
 - **Alasan:** Redis bersifat opsional, sehingga setup dasar tidak bertambah. `host.docker.internal` tidak dipakai karena di Linux mengharuskan port Redis, yang tanpa password, terbuka di luar loopback.
 - **Konsekuensi:** Setelah drop-in terpasang, situs menjawab 500 bila Redis mati; `WP_REDIS_GRACEFUL` tidak lagi berpengaruh sejak plugin 3.1.0. Container perlu dijalankan ulang secara manual (lihat README). Pengukurannya ada di [performance-report.md](performance-report.md).
@@ -235,11 +232,32 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Alasan:** `sanitize_callback` sendiri (misalnya `absint`) menggantikan sanitasi bawaan, sehingga batas di schema tidak lagi diperiksa.
 - **Konsekuensi:** Argumen divalidasi sebelum `permission_callback`, jadi request anonim dengan input salah menjawab 400, bukan 401. `_pt_pinned` belum dibaca query mana pun; bila nanti dipakai untuk memfilter, pindahkan ke taxonomy (ADR-012).
 
+### ADR-017 — Hasil query di-cache oleh core, tanpa lapisan cache sendiri
+- **Status:** Accepted. Menggantikan ADR-013.
+- **Konteks:** `WP_Query` milik core sudah menyimpan hasil query di object cache dan membatalkannya saat post, term, atau meta berubah. Manfaat `Cache\QueryCache` di atasnya diukur untuk Topic Collection dan `GET /pulsetech/v1/topics/<id>/articles` (Issue #54).
+- **Keputusan:** `Cache\QueryCache` dihapus. Kedua pemanggil menjalankan satu `WP_Query` dengan `tax_query`.
+- **Alasan:** Angka dengan → tanpa `QueryCache`, halaman Topic Collection / REST:
+
+| Keadaan | Query | p95 latency (k6, hangat) | req/s (k6, hangat) |
+| --- | --- | --- | --- |
+| Tanpa Redis | 26 → 25 / 14 → 13 di setiap request | 175 → 160 ms / 102 → 96 ms | 177 → 187 / 301 → 317 |
+| Redis, cache kosong | 25 → 24 / 12 → 11 | — | — |
+| Redis, cache hangat | 0 → 0 / 0 → 0 | 157 → 152 ms / 96 → 95 ms | 176 → 186 / 307 → 310 |
+| Redis, setelah post disimpan | 13 → 12 / 3 → 2 | — | — |
+| Redis, setelah post meta berubah | 10 → 10 / 1 → 1 | — | — |
+
+  Query tambahan berasal dari pemisahan "ambil ID" dan "ambil post": `WP_Query` kedua (`post__in`) menjalankan `SELECT ID` sendiri. Satu-satunya keuntungan `QueryCache` ada setelah post meta berubah dengan Redis: query kedua lebih murah daripada query taxonomy, sehingga waktu DB 1,3–1,4 ms dan waktu generate halaman sekitar 1 ms lebih rendah. Itu tidak sebanding dengan satu class, enam hook invalidasi, dan satu query tambahan di setiap miss. Tabel lengkapnya ada di [performance-report.md](performance-report.md#querycache-di-atas-cache-core-issue-54).
+- **Konsekuensi:**
+  - Tanpa object cache persisten, hasil query tidak disimpan antar request.
+  - Invalidasi mengikuti core, termasuk saat post meta berubah (misalnya `_edit_lock` selama post disunting). Query taxonomy dijalankan ulang lebih sering daripada dengan `QueryCache`.
+  - Dengan Redis (ADR-014), perubahan lewat SQL langsung tidak terlihat sampai ada invalidasi atau `wp cache flush`, termasuk status dan password. TTL 5 menit milik `QueryCache` dulu juga tidak melindungi dari hal ini, karena cache core tidak memakainya.
+  - Tinjau ulang bila query taxonomy menjadi mahal. Angka di atas diambil dengan sekitar 1.000 post per topic.
+
 ## 5. Status saat ini (catatan)
 
-- `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `QueryCache` (invalidasi cache), `CacheHeaders` (header HTTP), dan `ArticlesController` (REST) sudah di-wire di `Plugin`.
+- `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `CacheHeaders` (header HTTP), dan `ArticlesController` (REST) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
-- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, ID hasil query di-cache), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan, belum di-cache).
+- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide), `pulsetech/topic-collection` (dynamic; 1 sampai 12 artikel terbit tanpa password, semua atau per topic, layout card atau list, hasil query di-cache core bila ada object cache persisten), dan `pulsetech/related-posts` (dynamic; maksimal 3 artikel terbit tanpa password dengan topic yang sama persis, tanpa pengaturan).
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Unit test JavaScript (Vitest) baru mencakup helper Topic Collection. Unit test PHP dan test end-to-end belum ada.
 

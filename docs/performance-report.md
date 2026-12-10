@@ -1,6 +1,6 @@
 # Laporan performa
 
-Hasil akhir minggu 5 (Issue #45) ada di bagian pertama. Bagian sesudahnya adalah catatan per langkah: baseline (Issue #38), audit query (#39), dan object cache Redis (#41). Angka lokal bukan angka produksi: yang bermakna hanya perbandingan pada mesin, data, perintah, dan sesi yang sama.
+Hasil akhir minggu 5 (Issue #45) ada di bagian pertama. Bagian sesudahnya adalah catatan per langkah: baseline (Issue #38), audit query (#39), object cache Redis (#41), dan `QueryCache` (#54). Angka "After" di bagian pertama diukur saat `QueryCache` masih ada; class itu sudah dihapus setelah pengukuran #54. Angka lokal bukan angka produksi: yang bermakna hanya perbandingan pada mesin, data, perintah, dan sesi yang sama.
 
 ## Hasil akhir: before / after (Issue #45)
 
@@ -69,7 +69,7 @@ Saat cache kosong, Redis membuat halaman lebih lambat sekitar 35–40%: semua qu
 
 - Invalidasi memakai satu versi untuk seluruh group: sederhana dan tidak ada daftar key yang perlu dilacak, tetapi perubahan pada satu post membuang semua entry. Di redaksi yang sering menyimpan, hit ratio akan lebih rendah daripada yang diukur di sini (data diam).
 - Entry lama tidak dihapus, hanya kedaluwarsa setelah 5 menit.
-- Manfaatnya di atas cache `WP_Query` bawaan core **tidak diukur terpisah**. Arsip topic, yang tidak memakai `QueryCache`, juga turun ke 0 query.
+- Manfaatnya di atas cache `WP_Query` bawaan core diukur di [#54](#querycache-di-atas-cache-core-issue-54): tidak berarti, sehingga `QueryCache` dihapus.
 
 **Redis (#41)**
 
@@ -193,7 +193,92 @@ Median dari 3 run; rentang ketiganya ada di dalam kurung. Run tanpa dan dengan R
 
 - Redis menghilangkan semua query database pada halaman yang sudah hangat.
 - Waktu generate halaman tidak turun, throughput tidak berubah, dan p95 hanya turun beberapa persen. Dugaan (belum diukur terpisah): query di sini murah (sekitar 10 ms, database di mesin yang sama), dan penghematannya habis untuk mengambil sekitar seribu objek dari Redis lewat Predis, client yang ditulis dalam PHP.
-- Arsip topic tidak memakai `QueryCache` dan tetap turun ke 0 query, karena `WP_Query` milik core juga menyimpan hasilnya di object cache. Manfaat tambahan `QueryCache` (#40) di atas cache core tidak diukur terpisah.
+- Arsip topic tidak memakai `QueryCache` dan tetap turun ke 0 query, karena `WP_Query` milik core juga menyimpan hasilnya di object cache. Manfaat tambahan `QueryCache` (#40) diukur di [#54](#querycache-di-atas-cache-core-issue-54).
+
+## `QueryCache` di atas cache core (Issue #54)
+
+- **Dengan:** `main` pada commit `0367d5f`.
+- **Tanpa:** `QueryCache` dihapus; Topic Collection dan route REST menjalankan satu `WP_Query` dengan `tax_query`. Inilah kode sekarang.
+
+Data, mesin, dan software sama dengan [kondisi pengujian](#kondisi-pengujian). Kedua varian diukur di sesi yang sama dan diselang-seling, dengan dan tanpa drop-in Redis. Output keduanya sama: JSON identik byte demi byte, dan halaman berisi 12 artikel yang sama. Urutan di halaman bisa berbeda di antara post data uji yang `post_date`-nya persis sama.
+
+### Satu request, tanpa beban
+
+Median dari 40 request per sel (4 ronde × 10); p95 adalah p95 dari 40 request berurutan, diukur di client. req/s tidak dicatat untuk keadaan ini karena request dikirim satu per satu, dan di bawah beban cache langsung menjadi hangat.
+
+- **Cache kosong:** `wp_cache_flush()` sebelum setiap request.
+- **Setelah post disimpan:** request pertama setelah `wp_update_post()` pada sebuah draft.
+- **Setelah post meta berubah:** request pertama setelah `update_post_meta()` pada draft yang sama. Ditambahkan karena core membatalkan cache query-nya saat meta berubah, sedangkan `QueryCache` tidak.
+
+Tanpa Redis tidak ada yang bertahan antar request, jadi keempat keadaan setara.
+
+#### Halaman Topic Collection
+
+| Keadaan | Metrik | Tanpa Redis, dengan | Tanpa Redis, tanpa | Redis, dengan | Redis, tanpa |
+| --- | --- | --- | --- | --- | --- |
+| Cache kosong | Jumlah query | 26 | 25 | 25 | 24 |
+| Cache kosong | Waktu DB | 9,7 ms | 8,7 ms | 8,0 ms | 8,7 ms |
+| Cache kosong | Waktu generate halaman | 43 ms | 40 ms | 57 ms | 61 ms |
+| Cache kosong | p95 latency | 49 ms | 51 ms | 70 ms | 104 ms |
+| Cache hangat | Jumlah query | 26 | 25 | 0 | 0 |
+| Cache hangat | Waktu DB | 9,7 ms | 8,6 ms | 0 ms | 0 ms |
+| Cache hangat | Waktu generate halaman | 42 ms | 40 ms | 40 ms | 40 ms |
+| Cache hangat | p95 latency | 51 ms | 50 ms | 58 ms | 50 ms |
+| Setelah post disimpan | Jumlah query | 26 | 25 | 13 | 12 |
+| Setelah post disimpan | Waktu DB | 8,3 ms | 8,3 ms | 5,2 ms | 5,1 ms |
+| Setelah post disimpan | Waktu generate halaman | 38 ms | 38 ms | 46 ms | 46 ms |
+| Setelah post disimpan | p95 latency | 44 ms | 45 ms | 59 ms | 56 ms |
+| Setelah post meta berubah | Jumlah query | 26 | 25 | 10 | 10 |
+| Setelah post meta berubah | Waktu DB | 8,7 ms | 8,0 ms | 3,4 ms | 4,7 ms |
+| Setelah post meta berubah | Waktu generate halaman | 39 ms | 38 ms | 45 ms | 45 ms |
+| Setelah post meta berubah | p95 latency | 47 ms | 43 ms | 52 ms | 65 ms |
+
+#### `GET /pulsetech/v1/topics/<id>/articles?per_page=12`
+
+| Keadaan | Metrik | Tanpa Redis, dengan | Tanpa Redis, tanpa | Redis, dengan | Redis, tanpa |
+| --- | --- | --- | --- | --- | --- |
+| Cache kosong | Jumlah query | 14 | 13 | 12 | 11 |
+| Cache kosong | Waktu DB | 5,3 ms | 4,8 ms | 4,5 ms | 4,2 ms |
+| Cache kosong | Waktu generate halaman | 23 ms | 23 ms | 36 ms | 33 ms |
+| Cache kosong | p95 latency | 28 ms | 34 ms | 45 ms | 38 ms |
+| Cache hangat | Jumlah query | 14 | 13 | 0 | 0 |
+| Cache hangat | Waktu DB | 5,3 ms | 4,8 ms | 0 ms | 0 ms |
+| Cache hangat | Waktu generate halaman | 24 ms | 23 ms | 23 ms | 23 ms |
+| Cache hangat | p95 latency | 34 ms | 29 ms | 27 ms | 28 ms |
+| Setelah post disimpan | Jumlah query | 14 | 13 | 3 | 2 |
+| Setelah post disimpan | Waktu DB | 5,4 ms | 4,8 ms | 2,5 ms | 2,1 ms |
+| Setelah post disimpan | Waktu generate halaman | 24 ms | 23 ms | 27 ms | 25 ms |
+| Setelah post disimpan | p95 latency | 29 ms | 34 ms | 34 ms | 33 ms |
+| Setelah post meta berubah | Jumlah query | 14 | 13 | 1 | 1 |
+| Setelah post meta berubah | Waktu DB | 5,3 ms | 5,0 ms | 0,5 ms | 1,9 ms |
+| Setelah post meta berubah | Waktu generate halaman | 23 ms | 23 ms | 23 ms | 24 ms |
+| Setelah post meta berubah | p95 latency | 31 ms | 35 ms | 33 ms | 28 ms |
+
+### k6, cache hangat (20 VU selama 30 detik)
+
+Median dari 3 run; rentang ketiganya ada di dalam kurung. Semua check lulus.
+
+| URL | Metrik | Tanpa Redis, dengan | Tanpa Redis, tanpa | Redis, dengan | Redis, tanpa |
+| --- | --- | --- | --- | --- | --- |
+| Halaman Topic Collection | p95 latency | 175 ms (167–238) | 160 ms (157–172) | 157 ms (152–181) | 152 ms (149–161) |
+| Halaman Topic Collection | req/s | 177 (145–179) | 187 (180–188) | 176 (169–185) | 186 (178–188) |
+| Route REST | p95 latency | 102 ms (96–107) | 96 ms (89–97) | 96 ms (94–97) | 95 ms (94–111) |
+| Route REST | req/s | 301 (294–306) | 317 (311–326) | 307 (306–315) | 310 (282–311) |
+
+### Query tambahan tanpa Redis
+
+Dikonfirmasi dengan membandingkan daftar SQL kedua varian. Dengan `QueryCache` ada dua `WP_Query`: query taxonomy untuk mengambil ID, lalu query `post__in` yang menjalankan `SELECT ID ... WHERE ID IN (...)` sendiri sebelum memuat objek post. Tanpa `QueryCache`, hanya query pertama yang ada. Selisihnya tepat satu query di setiap request yang tidak kena cache.
+
+### Keputusan: dihapus
+
+- Pada cache hangat, jumlah query sama (0), karena core sudah menyimpan hasil query.
+- Pada setiap miss, dan di setiap request tanpa Redis, `QueryCache` menambah satu query.
+- Satu-satunya keuntungannya setelah post meta berubah dengan Redis: waktu DB 1,3–1,4 ms lebih rendah dan waktu generate halaman sekitar 1 ms lebih rendah, dengan jumlah query yang sama.
+- Selisih p95 dan req/s kecil. Rentangnya tumpang tindih di halaman; hanya route REST tanpa Redis yang jelas lebih cepat tanpa `QueryCache`. p95 request tunggal berisik: pada cache kosong dengan Redis, halaman memberi 70 → 104 ms sedangkan route REST memberi 45 → 38 ms, berlawanan arah. Angka itu tidak dipakai untuk memutuskan.
+
+Konsekuensinya dicatat di [ADR-017](architecture.md).
+
+Perubahan konten diperiksa ulang pada kode tanpa `QueryCache` dengan Redis aktif. Halaman dan route REST langsung mengikuti: draft, terbit, ubah judul, jadi draft, diberi dan dilepas password, ganti topic, term dipindah menjadi anak `ai` dan dikeluarkan lagi, `wp_remove_object_terms()`, trash, pulihkan, dan hapus permanen.
 
 ## Audit query (Issue #39)
 
@@ -288,7 +373,7 @@ Query Monitor dimatikan selama load test supaya overhead-nya tidak ikut terukur.
 ```bash
 npm run wp -- plugin deactivate query-monitor.latest-stable
 
-# Ulangi 3 kali untuk TARGET=archive dan TARGET=page.
+# Ulangi 3 kali untuk TARGET=archive, TARGET=page, dan TARGET=rest.
 docker run --rm -i --network host grafana/k6 run -e TARGET=archive - < loadtest.js
 
 npm run wp -- plugin activate query-monitor.latest-stable
@@ -352,3 +437,10 @@ Siapkan data (langkah 1), lalu jalankan langkah 2 dan 3 pada tiga keadaan, disel
 | B, "After" | sama dengan C | `plugin activate redis-cache`, lalu `redis enable` |
 
 `redis enable` dan `disable` butuh `wp-content` yang bisa ditulis (langkah 5). Setiap kali berganti keadaan, kosongkan Redis (`docker exec pt-redis redis-cli flushall`) dan tunggu beberapa detik agar OPcache membaca file baru. Untuk angka "Redis kosong", jalankan `flushall` sebelum **setiap** request di langkah 3, tanpa request pemanasan.
+
+### 7. Dengan dan tanpa `QueryCache` (#54)
+
+Siapkan data (langkah 1) dan Redis (langkah 5). "Dengan" adalah commit `0367d5f`, "Tanpa" adalah kode sesudah #54; setelah berganti commit, jalankan `npm run build`. Selang-seling kedua varian.
+
+- **k6:** langkah 2 dengan `TARGET=page` dan `TARGET=rest`.
+- **Satu request:** route REST tidak punya panel Query Monitor, jadi angkanya diambil dengan mu-plugin sementara yang mencatat `get_num_queries()`, jumlah waktu `$wpdb->queries`, dan lama request saat `shutdown`, dengan `SAVEQUERIES` aktif di `wp-config.php` dan Query Monitor dimatikan. Mu-plugin yang sama menjalankan `wp_cache_flush()`, `wp_update_post()`, atau `update_post_meta()` lewat request terpisah. Ia tidak di-commit karena menerima perintah tanpa autentikasi. Waktu DB dan waktu halaman dari cara ini tidak bisa dibandingkan langsung dengan angka Query Monitor.

@@ -25,7 +25,7 @@ Tidak ditemukan eksekusi script dari konten buatan contributor, dan tidak ditemu
 | Temuan lint | Tindakan |
 | --- | --- |
 | Docblock dan format di `PostTypes/GuestAuthor.php` dan `Taxonomies/Topic.php` | Diperbaiki |
-| `LowExpiryCacheTime` di `QueryCache` | Parameter `$ttl` yang tidak dipakai pemanggil dihapus; lifetime ditulis `5 * MINUTE_IN_SECONDS` |
+| `LowExpiryCacheTime` di `QueryCache` | Parameter `$ttl` yang tidak dipakai pemanggil dihapus; lifetime ditulis `5 * MINUTE_IN_SECONDS`. Class ini kemudian dihapus (#54) |
 | `slow_db_query_tax_query` (3 tempat) | `phpcs:ignore` dengan alasan: memfilter per topic memang butuh `tax_query` |
 | `PostNotIn` di Related Posts | `phpcs:ignore` dengan alasan: hanya mengecualikan satu ID |
 
