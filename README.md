@@ -115,7 +115,7 @@ Hook-nya sama dengan yang dipakai `Cache\QueryCache` (ADR-013). Panjang header d
 | `npm start` | Build custom block dalam mode watch |
 | `npm run test:unit` | Unit test JavaScript (Vitest) |
 | `npm run test` | Sama dengan `npm run test:unit` |
-| `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `PHPCompatibilityWP`) |
+| `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
 | `cd plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
 | `npm run lint:js` | ESLint |
 
@@ -133,7 +133,7 @@ plugins/pulsetech-core/
   src/                     Bootstrap, registrasi block, aturan editor, cache, header HTTP (PSR-4)
   pulsetech-core.php       Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
-docs/                      Arsitektur, design system, dan laporan performa
+docs/                      Arsitektur, design system, laporan performa, dan security review
 loadtest.js                Load test k6
 .wp-env.json               Konfigurasi environment lokal
 ```
