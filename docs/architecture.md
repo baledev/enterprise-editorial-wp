@@ -37,6 +37,7 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
 │       ├── blocks/
 │       │   ├── src/                # Source custom block (satu folder per block)
+│       │   │   ├── article-spotlight/ # pulsetech/article-spotlight (dynamic)
 │       │   │   ├── callout/        # pulsetech/callout (static, InnerBlocks)
 │       │   │   └── hero-editorial/ # pulsetech/hero-editorial (static)
 │       │   └── build/              # Hasil `npm run build`, tidak di-commit
@@ -161,11 +162,25 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** Setiap perubahan `save()` atau attribute menambah entri `deprecated` pada block terkait, dengan tes manual di PR. Aturan lengkap di [block-deprecations.md](block-deprecations.md).
 - **Konsekuensi:** `deprecated.js` terus bertambah dan versi lama tidak dihapus. Konten lama baru berubah ke markup baru saat isinya diedit lalu disimpan, sehingga CSS harus tetap mendukung markup lama.
 
+### ADR-010 — Static atau dynamic block
+- **Status:** Accepted.
+- **Konteks:** Judul, thumbnail, dan permalink artikel bisa berubah setelah block disimpan. Markup static akan menyimpan salinan yang basi.
+- **Keputusan:** Pilih jenis block dengan tabel berikut. Block dynamic mengembalikan `null` dari `save` dan dirender oleh `render.php`; preview di editor memakai `ServerSideRender`.
+
+| Pertanyaan | Static | Dynamic |
+| --- | --- | --- |
+| Konten hanya ditulis editor, tanpa data eksternal? | ✅ Hero, Callout | |
+| Bergantung data yang berubah (post, term, user)? | | ✅ Spotlight, Topic Collection |
+| Perlu cache atau query terkontrol di server? | | ✅ |
+| Struktur markup sering berubah? | Risiko deprecation | ✅ Lebih aman |
+
+- **Konsekuensi:** Block dynamic menambah kerja server di setiap request (belum di-cache) dan hanya tampil selama plugin aktif serta sudah di-build. `render.php` wajib memeriksa sendiri apakah data boleh ditampilkan dan meng-escape semua output. Perubahan markup tidak butuh deprecation, tetapi perubahan attribute tetap perlu menjaga nilai yang sudah tersimpan.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), dan `AllowedBlocks` (filter editor) sudah di-wire di `Plugin`.
 - `PostTypes/Campaign.php` masih kosong dan **belum** di-wire. Template `page-campaign.html` di theme adalah template halaman, bukan tanda bahwa CPT `campaign` sudah ada.
-- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`) dan `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote).
+- Custom block yang tersedia: `pulsetech/hero-editorial` (static; headline memakai `h2` karena template sudah menampilkan judul post sebagai `h1`), `pulsetech/callout` (static, InnerBlocks berisi paragraf dan list; style Info, Warning, Pull quote), dan `pulsetech/article-spotlight` (dynamic; satu artikel terbit tanpa password, layout card atau wide). Topic Collection di tabel ADR-010 belum dibuat.
 - Theme sudah berupa block theme dengan design token, template, dan pattern; lihat [design-system.md](design-system.md).
 - Test suite otomatis belum ada; `npm run test` masih placeholder.
 
