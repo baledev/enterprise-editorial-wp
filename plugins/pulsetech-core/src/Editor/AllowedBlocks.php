@@ -28,6 +28,7 @@ final class AllowedBlocks {
 		'pulsetech/hero-editorial',
 		'pulsetech/callout',
 		'pulsetech/article-spotlight',
+		'pulsetech/topic-collection',
 	];
 
 	/**

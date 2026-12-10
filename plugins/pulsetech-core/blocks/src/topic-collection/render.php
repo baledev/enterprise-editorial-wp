@@ -1,0 +1,74 @@
+<?php
+/**
+ * Topic Collection markup.
+ *
+ * @package PulseTech_Core
+ *
+ * @var array<string, mixed> $attributes Block attributes.
+ */
+
+$topic_id = (int) $attributes['topicId'];
+$layout   = in_array( $attributes['layout'], [ 'card', 'list' ], true ) ? $attributes['layout'] : 'card';
+
+$query_args = [
+	'post_type'           => 'post',
+	'post_status'         => 'publish',
+	'has_password'        => false,
+	'posts_per_page'      => max( 1, min( 12, (int) $attributes['perPage'] ) ),
+	'no_found_rows'       => true,
+	'ignore_sticky_posts' => true,
+];
+
+if ( $topic_id > 0 ) {
+	$query_args['tax_query'] = [
+		[
+			'taxonomy' => 'topic',
+			'terms'    => $topic_id,
+		],
+	];
+}
+
+$collection = new WP_Query( $query_args );
+
+if ( ! $collection->have_posts() ) {
+	return;
+}
+
+// Loads all featured images at once instead of one by one inside the loop.
+update_post_thumbnail_cache( $collection );
+
+$classes = 'pt-topics pt-topics--' . $layout;
+
+if ( 'card' === $layout ) {
+	$classes .= ' pulsetech-card-grid';
+}
+?>
+<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
+	<ul class="<?php echo esc_attr( $classes ); ?>">
+		<?php
+		while ( $collection->have_posts() ) :
+			$collection->the_post();
+			$excerpt = get_the_excerpt();
+			?>
+			<li class="pt-topics__item">
+				<?php if ( has_post_thumbnail() ) : ?>
+					<div class="pt-topics__media">
+						<?php the_post_thumbnail( 'medium_large' ); ?>
+					</div>
+				<?php endif; ?>
+				<div class="pt-topics__body">
+					<h2 class="pt-topics__title">
+						<a href="<?php echo esc_url( get_permalink() ); ?>">
+							<?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
+						</a>
+					</h2>
+					<?php if ( '' !== $excerpt ) : ?>
+						<p class="pt-topics__excerpt"><?php echo esc_html( wp_strip_all_tags( $excerpt ) ); ?></p>
+					<?php endif; ?>
+				</div>
+			</li>
+		<?php endwhile; ?>
+	</ul>
+</div>
+<?php
+wp_reset_postdata();
