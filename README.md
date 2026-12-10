@@ -72,4 +72,4 @@ docs/                      Arsitektur dan design system
 
 ## Kontribusi
 
-Alur lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md). Ringkasnya: satu tiket → satu branch → satu PR. `main` hanya menerima merge lewat PR dengan dua status check hijau.
+Alur lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md). Ringkasnya: satu tiket → satu branch → satu PR. `main` hanya menerima merge lewat PR dengan tiga status check hijau.

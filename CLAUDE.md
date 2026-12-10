@@ -37,7 +37,7 @@ npm run wp -- <command>                           # WP-CLI inside the container
 
 Unit tests live in a `test/` folder inside the block and cover pure helpers only; `npm run test` is an alias for `test:unit`. There is no PHP test runner. Verify runtime behaviour in wp-env.
 
-CI (`.github/workflows/ci.yml`) has two required checks: `PHP lint` (`composer lint`) and `JS lint` (`npm run lint:js` followed by `npm run build`). A third job, `JS test` (`npm run test:unit`), runs on every PR but is not a required check.
+CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer lint`), `JS lint` (`npm run lint:js` followed by `npm run build`) and `JS test` (`npm run test:unit`).
 
 ## Architecture
 

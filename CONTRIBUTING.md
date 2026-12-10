@@ -23,7 +23,7 @@ Semua yang diposting di GitHub ditulis dalam **bahasa Inggris**: judul dan deskr
 - push langsung ditolak, termasuk oleh admin;
 - force-push dan penghapusan branch dilarang;
 - PR wajib, branch harus up-to-date dengan `main` sebelum merge;
-- `PHP lint` dan `JS lint` wajib hijau (`JS test` berjalan di setiap PR tetapi belum menjadi required check);
+- `PHP lint`, `JS lint`, dan `JS test` wajib hijau;
 - semua conversation harus resolved.
 
 ## Format PR
