@@ -1,6 +1,6 @@
 # Laporan performa
 
-Baseline sebelum optimasi apa pun (Issue #38, minggu 5 bagian 1 dari 8), lalu hasil audit query (Issue #39, bagian 2 dari 8). Angka lokal bukan angka produksi: yang bermakna hanya perbandingan pada mesin, data, perintah, dan sesi yang sama.
+Baseline sebelum optimasi apa pun (Issue #38, minggu 5 bagian 1 dari 8), hasil audit query (Issue #39, bagian 2 dari 8), lalu object cache Redis (Issue #41, bagian 4 dari 8). Angka lokal bukan angka produksi: yang bermakna hanya perbandingan pada mesin, data, perintah, dan sesi yang sama.
 
 Kolom **Baseline #38** adalah angka awal. Mesin sedang lebih cepat saat #39 diukur, walaupun datanya sama, sehingga kode sebelum perubahan diukur ulang. Efek perubahan #39 dibaca dari dua kolom terakhir saja.
 
@@ -44,6 +44,57 @@ Median dari 5 request setelah satu request pemanasan.
 | Halaman Topic Collection | Slow query (> 50 ms) | 0 | 0 | 0 |
 
 Tidak ada slow query pada ukuran data ini. Query paling lambat di kedua URL adalah daftar artikel `ai` (sekitar 1,7 ms), yang mengurutkan hasil join taxonomy berdasarkan `post_date`. Di arsip, query itu juga memakai `SQL_CALC_FOUND_ROWS` untuk pagination.
+
+## Object cache Redis (Issue #41)
+
+Kode, data, dan mesin sama; yang dibedakan hanya drop-in `object-cache.php` (`wp redis enable` atau `disable`). Angka tanpa Redis diukur ulang di sesi yang sama, jadi bandingkan dua kolom di setiap tabel, bukan dengan tabel #38/#39.
+
+### Panel Object Cache Query Monitor
+
+Redis dikosongkan (`flushall`), lalu URL diminta dua kali.
+
+| URL | Request | Hit | Miss | Hit ratio | Query database |
+| --- | --- | --- | --- | --- | --- |
+| Arsip topic | pertama | 1.248 | 209 | 85,7% | 29 |
+| Arsip topic | kedua | 1.334 | 88 | **93,8%** | 0 |
+| Halaman Topic Collection | pertama | 847 | 116 | 88,0% | 30 |
+| Halaman Topic Collection | kedua | 907 | 38 | **96,0%** | 0 |
+
+Tanpa Redis, Query Monitor tidak menampilkan hit ratio karena tidak ada object cache persisten, dan request kedua tetap menjalankan 29 dan 30 query. Hit ratio request pertama sudah tinggi karena banyak data diminta berulang dalam request yang sama.
+
+### Satu request, tanpa beban
+
+Median dari 5 request setelah dua request pemanasan.
+
+| URL | Metrik | Tanpa Redis | Dengan Redis |
+| --- | --- | --- | --- |
+| Arsip topic | Jumlah query | 29 | 0 |
+| Arsip topic | Waktu DB | 10,0 ms | 0 ms |
+| Arsip topic | Waktu generate halaman | 53 ms | 53 ms |
+| Arsip topic | Memory puncak | 4,9 MB | 5,0 MB |
+| Halaman Topic Collection | Jumlah query | 30 | 0 |
+| Halaman Topic Collection | Waktu DB | 10,2 ms | 0 ms |
+| Halaman Topic Collection | Waktu generate halaman | 46 ms | 46 ms |
+| Halaman Topic Collection | Memory puncak | 4,7 MB | 4,9 MB |
+
+Tidak ada slow query pada request yang sudah hangat.
+
+### k6 (20 VU selama 30 detik)
+
+Median dari 3 run; rentang ketiganya ada di dalam kurung. Run tanpa dan dengan Redis diselang-seling.
+
+| URL | Metrik | Tanpa Redis | Dengan Redis |
+| --- | --- | --- | --- |
+| Arsip topic | p95 latency | 189 ms (178–191) | 176 ms (172–178) |
+| Arsip topic | req/s | 160 (160–161) | 163 (160–163) |
+| Halaman Topic Collection | p95 latency | 159 ms (158–164) | 152 ms (151–154) |
+| Halaman Topic Collection | req/s | 187 (184–190) | 186 (185–188) |
+
+### Kesimpulan
+
+- Redis menghilangkan semua query database pada halaman yang sudah hangat.
+- Waktu generate halaman tidak turun, throughput tidak berubah, dan p95 hanya turun beberapa persen. Dugaan (belum diukur terpisah): query di sini murah (sekitar 10 ms, database di mesin yang sama), dan penghematannya habis untuk mengambil sekitar seribu objek dari Redis lewat Predis, client yang ditulis dalam PHP.
+- Arsip topic tidak memakai `QueryCache` dan tetap turun ke 0 query, karena `WP_Query` milik core juga menyimpan hasilnya di object cache. Manfaat tambahan `QueryCache` (#40) di atas cache core tidak diukur terpisah.
 
 ## Audit query (Issue #39)
 
@@ -107,9 +158,10 @@ Post hasil generate tidak punya isi, excerpt, maupun featured image, dan tanggal
 | OS | Ubuntu 26.04.1 di WSL2, kernel 6.18 |
 | Container runtime | Podman 5.7.0 (dipanggil lewat perintah `docker`) |
 | WordPress / PHP / MariaDB | 7.2 / 8.2.36 / 12.3.4 |
-| Cache | OPcache aktif; tanpa object cache dan page cache |
+| Cache | OPcache aktif; tanpa page cache. Object cache persisten hanya pada kolom "Dengan Redis" |
 | Konfigurasi | `WP_DEBUG` dan `SCRIPT_DEBUG` aktif (dari `.wp-env.json`) |
 | Alat | k6 2.4.0, Query Monitor 4.2.0 |
+| Object cache (#41) | Redis 7.4.12, Redis Object Cache 3.1.1, client Predis 2.4.1 |
 
 k6, web server, dan database berjalan di mesin yang sama, jadi ketiganya berbagi CPU.
 
@@ -176,3 +228,16 @@ npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/compare-featur
 ```
 
 Mencetak SQL, `EXPLAIN`, `ANALYZE`, dan waktu kedua versi. Taxonomy, term, dan baris meta `0` yang dibuat hanya ada selama script berjalan. Jangan jalankan di database selain database lokal.
+
+### 5. Redis
+
+Angka #38 dan #39 diukur tanpa Redis; matikan dengan `redis disable` sebelum mengulangnya. Untuk perbandingan #41, siapkan Redis sesuai [README](../README.md#redis-opsional), lalu jalankan langkah 2 dan 3 pada kedua keadaan:
+
+```bash
+npx wp-env run wordpress sudo chmod o+w wp-content
+npm run wp -- redis disable   # ukur tanpa Redis
+npm run wp -- redis enable    # ukur dengan Redis
+npx wp-env run wordpress sudo chmod o-w wp-content
+```
+
+Untuk hit ratio di langkah 3, jalankan `docker exec pt-redis redis-cli flushall` lalu minta URL dua kali. Nilainya ada di `data["cache"]["data"]` (`stats` dan `cache_hit_percentage`), sama dengan panel Object Cache. Pada request tanpa query, `db["rows"]` bernilai `null`; ganti `db["rows"]` pada skrip langkah 3 dengan `(db["rows"] or [])`.
