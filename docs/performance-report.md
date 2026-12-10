@@ -1,6 +1,8 @@
 # Laporan performa
 
-Baseline sebelum optimasi apa pun (Issue #38, minggu 5 bagian 1 dari 8). Angka lokal bukan angka produksi: yang bermakna hanya perbandingan Before dan After pada mesin, data, dan perintah yang sama. Kolom **After** diisi setelah optimasi.
+Baseline sebelum optimasi apa pun (Issue #38, minggu 5 bagian 1 dari 8), lalu hasil audit query (Issue #39, bagian 2 dari 8). Angka lokal bukan angka produksi: yang bermakna hanya perbandingan pada mesin, data, perintah, dan sesi yang sama.
+
+Kolom **Baseline #38** adalah angka awal. Mesin sedang lebih cepat saat #39 diukur, walaupun datanya sama, sehingga kode sebelum perubahan diukur ulang. Efek perubahan #39 dibaca dari dua kolom terakhir saja.
 
 ## Hasil
 
@@ -13,12 +15,14 @@ URL yang diukur:
 
 Median dari 3 run; rentang ketiganya ada di dalam kurung.
 
-| URL | Metrik | Before | After |
-| --- | --- | --- | --- |
-| Arsip topic | p95 latency | 233 ms (204–259) | — |
-| Arsip topic | req/s | 138 (129–147) | — |
-| Halaman Topic Collection | p95 latency | 177 ms (174–181) | — |
-| Halaman Topic Collection | req/s | 175 (174–176) | — |
+| URL | Metrik | Baseline #38 | Sebelum #39 | Sesudah #39 |
+| --- | --- | --- | --- | --- |
+| Arsip topic | p95 latency | 233 ms (204–259) | 177 ms (177–179) | 183 ms (174–184) |
+| Arsip topic | req/s | 138 (129–147) | 165 (165–166) | 164 (162–167) |
+| Halaman Topic Collection | p95 latency | 177 ms (174–181) | 155 ms (153–155) | 148 ms (148–154) |
+| Halaman Topic Collection | req/s | 175 (174–176) | 190 (190–190) | 193 (192–194) |
+
+Run sebelum dan sesudah #39 dijalankan berselang-seling (sebelum–sesudah, sesudah–sebelum, sebelum–sesudah) agar pergeseran kondisi mesin mengenai keduanya. Rentang keduanya bertumpang tindih atau hanya berbeda beberapa persen: **tidak ada perubahan latency atau throughput yang berarti**. Arsip topic tidak melewati kode yang diubah.
 
 Semua request menjawab 200 tanpa redirect.
 
@@ -26,20 +30,57 @@ Semua request menjawab 200 tanpa redirect.
 
 Median dari 5 request setelah satu request pemanasan.
 
-| URL | Metrik | Before | After |
-| --- | --- | --- | --- |
-| Arsip topic | Jumlah query | 29 | — |
-| Arsip topic | Waktu DB | 9,6 ms | — |
-| Arsip topic | Waktu generate halaman | 51 ms | — |
-| Arsip topic | Memory puncak | 4,8 MB | — |
-| Arsip topic | Slow query (> 50 ms) | 0 | — |
-| Halaman Topic Collection | Jumlah query | 31 | — |
-| Halaman Topic Collection | Waktu DB | 10,6 ms | — |
-| Halaman Topic Collection | Waktu generate halaman | 46 ms | — |
-| Halaman Topic Collection | Memory puncak | 4,7 MB | — |
-| Halaman Topic Collection | Slow query (> 50 ms) | 0 | — |
+| URL | Metrik | Baseline #38 | Sebelum #39 | Sesudah #39 |
+| --- | --- | --- | --- | --- |
+| Arsip topic | Jumlah query | 29 | 29 | 29 |
+| Arsip topic | Waktu DB | 9,6 ms | 9,8 ms | 9,8 ms |
+| Arsip topic | Waktu generate halaman | 51 ms | 52 ms | 52 ms |
+| Arsip topic | Memory puncak | 4,8 MB | 4,8 MB | 4,8 MB |
+| Arsip topic | Slow query (> 50 ms) | 0 | 0 | 0 |
+| Halaman Topic Collection | Jumlah query | 31 | 31 | 29 |
+| Halaman Topic Collection | Waktu DB | 10,6 ms | 10,3 ms | 9,7 ms |
+| Halaman Topic Collection | Waktu generate halaman | 46 ms | 45 ms | 45 ms |
+| Halaman Topic Collection | Memory puncak | 4,7 MB | 4,7 MB | 4,6 MB |
+| Halaman Topic Collection | Slow query (> 50 ms) | 0 | 0 | 0 |
 
 Tidak ada slow query pada ukuran data ini. Query paling lambat di kedua URL adalah daftar artikel `ai` (sekitar 1,7 ms), yang mengurutkan hasil join taxonomy berdasarkan `post_date`. Di arsip, query itu juga memakai `SQL_CALC_FOUND_ROWS` untuk pagination.
+
+## Audit query (Issue #39)
+
+| Query | Keputusan |
+| --- | --- |
+| Topic Collection, `WP_Query` | **Diubah:** term cache hanya diprime bila permalink memakai `%category%`. Sudah dibatasi 1–12 dan `no_found_rows`. Objek post penuh dan meta cache dipakai (judul, excerpt, thumbnail). |
+| Related Posts, `WP_Query` | **Diubah:** sama seperti di atas. Sudah dibatasi 3 dan `no_found_rows`. |
+| Related Posts, `wp_get_post_terms` | Tetap: sudah `fields => ids`. |
+| Article Spotlight, `get_post` | Tetap: satu post berdasarkan ID. |
+| `update_post_thumbnail_cache` di dua block | Tetap: mencegah satu query per thumbnail. |
+| Picker artikel di editor (`per_page` 10) | Tetap: dibatasi. REST selalu menghitung total, tidak bisa dimatikan dari client. |
+| Picker topic di editor (`per_page` 100) | Tetap: batas maksimum REST, hanya `id` dan `name`. Di atas 50, tetapi picker ini tidak punya pagination. |
+| Query Loop di `archive.html` dan `index.html` | Tetap: main query, 12 per halaman. Total memang dibutuhkan untuk pagination. |
+| Block navigation di `header.html` | Tetap: belum ada menu yang diatur, sehingga core menampilkan Page List yang memuat **semua** halaman terbit. Jumlah halaman kecil dan dikelola editor. Perlu diatur menu eksplisit bila halaman bertambah banyak. |
+| `seed-topics.php`, `get_posts` | **Diubah:** `posts_per_page => -1` diganti batch 100. |
+
+Tidak ada `meta_query` atau `orderby => rand` di plugin dan theme, selain `meta_query` di `compare-featured-flags.php` yang memang menjadi objek perbandingan.
+
+Hasil perubahan, diukur per block dengan object cache kosong: Topic Collection turun dari 6 ke 4 query dan Related Posts dari 9 ke 7, dengan HTML yang identik. Dengan permalink `%category%` jumlahnya tetap 6 dan 9; tanpa syarat tersebut Topic Collection akan naik menjadi 17.
+
+## Flag featured: post meta atau taxonomy
+
+12 artikel featured terbaru dari 5.057 post, 1.011 di antaranya featured. Waktu adalah median 30 kali eksekusi SQL buatan `WP_Query`.
+
+| Skenario | Query | Post meta | Taxonomy |
+| --- | --- | --- | --- |
+| Meta hanya ada di post featured | 12 terbaru | 2,7 ms, 1.011 baris meta | 1,5 ms, 1.011 baris relasi |
+| Meta hanya ada di post featured | 12 terbaru + total | 2,6 ms, 1.011 baris | 1,5 ms, 1.011 baris |
+| Meta ada di semua post (`0` atau `1`) | 12 terbaru | 6,5 ms, 5.057 baris | 1,5 ms, 1.011 baris |
+| Meta ada di semua post (`0` atau `1`) | 12 terbaru + total | 5,8 ms, 12.500 baris (full scan `wp_postmeta`) | 1,6 ms, 1.011 baris |
+
+Taxonomy lebih baik karena:
+
+- `meta_value` bertipe `longtext` dan tidak berindeks. Index `meta_key` hanya menemukan baris menurut nama key, lalu setiap baris harus dibaca untuk memeriksa nilainya, termasuk post yang tidak featured.
+- Pada taxonomy hanya post featured yang punya baris relasi, dan index `term_taxonomy_id` sudah memuat `object_id` (`Using index`), sehingga baris tabelnya tidak perlu dibaca.
+
+Batasnya: kedua versi tetap `Using temporary; Using filesort`, jadi biaya taxonomy juga tumbuh mengikuti **jumlah post featured**. Yang tidak ikut menambah biayanya adalah post yang tidak featured. Selisih pada data ini masih hitungan milidetik. Keputusannya dicatat di [ADR-012](architecture.md).
 
 ## Kondisi pengujian
 
@@ -127,3 +168,11 @@ done
 
 npx wp-env run wordpress sudo rm wp-content/db.php
 ```
+
+### 4. Perbandingan flag featured
+
+```bash
+npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/compare-featured-flags.php
+```
+
+Mencetak SQL, `EXPLAIN`, `ANALYZE`, dan waktu kedua versi. Taxonomy, term, dan baris meta `0` yang dibuat hanya ada selama script berjalan. Jangan jalankan di database selain database lokal.
