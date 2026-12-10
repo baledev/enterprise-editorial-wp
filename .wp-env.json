@@ -3,12 +3,14 @@
   "phpVersion": "8.2",
   "plugins": [
     "./plugins/pulsetech-core",
-    "https://downloads.wordpress.org/plugin/query-monitor.latest-stable.zip"
+    "https://downloads.wordpress.org/plugin/query-monitor.latest-stable.zip",
+    "https://downloads.wordpress.org/plugin/redis-cache.zip"
   ],
   "themes": ["./themes/pulsetech-theme"],
   "config": {
     "WP_DEBUG": true,
     "SCRIPT_DEBUG": true,
-    "WP_ENVIRONMENT_TYPE": "local"
+    "WP_ENVIRONMENT_TYPE": "local",
+    "WP_REDIS_HOST": "pt-redis"
   }
 }

@@ -38,6 +38,36 @@ Setelah environment menyala:
 - Admin: <http://localhost:8888/wp-admin> — `admin` / `password`
 - WP-CLI: `npm run wp -- <perintah>` (contoh: `npm run wp -- plugin list`)
 
+## Redis (opsional)
+
+Tanpa langkah ini situs tetap berjalan, tetapi object cache hanya hidup selama satu request. Dengan Redis, cache (termasuk cache query Topic Collection) bertahan antar request.
+
+Environment harus sudah menyala (`npm run env:start`). Plugin [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) dan `WP_REDIS_HOST` (`pt-redis`) sudah diatur di `.wp-env.json`.
+
+```bash
+# 1. Jalankan Redis di network wp-env.
+docker rm -f pt-redis 2>/dev/null
+docker run -d --name pt-redis --network "$(docker network ls --filter name=wp-env-enterprise-editorial-wp --format '{{.Name}}')" redis:7
+
+# 2. Pasang drop-in object cache.
+npx wp-env run wordpress sudo chmod o+w wp-content
+npm run wp -- redis enable
+npx wp-env run wordpress sudo chmod o-w wp-content
+
+npm run wp -- redis status   # Status: Connected
+```
+
+- Nama network mengikuti nama folder repo. Bila folder clone bukan `enterprise-editorial-wp`, atau ada lebih dari satu clone, cari namanya dengan `docker network ls`.
+- Dengan Podman, tulis image sebagai `docker.io/library/redis:7`.
+- `chmod` diperlukan bila `wp-content` milik `root`, sehingga WP-CLI tidak bisa menulis `object-cache.php`.
+- Redis tidak dipublikasikan ke host. Untuk memeriksa isinya: `docker exec pt-redis redis-cli`.
+
+**Bila Redis mati sementara drop-in masih terpasang, seluruh situs menjawab 500** (`Error establishing a Redis connection`), termasuk WP-CLI. `pt-redis` tidak ikut menyala setelah reboot atau `env:start`; ulangi langkah 1. Untuk kembali tanpa Redis, hapus drop-in-nya:
+
+```bash
+npx wp-env run wordpress sudo rm wp-content/object-cache.php
+```
+
 ## Perintah
 
 | Perintah | Fungsi |
