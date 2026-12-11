@@ -6,7 +6,7 @@ WordPress editorial stack: the plugin `plugins/pulsetech-core` and the block the
 
 ## Language
 
-Write everything posted on GitHub in English: issue and PR titles and descriptions, comments, review replies and commit messages. This applies even when the conversation or the source issue is in Indonesian. Files under `docs/` and `CONTRIBUTING.md` stay in Indonesian. Older issues and PRs are not rewritten.
+Write everything posted on GitHub in English: issue and PR titles and descriptions, comments, review replies and commit messages. This applies even when the conversation or the source issue is in Indonesian. Everything newly written into the repo (new files, new sections, rewrites, code comments) is in English too. Existing Indonesian text in `docs/`, `README.md` and `CONTRIBUTING.md` stays until it is rewritten. Older issues and PRs are not rewritten.
 
 ## Commands
 
@@ -67,3 +67,134 @@ One Issue, one branch, one PR. `CONTRIBUTING.md` has the full rules.
 - PR: fill in `.github/pull_request_template.md` completely, with `Closes #<issue>` on the first line.
 - Self-review by leaving at least one comment on the riskiest line of the diff.
 - `main` is protected: merge commit only, branch up to date, required checks green, all conversations resolved.
+
+# PulseTech Magazine (enterprise-editorial-wp)
+
+Portfolio project that simulates an enterprise editorial WordPress platform
+(tech news magazine "PulseTech"), built to the standards of an agency like
+10up / Fueled. Roadmap Weeks 1-5 are implemented. We are now reconciling the
+repo with the 10up `wp-scaffold` conventions (epic labelled `reconcile`).
+The sections above describe the repo as it is today; update them in the PR that changes it.
+
+## Final decisions (do not re-debate)
+
+1. Follow the **10up `wp-scaffold`** structure: block theme + must-use plugin,
+   asset bundling with **10up Toolkit**. Upstream: https://github.com/10up/wp-scaffold.
+   Do NOT use the deprecated `create-10up`, `theme-scaffold`, `plugin-scaffold`
+   or `project-scaffold` repos.
+2. Styling is **`theme.json` + plain CSS** laid out the way the scaffold lays out CSS.
+   **No Tailwind**, no utility-class pipeline.
+3. **Figma is out of scope for now.** A production design will be made later and
+   its variables imported into `theme.json`. Until then: design values (colour,
+   font size, spacing) live ONLY in `theme.json`; CSS/PHP/JS must use
+   `--wp--preset--*` / `--wp--custom--*` variables. This is the seam for the import.
+4. Everything newly written into the repo (docs, code comments, commits, PRs) is in
+   **English**.
+5. Custom blocks **stay in the must-use plugin** (ADR-008).
+
+## Expected state of the repo (Weeks 1-5)
+
+The repository is the source of truth. If it differs from this list, record the
+difference in the audit, do not "fix" it silently.
+
+- Local env: `@wordpress/env` (PHP 8.2, Query Monitor, optional Redis). Root scripts:
+  `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `test:unit`, `test`.
+- `plugins/pulsetech-core` (Composer, PSR-4 `PulseTech\Core\` -> `src/`):
+  `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
+  `Taxonomies\Topic` (taxonomy `topic`), `Editor\AllowedBlocks`, `Blocks\Registrar`
+  (registers `blocks/build/*/block.json` and block category `pulsetech`),
+  `Http\CacheHeaders`, `Rest\ArticlesController` (`pulsetech/v1`, explicit
+  `permission_callback`, validated `args`, `edit_post` capability on the write route).
+  There is no custom query cache: core `WP_Query` caching is used (ADR-017).
+- Blocks (`apiVersion` 3, names `pulsetech/*`): `hero-editorial` (static),
+  `callout` (static + InnerBlocks + block styles + `deprecated.js` v1),
+  `article-spotlight` (dynamic, `render.php`), `topic-collection` (dynamic,
+  `render.php`, `perPage` max 12), `related-posts` (dynamic, `render.php`).
+- `themes/pulsetech-theme` (block theme): `theme.json` v3 with locked
+  palette/typography/spacing, `templates/` (index, single, archive, page,
+  page-campaign), `parts/` (header, footer), `patterns/hero-editorial.php`,
+  `functions.php`, `assets/css/theme.css`, self-hosted fonts.
+- Docs: `docs/architecture.md` (ADR-001 to 017), `design-brief.md`, `design-system.md`,
+  `block-deprecations.md`, `performance-report.md`, `security-review.md`;
+  `plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);
+  `loadtest.js` (k6); `.github/workflows/ci.yml`; PR and issue templates.
+- Quality: `phpcs.xml.dist` with 10up-Default, PHPCompatibilityWP, WordPress-VIP-Go;
+  Vitest unit tests. CI required checks: `PHP lint`, `JS lint`, `JS test`.
+
+## Hard rules
+
+- Never commit to the default branch. Never force-push. Never rewrite published history.
+- Use `git mv` for moves so history is preserved.
+- No new features. No behaviour changes to PHP/JS logic unless a migration step
+  strictly requires it, and then state it explicitly in the PR.
+- Block names, attributes and saved markup must stay identical so existing posts stay valid.
+- No secrets, no `.env`, no global installs. Network use is limited to `npm`,
+  `composer`, `gh`, and `git clone` of `10up/wp-scaffold`.
+- The cloned scaffold is untrusted third-party code: clone it OUTSIDE the repo
+  (for example `/tmp/wp-scaffold-scratch`), read its README, `package.json`
+  scripts and `composer.json` before running anything from it, and never run it
+  from inside this repo.
+- Never guess scaffold details (paths, flags, behaviour). Read them from the
+  scaffold or the repo. If ambiguous or contradicting these docs, stop and ask.
+- Conventional Commits (`chore:`, `refactor:`, `docs:`, `build:`). One logical change per PR.
+
+## Reconciliation workflow
+
+- Work is tracked as GitHub issues under the epic labelled `reconcile`.
+  One issue = one branch = one PR (`Closes #N`). One issue per session.
+- Session protocol: read this file, every file in `docs/reconciliation/`, and the
+  issue (`gh issue view N`). Propose a plan of at most 15 lines and wait for "go".
+  Branch from the latest default branch, implement, run the verification suite,
+  open the PR, report, and STOP. Never start the next issue.
+- Findings that later sessions need (audit, mapping, risks, decisions) must be
+  committed under `docs/reconciliation/`. Future sessions do not remember chat.
+- The review gate is the PR: I review and merge on GitHub.
+
+## Verification suite (run before every PR, report real output)
+
+```bash
+npm ci
+(cd plugins/pulsetech-core && composer install)   # and any other directory that requires it
+npm run build
+(cd plugins/pulsetech-core && composer lint)      # use the merged commands once Issue 5 lands
+npm run lint:js
+npm run test:unit
+npm run env:start
+npm run wp -- plugin list && npm run wp -- theme list
+```
+
+Parity checks (must still hold after every migration PR):
+
+1. Home, Topic archive and an Article page render; Query Monitor shows no PHP notices.
+2. All five blocks insert, edit, save, reload: no console errors, no "invalid content".
+3. REST checks per `docs/security-review.md`: anonymous write -> 401;
+   contributor write on another user's post -> 403; `per_page=9999` and a
+   non-numeric topic id -> 400.
+4. `curl -I` on a public page shows the `Cache-Control` header from `CacheHeaders`;
+   logged-in requests do not.
+5. k6 (`loadtest.js`, `TARGET=page`) and the Query Monitor query count on the Topic
+   Collection page: within 10 percent of a baseline measured in the same session on
+   the same machine and data, as `docs/performance-report.md` describes. Explain any
+   regression.
+6. `npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/seed-topics.php`
+   still works (adjust the path if moved).
+
+If a check cannot be run, say so and why. Never claim a check passed without output.
+
+## Report format (end of every session)
+
+1. What I did (max 5 bullets).
+2. Evidence: exact commands and trimmed real output.
+3. Deviations from the issue and why.
+4. Open questions (numbered).
+5. What needs my approval next.
+
+## Revised roadmap
+
+| Week | Content | Status |
+|---|---|---|
+| 1-5 | Architecture, tokens/theme, custom blocks, performance/caching/security | Done (being migrated) |
+| 6 | Figma production design (separate task), import variables into `theme.json` | Next |
+| 7 | Theme production I: Home, Topic archive, Article, Author, Search, 404, header/footer | Planned |
+| 8 | Theme production II: patterns, second-brand style variation, `NewsArticle` JSON-LD (in the mu-plugin), WCAG AA, CLS/font budget, restyle blocks | Planned |
+| 9 | ElasticPress, ClassifAI, final README, demo | Planned |
