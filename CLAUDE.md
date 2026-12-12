@@ -56,13 +56,13 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 **Custom blocks.** One folder per block in `blocks/<name>/`. 10up Toolkit, run through the plugin's npm workspace, builds into `dist/blocks/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `dist/blocks/*/block.json`. No per-block PHP wiring is needed, but:
 
 - `block.json` uses `"category": "pulsetech"`.
-- Name stylesheets in `block.json` (`file:./style.scss`, `file:./editor.scss`); do not `import` them from JavaScript.
+- Name stylesheets in `block.json` (`file:./style.css`, `file:./editor.css`); do not `import` them from JavaScript.
 - Add any imported package to `devDependencies` in `mu-plugins/pulsetech-core/package.json`, or ESLint fails with `import/no-extraneous-dependencies`.
 - The root `overrides` are required: `webpackbar` 7 (6 crashes with webpack 5.113) and `sugarss` 5 (10up Toolkit and Vite conflict).
 - `Editor\AllowedBlocks` restricts the `post` editor to a fixed list, so a block meant for posts must be added there.
 - Do not set `"type": "commonjs"` in the root `package.json`: webpack then rejects `import` in block sources.
 
-**Design tokens.** `themes/pulsetech-theme/theme.json` is the source of truth. Custom colors, font sizes, spacing and most typography controls are disabled on purpose, and core and remote block patterns are removed, so editors can only use tokens. Style through `--wp--preset--*` variables; prefer `theme.json`, and use `assets/css/theme.css` only for what it cannot express (grid, hover). Read `docs/design-system.md` before changing colors: several palette pairs fail WCAG contrast (`accent` on `paper`, `primary` and `muted` on `ink`).
+**Design tokens.** `themes/pulsetech-theme/theme.json` is the source of truth. Custom colors, font sizes, spacing and most typography controls are disabled on purpose, and core and remote block patterns are removed, so editors can only use tokens. Style through `--wp--preset--*` variables; prefer `theme.json`, and use the theme CSS only for what it cannot express (grid, hover). Its source is `assets/css/` (`frontend.css` imports `base/` and `components/`), built by 10up Toolkit to `dist/css/frontend.css` for the front end and the editor. Block styles read non-preset values (border widths, aspect ratio, split and thumbnail sizes) from `settings.custom`, with no literal fallbacks, so they need this theme. Read `docs/design-system.md` before changing colors: several palette pairs fail WCAG contrast (`accent` on `paper`, `primary` and `muted` on `ink`).
 
 **Decisions** are recorded as short ADRs in `docs/architecture.md`. Add one when changing an architectural rule, and keep its directory tree and class table current.
 
@@ -121,7 +121,7 @@ difference in the audit, do not "fix" it silently.
 - `themes/pulsetech-theme` (block theme): `theme.json` v3 with locked
   palette/typography/spacing, `templates/` (index, single, archive, page,
   page-campaign), `parts/` (header, footer), `patterns/hero-editorial.php`,
-  `functions.php`, `assets/css/theme.css`, self-hosted fonts.
+  `functions.php`, `assets/css/` (built to `dist/css/`), self-hosted fonts.
 - Docs: `docs/architecture.md` (ADR-001 to 019), `design-brief.md`, `design-system.md`,
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
   `mu-plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);

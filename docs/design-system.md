@@ -11,8 +11,15 @@ Sumber kebenaran: [`themes/pulsetech-theme/theme.json`](../themes/pulsetech-them
 | Font | `--wp--preset--font-family--{heading,body}` |
 | Spasi | `--wp--preset--spacing--{20..60}` |
 | Lebar minimum card | `--wp--custom--card--min-width` |
+| Border width | `--wp--custom--border-width--{accent,hairline}` |
+| Image aspect ratio | `--wp--custom--media--aspect-ratio` |
+| Wide spotlight column | `--wp--custom--split--min-width` |
+| Topic list thumbnail | `--wp--custom--thumbnail--{basis,max-width}` |
+| Hero image tint | `--wp--custom--hero--tint-opacity` |
 
-Taruh di `theme.json` bila bisa; `assets/css/theme.css` hanya untuk grid, hover, dan hal yang tidak bisa dijangkau `theme.json`.
+Only this theme defines these variables. Block styles carry no literal fallbacks, so under another theme the card grids collapse to one column and the accent borders and default spacing disappear; content stays valid.
+
+Taruh di `theme.json` bila bisa; the theme CSS in `assets/css/` is only for grid, hover and what `theme.json` cannot express.
 
 ## Kontras (WCAG 2.1)
 

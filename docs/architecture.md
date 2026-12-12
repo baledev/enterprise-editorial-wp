@@ -79,7 +79,10 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
         ├── templates/              # index, single, archive, page, page-campaign
         ├── parts/                  # header, footer
         ├── patterns/               # Editorial Hero
-        └── assets/                 # CSS tambahan dan font self-hosted
+        ├── package.json            # npm workspace, 10up Toolkit build
+        ├── assets/css/             # CSS source: frontend.css imports base/ and components/
+        ├── assets/fonts/           # Self-hosted fonts, referenced by theme.json
+        └── dist/                   # `npm run build` output, not committed
 ```
 
 ## 3. Struktur namespace dan autoload
@@ -168,7 +171,7 @@ Every class lives under `src/`, at the path that matches its namespace.
 ### ADR-008 — Custom block tinggal di plugin
 - **Status:** Accepted. Pengecualian terhadap ADR-001.
 - **Konteks:** Custom block berisi markup dan styling, dua hal yang menurut ADR-001 milik theme. Namun block tersimpan di dalam konten post.
-- **Decision:** Block sources live in `mu-plugins/pulsetech-core/blocks/<name>/`. 10up Toolkit, run in the plugin's npm workspace (`blocksDir`, `useBlockAssets`), builds them to `dist/blocks/`, and `Blocks\Registrar` registers each built `block.json`. Stylesheets are named in `block.json` (`file:./style.scss`), not imported from JavaScript.
+- **Decision:** Block sources live in `mu-plugins/pulsetech-core/blocks/<name>/`. 10up Toolkit, run in the plugin's npm workspace (`blocksDir`, `useBlockAssets`), builds them to `dist/blocks/`, and `Blocks\Registrar` registers each built `block.json`. Stylesheets are named in `block.json` (`file:./style.css`), not imported from JavaScript.
 - **Alasan:** Konten tetap utuh saat theme diganti. Jika block didaftarkan theme, mengganti theme membuat block di post lama tidak dikenali editor, dan block dinamis tidak ter-render.
 - **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `dist/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
 
