@@ -7,21 +7,33 @@
 
 namespace PulseTech\Core\Blocks;
 
+use TenupFramework\Module;
+use TenupFramework\ModuleInterface;
+
 /**
  * Registers the built blocks and their editor category.
  */
-final class Registrar {
+final class Registrar implements ModuleInterface {
+	use Module;
+
 	/**
 	 * Slug of the category that block.json files refer to.
 	 */
 	private const CATEGORY = 'pulsetech';
 
 	/**
-	 * Sets where the built blocks live.
-	 *
-	 * @param string $build_dir Directory holding one folder per built block.
+	 * Directory holding one folder per built block, relative to the plugin.
 	 */
-	public function __construct( private readonly string $build_dir ) {}
+	private const BUILD_DIR = '/blocks/build';
+
+	/**
+	 * Whether the module runs in this request.
+	 *
+	 * @return bool
+	 */
+	public function can_register(): bool {
+		return true;
+	}
 
 	/**
 	 * Registers the hooks.
@@ -41,7 +53,7 @@ final class Registrar {
 	 * @return void
 	 */
 	public function register_blocks(): void {
-		$metadata_files = glob( $this->build_dir . '/*/block.json' );
+		$metadata_files = glob( dirname( __DIR__, 2 ) . self::BUILD_DIR . '/*/block.json' );
 
 		if ( false === $metadata_files ) {
 			return;

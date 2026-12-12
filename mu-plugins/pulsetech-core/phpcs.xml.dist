@@ -4,8 +4,6 @@
   <file>./blocks/src</file>
   <file>./plugin.php</file>
   <file>../pulsetech-core-loader.php</file>
-  <file>./PostTypes</file>
-  <file>./Taxonomies</file>
   <rule ref="10up-Default"/>
   <rule ref="WordPress-VIP-Go"/>
   <config name="testVersion" value="8.4-"/>

@@ -7,10 +7,15 @@
 
 namespace PulseTech\Core\Http;
 
+use TenupFramework\Module;
+use TenupFramework\ModuleInterface;
+
 /**
  * Marks anonymous page views as cacheable by browsers and shared caches.
  */
-final class CacheHeaders {
+final class CacheHeaders implements ModuleInterface {
+	use Module;
+
 	private const PUBLIC_CACHE_CONTROL = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
 
 	/**
@@ -22,6 +27,15 @@ final class CacheHeaders {
 		'comment_author_email_',
 		'comment_author_url_',
 	];
+
+	/**
+	 * Whether the module runs in this request.
+	 *
+	 * @return bool
+	 */
+	public function can_register(): bool {
+		return true;
+	}
 
 	/**
 	 * Registers the header filter.
