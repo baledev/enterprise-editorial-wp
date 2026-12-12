@@ -116,7 +116,7 @@ Konvensi:
 
 Every class lives under `src/`, at the path that matches its namespace.
 
-Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone wajib menjalankan `composer install` di `mu-plugins/pulsetech-core/` sebelum plugin bisa dimuat.
+`vendor/` is ignored by git, so run `composer install` in `mu-plugins/pulsetech-core/` after cloning. Without the autoloader, `plugin.php` skips the bootstrap and shows an admin notice (ADR-018).
 
 ## 4. Keputusan teknis (ADR singkat)
 
@@ -256,7 +256,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Status:** Accepted.
 - **Context:** Post types, taxonomies and custom blocks that post content depends on must not be switched off by accident. 10up `wp-scaffold` keeps this code in `mu-plugins/`.
 - **Decision:** The plugin lives in `mu-plugins/pulsetech-core/`. `mu-plugins/pulsetech-core-loader.php` carries the plugin header and requires `pulsetech-core/plugin.php`, because WordPress loads only the PHP files at the top of `mu-plugins`. The bootstrap still runs on `plugins_loaded`. wp-env maps `mu-plugins/` to `wp-content/mu-plugins`.
-- **Consequences:** The plugin cannot be deactivated, so a missing `vendor/` takes down the whole site, including wp-admin. Activation and deactivation hooks never fire; rewrite rules are flushed with `wp rewrite flush` after a post type or taxonomy changes and on deploy.
+- **Consequences:** The plugin cannot be deactivated, so `plugin.php` must not fatal when `vendor/` is missing: it skips the bootstrap and shows an admin notice to users who can `activate_plugins`. The site stays up, but nothing the plugin registers is available until `composer install` runs. Activation and deactivation hooks never fire; rewrite rules are flushed with `wp rewrite flush` after a post type or taxonomy changes and on deploy.
 
 ### ADR-019 — Modules are auto-discovered with 10up/wp-framework
 - **Status:** Accepted. Supersedes ADR-002 and ADR-003.

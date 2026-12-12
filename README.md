@@ -23,7 +23,7 @@ npm run env:start
 
 `npm run build` menghasilkan custom block di `mu-plugins/pulsetech-core/blocks/build/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
 
-`composer install` **wajib** dijalankan: `mu-plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `plugin.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini seluruh situs fatal, karena must-use plugin selalu dimuat.
+`composer install` is required: `mu-plugins/pulsetech-core/vendor/` is in `.gitignore`. Without it the site and wp-admin still load, but `pulsetech-core` does not start: its post type, taxonomy, blocks, REST routes and cache headers are not registered, and administrators see a notice in wp-admin.
 
 Aktifkan theme dan set jumlah artikel per halaman arsip:
 
