@@ -11,7 +11,7 @@
 2. It does **not** build them as they are. `block.json` must point at the style sources and the JS `import './style.scss'` lines must go (*tested*, R1).
 3. The scaffold needs a newer PHP than we run: `>=8.3` at the root, `>=8.4` in the block theme (R2).
 4. Our Vitest 5 cannot be installed beside 10up Toolkit without overriding a peer conflict (R3).
-5. The owner's decisions are in section 6; D4 is still open.
+5. The owner's decisions are in section 6, including full adoption of `10up/wp-framework` in the must-use plugin (D4).
 
 ## 2. Generating the project
 
@@ -40,9 +40,9 @@ The name is split at the capital `T`, because `toKebab()` in `bin/scaffold-helpe
 | --- | --- | --- | --- |
 | `pulsetech-core.php` | `mu-plugins/pulsetech-core/plugin.php` plus `mu-plugins/pulsetech-core-loader.php` | Add a loader that requires `pulsetech-core/plugin.php`. Keep `plugins_loaded` bootstrap | `mu-plugins/10up-plugin-loader.php`, `mu-plugins/10up-plugin/plugin.php` |
 | `src/` (PSR-4 `PulseTech\Core\`) | `mu-plugins/pulsetech-core/src/` | Move only. Namespace stays (D3) | `mu-plugins/10up-plugin/composer.json` |
-| `src/Plugin.php` | Same, kept | The scaffold auto-discovers classes through `10up/wp-framework` instead (D4) | `mu-plugins/10up-plugin/src/PluginCore.php`, `docs/development-guides/registering-classes.md` |
-| `PostTypes/`, `Taxonomies/` (classmap) | `src/PostTypes/`, `src/Taxonomies/` | Optional PSR-4 alignment; namespaces already match the folders' names. `Campaign.php` stays empty | `mu-plugins/10up-plugin/src/PostTypes/`, `src/Taxonomies/` |
-| `composer.json`, `composer.lock` | `mu-plugins/pulsetech-core/` | Keep runtime `require` empty unless D4 adds the framework; dev tools move to the root (3.6) | `mu-plugins/10up-plugin/composer.json`, `composer.json` |
+| `src/Plugin.php` | Bootstrap that calls `ModuleInitialization`, like the scaffold's `PluginCore` | Classes are auto-discovered; each implements `ModuleInterface` (D4) | `mu-plugins/10up-plugin/src/PluginCore.php`, `docs/development-guides/registering-classes.md` |
+| `PostTypes/`, `Taxonomies/` (classmap) | `src/PostTypes/`, `src/Taxonomies/` | Required for discovery (D4). `Campaign.php` stays empty | `mu-plugins/10up-plugin/src/PostTypes/`, `src/Taxonomies/` |
+| `composer.json`, `composer.lock` | `mu-plugins/pulsetech-core/` | Require `10up/wp-framework ~1.3.1` and commit the lock (D4); dev tools move to the root (3.6) | `mu-plugins/10up-plugin/composer.json`, `composer.json` |
 | `phpcs.xml.dist` | Root `phpcs.xml` | See 3.6 | `phpcs.xml` |
 | `scripts/` | `mu-plugins/pulsetech-core/scripts/` | Update the `eval-file` path in both file headers and the docs | None: the scaffold has no such directory |
 | `vendor/` (ignored) | Same, ignored | None | `.gitignore` |
@@ -89,7 +89,7 @@ Block names in the built scripts are unchanged. Style handles come from the bloc
 | `templates/` (5) | Same | None. The scaffold's `404`, `singular` are new features (Week 7) | `themes/10up-block-theme/templates/` |
 | `parts/` (2) | Same | None | `themes/10up-block-theme/parts/` |
 | `patterns/hero-editorial.php` | Same | None | `themes/10up-block-theme/patterns/` |
-| `functions.php` | `functions.php` plus optional `src/` | Point enqueue and editor style at `dist/css/frontend.css`. Keep our hooks; no framework needed (D4) | `themes/10up-block-theme/functions.php`, `src/ThemeCore.php`, `src/Assets.php` |
+| `functions.php` | `functions.php` plus optional `src/` | Point enqueue and editor style at `dist/css/frontend.css`. Keep our hooks; whether the theme adopts the framework is left to #62 (D4) | `themes/10up-block-theme/functions.php`, `src/ThemeCore.php`, `src/Assets.php` |
 | `assets/css/theme.css` | `assets/css/frontend.css` importing `base/`, `templates/`, `components/`, `utilities/` | Split by concern; breakpoints go in `globals/` | `themes/10up-block-theme/assets/css/` |
 | `assets/fonts/` | Same path | None: `theme.json` references the source files | `themes/10up-block-theme/assets/fonts/.gitkeep` |
 | (none) | `package.json` with `10up-toolkit` entry `frontend` | New; the theme gains a build step (R8) | `themes/10up-block-theme/package.json` |
@@ -132,7 +132,7 @@ The scaffold has no environment tool of its own; it documents Local WP (`docs/in
 | File or directory | Action |
 | --- | --- |
 | `package.json`, `package-lock.json` | Add `workspaces` (`themes/*`, `mu-plugins/pulsetech-core`), `10up-toolkit`; keep `env:*`, `wp`, `lint:js`, `test:unit`; commit the new lock |
-| `.gitignore` | Add `dist/`, and `class-loader-cache/` if D4 adopts the framework. Do not copy the scaffold's `plugins` line |
+| `.gitignore` | Add `dist/`, and `class-loader-cache/` (D4). Do not copy the scaffold's `plugins` line |
 | `.editorconfig`, `.nvmrc` | Add (`.nvmrc` is `24`, matching CI) |
 | `.npmrc`, `.husky/`, `.lintstagedrc.json`, `.vscode/`, `LICENSE.md`, `bin/` | Do not add (D9) |
 | `.github/pull_request_template.md` | Update the `composer lint` path |
@@ -159,13 +159,15 @@ The scaffold has no environment tool of its own; it documents Local WP (`docs/in
 | R9 | Toolkit rewrites logical properties and emits no RTL file, so right-to-left layout can regress | *Tested* (3.2). `src/ThemeCore.php` notes that `postcss-logical` also scopes some rules to `html[dir]` | Compare built CSS; if RTL or asymmetric rules matter, override the toolkit PostCSS config to keep logical properties (not tested) |
 | R10 | A missing `vendor/` takes down the whole site, and a must-use plugin cannot be deactivated | `pulsetech-core.php` requires the autoloader unguarded; the scaffold throws an exception | Deploy runs `composer install`. A guard with an admin notice would be a behaviour change (D10) |
 | R11 | The plugin loads twice or stays listed as active during the move | Both copies declare the same classes | `npm run wp -- plugin deactivate pulsetech-core` before switching; move with `git mv`, never copy |
-| R12 | Code tied to the plugin's location | `Plugin.php` builds `dirname( __DIR__ ) . '/blocks/build'`; `AllowedBlocks` and the category filter hold only names. Core 7.2 `get_block_asset_url()` falls back to `plugins_url()`, which handles must-use paths | Change the `Registrar` argument to `dist/blocks`; verify asset URLs load in wp-env after the move |
+| R12 | Code tied to the plugin's location | `Plugin.php` builds `dirname( __DIR__ ) . '/blocks/build'`; `AllowedBlocks` and the category filter hold only names. Core 7.2 `get_block_asset_url()` falls back to `plugins_url()`, which handles must-use paths | Point `Registrar` at `dist/blocks`, inside the class once D4 lands (the framework instantiates without arguments); verify asset URLs load in wp-env |
 | R13 | Blocks in the must-use plugin differ from the scaffold: theme `Blocks.php` registers only theme blocks and appends them to the allow list | `themes/10up-block-theme/src/Blocks.php` | Keep `Registrar` and `AllowedBlocks`; do not copy `Blocks.php`; record in ADR-008 |
-| R14 | With the framework, class discovery writes `src/class-loader-cache` in production and staging | `10up/wp-framework` 1.3.1, `src/ModuleInitialization.php` | Not applicable if D4 keeps manual wiring; otherwise generate at deploy or define `TENUP_FRAMEWORK_DISABLE_CLASS_CACHE` |
+| R14 | Class discovery writes `src/class-loader-cache` in production and staging, which fails on a read-only filesystem | `10up/wp-framework` 1.3.1, `src/ModuleInitialization.php` | Generate at deploy or define `TENUP_FRAMEWORK_DISABLE_CLASS_CACHE`; ignore the directory in git |
+| R15 | The framework's abstract post type and taxonomy defaults differ from our registrations (supports, hierarchy, rewrite slug, label text domain) | `10up/wp-framework` 1.3.1, `src/PostTypes/AbstractPostType.php`, `src/Taxonomies/AbstractTaxonomy.php` | Override `get_options()` with today's arguments; `Topic::get_post_types()` returns `post`. Compare `get_post_type_object()` and `get_taxonomy()` output before and after |
+| R16 | Registration moves from `plugins_loaded` and `init` priority 10 to `init` priority 8 | `mu-plugins/10up-plugin/src/PluginCore.php` | Run the REST, cache header and block parity checks in the framework PR |
 
 ## 5. Suggested order
 
-One PR each, in this order: (1) move the plugin to `mu-plugins/`, still built with `wp-scripts`; (2) workspaces and 10up Toolkit for blocks (R1, R3); (3) theme build and CSS layout; (4) root PHPCS and CI; (5) optional lint and SCSS changes. The owner's issue list takes precedence over this order.
+One PR each, in this order: (1) move the plugin to `mu-plugins/`, still built with `wp-scripts`; then adopt `10up/wp-framework` (D4); (2) workspaces and 10up Toolkit for blocks (R1, R3); (3) theme build and CSS layout; (4) root PHPCS and CI; (5) optional lint and SCSS changes. The owner's issue list takes precedence over this order.
 
 ## 6. Owner decisions
 
@@ -176,7 +178,7 @@ Answered on 2026-12-13.
 | D1 | Names | Keep `pulsetech-core` and `pulsetech-theme` |
 | D2 | PHP version | Raise now, to 8.4: the highest constraint in the scaffold (block theme). PHPCompatibilityWP with `testVersion 8.4-` reports nothing on our PHP (*tested*); runtime on 8.4 is not verified |
 | D3 | Namespace | Keep `PulseTech\Core` |
-| D4 | `10up/wp-framework` auto-discovery or manual wiring | **Open.** The project is meant to follow 10up's workflow as closely as possible; the owner asked for the trade-off first |
+| D4 | `10up/wp-framework` | Adopt fully in the must-use plugin, including `AbstractPostType` and `AbstractTaxonomy`, overriding `get_options()` so registrations stay the same. Own PR, after the structure move (#59). Whether the theme follows is left to #62 |
 | D5 | Test runner | Vitest, subject to solving R3 |
 | D6 | Block SCSS to plain CSS | Yes, in a PR after the toolkit move |
 | D7 | PHPStan | Yes, as a separate issue |
