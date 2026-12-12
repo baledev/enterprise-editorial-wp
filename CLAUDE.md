@@ -30,7 +30,7 @@ npm run test:unit -- path/to/file.test.js -t "test name"   # single test
 npm run wp -- <command>                           # WP-CLI inside the container
 
 # PHP
-(cd plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.2
+(cd plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
 (cd plugins/pulsetech-core && composer lint:fix)
 (cd plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
 ```
@@ -97,7 +97,7 @@ The sections above describe the repo as it is today; update them in the PR that 
 The repository is the source of truth. If it differs from this list, record the
 difference in the audit, do not "fix" it silently.
 
-- Local env: `@wordpress/env` (PHP 8.2, Query Monitor, optional Redis). Root scripts:
+- Local env: `@wordpress/env` (PHP 8.4, Query Monitor, optional Redis). Root scripts:
   `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `test:unit`, `test`.
 - `plugins/pulsetech-core` (Composer, PSR-4 `PulseTech\Core\` -> `src/`):
   `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
