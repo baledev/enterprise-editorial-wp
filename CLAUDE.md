@@ -15,7 +15,7 @@ npm commands run from the repo root, composer commands from `mu-plugins/pulsetec
 ```bash
 # Setup
 npm ci
-(cd mu-plugins/pulsetech-core && composer install)   # without vendor/ the whole site fatals
+(cd mu-plugins/pulsetech-core && composer install)   # without vendor/ the plugin does not start
 npm run build
 npm run env:start     # http://localhost:8888, admin / password
 npm run wp -- rewrite flush   # also after changing a post type or taxonomy
