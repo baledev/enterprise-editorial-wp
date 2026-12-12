@@ -24,43 +24,41 @@ const PATHS = {
 	rest: '/index.php/wp-json/pulsetech/v1/topics/',
 };
 
-let path = PATHS[ __ENV.TARGET ];
+let path = PATHS[__ENV.TARGET];
 
 export const options = {
 	vus: 20,
 	duration: '30s',
 	thresholds: {
-		checks: [ 'rate==1' ],
+		checks: ['rate==1'],
 	},
 };
 
-function get( url ) {
+function get(url) {
 	// A redirect would measure two requests, so it counts as a failure.
-	return http.get( url, { redirects: 0 } );
+	return http.get(url, { redirects: 0 });
 }
 
 export function setup() {
-	if ( ! path ) {
-		throw new Error( 'Set TARGET to "archive", "page" or "rest".' );
+	if (!path) {
+		throw new Error('Set TARGET to "archive", "page" or "rest".');
 	}
 
-	if ( __ENV.TARGET === 'rest' ) {
-		const topics = get(
-			`${ BASE_URL }/index.php/wp-json/wp/v2/topic?slug=ai`
-		).json();
-		path += `${ topics[ 0 ].id }/articles?per_page=12`;
+	if (__ENV.TARGET === 'rest') {
+		const topics = get(`${BASE_URL}/index.php/wp-json/wp/v2/topic?slug=ai`).json();
+		path += `${topics[0].id}/articles?per_page=12`;
 	}
 
-	const url = `${ BASE_URL }${ path }`;
-	const { status } = get( url );
+	const url = `${BASE_URL}${path}`;
+	const { status } = get(url);
 
-	if ( status !== 200 ) {
-		throw new Error( `${ path } answered ${ status } instead of 200.` );
+	if (status !== 200) {
+		throw new Error(`${path} answered ${status} instead of 200.`);
 	}
 
 	return { url };
 }
 
-export default function ( { url } ) {
-	check( get( url ), { 'status is 200': ( res ) => res.status === 200 } );
+export default function ({ url }) {
+	check(get(url), { 'status is 200': (res) => res.status === 200 });
 }

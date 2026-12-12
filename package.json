@@ -12,7 +12,7 @@
     "wp": "wp-env run cli wp",
     "build": "npm run build --workspaces --if-present",
     "start": "npm run start --workspaces --if-present",
-    "lint:js": "10up-toolkit lint-js mu-plugins themes --no-error-on-unmatched-pattern",
+    "lint:js": "10up-toolkit lint-js .",
     "lint:style": "10up-toolkit lint-style '{mu-plugins,themes}/**/*.{css,scss}'",
     "test:unit": "vitest run",
     "test": "npm run test:unit"
