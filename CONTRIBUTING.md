@@ -43,9 +43,10 @@ PR kecil lebih cepat direview: pisahkan refactor dari perubahan perilaku, dan ja
 ## Sebelum membuka PR
 
 ```bash
-(cd mu-plugins/pulsetech-core && composer lint)
+composer lint
 (cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
+npm run lint:style
 npm run test:unit
 npm run build
 npm run env:start   # bila perubahan menyentuh runtime WordPress

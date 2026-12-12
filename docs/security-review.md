@@ -20,7 +20,7 @@ Tidak ditemukan eksekusi script dari konten buatan contributor, dan tidak ditemu
 
 ## 2. Aturan PHPCS
 
-`phpcs.xml.dist` sekarang memuat `WordPress-VIP-Go` dan memeriksa `PostTypes/` serta `Taxonomies/`.
+Root `phpcs.xml` sekarang memuat `WordPress-VIP-Go` dan memeriksa `PostTypes/` serta `Taxonomies/`.
 
 | Temuan lint | Tindakan |
 | --- | --- |
@@ -29,7 +29,7 @@ Tidak ditemukan eksekusi script dari konten buatan contributor, dan tidak ditemu
 | `slow_db_query_tax_query` (3 tempat) | `phpcs:ignore` dengan alasan: memfilter per topic memang butuh `tax_query` |
 | `PostNotIn` di Related Posts | `phpcs:ignore` dengan alasan: hanya mengecualikan satu ID |
 
-`scripts/compare-featured-flags.php` memakai `phpcs:disable` dengan alasan di atasnya. `scripts/` dan theme tidak masuk daftar file ruleset; dipindai terpisah dengan `WordPress-VIP-Go` tanpa temuan.
+`scripts/compare-featured-flags.php` memakai `phpcs:disable` dengan alasan di atasnya. Since #61 the ruleset also covers `scripts/` and the theme.
 
 ## 3. Review kode
 

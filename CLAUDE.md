@@ -10,11 +10,12 @@ Write everything posted on GitHub in English: issue and PR titles and descriptio
 
 ## Commands
 
-npm commands run from the repo root, composer commands from `mu-plugins/pulsetech-core`.
+npm commands and PHPCS run from the repo root, PHPStan from `mu-plugins/pulsetech-core`.
 
 ```bash
 # Setup
 npm ci
+composer install                                     # PHPCS
 (cd mu-plugins/pulsetech-core && composer install)   # without vendor/ the plugin does not start
 npm run build
 npm run env:start     # http://localhost:8888, admin / password
@@ -26,20 +27,21 @@ npm run wp -- option update posts_per_page 12     # archive queries inherit this
 npm start             # watch build for blocks (10up Toolkit)
 npm run build
 npm run lint:js
+npm run lint:style
 npm run test:unit     # Vitest
 npm run test:unit -- path/to/file.test.js -t "test name"   # single test
 npm run wp -- <command>                           # WP-CLI inside the container
 
 # PHP
-(cd mu-plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
-(cd mu-plugins/pulsetech-core && composer lint:fix)
-(cd mu-plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
+composer lint        # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
+composer lint:fix
+vendor/bin/phpcs mu-plugins/pulsetech-core/src/Plugin.php
 (cd mu-plugins/pulsetech-core && composer static)    # PHPStan level 9
 ```
 
 Unit tests live in a `test/` folder inside the block and cover pure helpers only; `npm run test` is an alias for `test:unit`. There is no PHP test runner. Verify runtime behaviour in wp-env.
 
-CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer lint` followed by `composer static`), `JS lint` (`npm run lint:js` followed by `npm run build`) and `JS test` (`npm run test:unit`).
+CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer lint` followed by `composer static`), `JS lint` (`npm run lint:js`, `npm run lint:style`, then `npm run build`) and `JS test` (`npm run test:unit`).
 
 ## Architecture
 
@@ -47,9 +49,9 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **Plugin bootstrap.** It is a must-use plugin (ADR-018): `mu-plugins/pulsetech-core-loader.php` requires `pulsetech-core/plugin.php`, so it cannot be deactivated and activation hooks never fire. `plugin.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. `Plugin` then starts `10up/wp-framework`'s `ModuleInitialization` on `init` priority 8 (ADR-019): every class under `src/` that implements `ModuleInterface` is instantiated without arguments and registered, so no wiring is needed. Override `get_options()` in post type and taxonomy classes. Namespace `PulseTech\Core`, PSR-4 from `src/`.
 
-**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/`, `plugin.php` and the loader, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
+**PHPCS coverage.** The root `phpcs.xml` checks everything under `mu-plugins/` and `themes/` except `vendor/`, `dist/` and `node_modules/`. Give every `phpcs:ignore` a reason.
 
-**PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the same paths as PHPCS. `phpstan-baseline.neon` holds findings that predate PHPStan: do not add to it, and remove an entry when you fix its finding (an unmatched entry is not reported). Add a constant the stubs lack to `phpstan/constants.php`.
+**PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the plugin's `src/`, `blocks/`, `plugin.php` and the loader. `phpstan-baseline.neon` holds findings that predate PHPStan: do not add to it, and remove an entry when you fix its finding (an unmatched entry is not reported). Add a constant the stubs lack to `phpstan/constants.php`.
 
 **Custom blocks.** One folder per block in `blocks/<name>/`. 10up Toolkit, run through the plugin's npm workspace, builds into `dist/blocks/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `dist/blocks/*/block.json`. No per-block PHP wiring is needed, but:
 
@@ -104,7 +106,7 @@ The repository is the source of truth. If it differs from this list, record the
 difference in the audit, do not "fix" it silently.
 
 - Local env: `@wordpress/env` (PHP 8.4, Query Monitor, optional Redis). Root scripts:
-  `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `test:unit`, `test`.
+  `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `lint:style`, `test:unit`, `test`.
 - `mu-plugins/pulsetech-core`, loaded by `mu-plugins/pulsetech-core-loader.php` (Composer, `10up/wp-framework`, PSR-4 `PulseTech\Core\` -> `src/`):
   `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
   `Taxonomies\Topic` (taxonomy `topic`), `Editor\AllowedBlocks`, `Blocks\Registrar`
@@ -124,7 +126,7 @@ difference in the audit, do not "fix" it silently.
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
   `mu-plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);
   `loadtest.js` (k6); `.github/workflows/ci.yml`; PR and issue templates.
-- Quality: `phpcs.xml.dist` with 10up-Default, PHPCompatibilityWP, WordPress-VIP-Go;
+- Quality: root `phpcs.xml` with 10up-Default, PHPCompatibilityWP, WordPress-VIP-Go;
   Vitest unit tests. CI required checks: `PHP lint`, `JS lint`, `JS test`.
 
 ## Hard rules
@@ -162,9 +164,10 @@ difference in the audit, do not "fix" it silently.
 npm ci
 (cd mu-plugins/pulsetech-core && composer install)   # and any other directory that requires it
 npm run build
-(cd mu-plugins/pulsetech-core && composer lint)   # use the merged commands once Issue 5 lands
+composer install && composer lint
 (cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
+npm run lint:style
 npm run test:unit
 npm run env:start
 npm run wp -- plugin list && npm run wp -- theme list
