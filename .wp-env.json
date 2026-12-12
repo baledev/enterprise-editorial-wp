@@ -2,11 +2,13 @@
   "core": null,
   "phpVersion": "8.4",
   "plugins": [
-    "./plugins/pulsetech-core",
     "https://downloads.wordpress.org/plugin/query-monitor.latest-stable.zip",
     "https://downloads.wordpress.org/plugin/redis-cache.zip"
   ],
   "themes": ["./themes/pulsetech-theme"],
+  "mappings": {
+    "wp-content/mu-plugins": "./mu-plugins"
+  },
   "config": {
     "WP_DEBUG": true,
     "SCRIPT_DEBUG": true,

@@ -2,7 +2,8 @@
 <ruleset name="PulseTech">
   <file>./src</file>
   <file>./blocks/src</file>
-  <file>./pulsetech-core.php</file>
+  <file>./plugin.php</file>
+  <file>../pulsetech-core-loader.php</file>
   <file>./PostTypes</file>
   <file>./Taxonomies</file>
   <rule ref="10up-Default"/>

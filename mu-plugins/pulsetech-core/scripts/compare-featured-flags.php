@@ -7,7 +7,7 @@
  * and the extra meta rows exist only while the script runs.
  *
  * Usage:
- * npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/compare-featured-flags.php
+ * npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/compare-featured-flags.php
  *
  * @package PulseTech_Core
  */

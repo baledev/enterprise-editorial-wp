@@ -6,7 +6,7 @@ Dokumen ini menjelaskan bentuk repositori `enterprise-editorial-wp`: pemisahan t
 
 | Lapisan | Lokasi | Tanggung jawab | Tidak boleh berisi |
 | --- | --- | --- | --- |
-| **Plugin** (`pulsetech-core`) | `plugins/pulsetech-core/` | Business logic yang harus bertahan meski tampilan berganti: custom post type, taxonomy, REST exposure, cache/integrasi, aturan domain, custom block. | Markup presentasi, styling, template layout (kecuali yang melekat pada custom block, lihat ADR-008). |
+| **Plugin** (`pulsetech-core`) | `mu-plugins/pulsetech-core/` | Business logic yang harus bertahan meski tampilan berganti: custom post type, taxonomy, REST exposure, cache/integrasi, aturan domain, custom block. | Markup presentasi, styling, template layout (kecuali yang melekat pada custom block, lihat ADR-008). |
 | **Theme** (`pulsetech-theme`) | `themes/pulsetech-theme/` | Presentasi: template, style, pola tampilan, dan hook tampilan yang spesifik ke UI. | Registrasi CPT/taxonomy, aturan bisnis, integrasi data. |
 
 Alasan utama:
@@ -14,7 +14,7 @@ Alasan utama:
 - **Portabilitas data/model.** CPT (`guest_author`, `campaign`) dan taxonomy (`topic`) adalah data editorial. Jika suatu saat theme diganti, data dan perilaku bisnis tetap aktif selama plugin aktif.
 - **Batas perubahan yang jelas.** Perubahan UI (theme) tidak perlu menyentuh registrasi model; perubahan model (plugin) tidak perlu memicu regresi tampilan.
 - **Review lebih tajam.** PR plugin bisa dinilai dari sisi domain/kompatibilitas WordPress; PR theme dari sisi rendering/UX.
-- **Deploy/aktivasi independen.** Plugin bisa diaktifkan/nonaktifkan untuk isolasi masalah tanpa mengubah source theme.
+- **Always active.** The plugin is a must-use plugin (ADR-018): it cannot be switched off from wp-admin, and it is deployed separately from the theme.
 
 Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi lintas lapisan dilakukan lewat mekanisme WordPress (hook/filter, post type/taxonomy yang terdaftar, REST, meta).
 
@@ -33,9 +33,10 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │   ├── design-system.md            # Alasan keputusan desain
 │   ├── performance-report.md       # Baseline performa dan cara mengulangnya
 │   └── security-review.md          # Hasil uji serangan REST dan block
-├── plugins/
+├── mu-plugins/
+│   ├── pulsetech-core-loader.php   # Loader with the plugin header
 │   └── pulsetech-core/
-│       ├── pulsetech-core.php      # Entry point plugin (WP plugin header)
+│       ├── plugin.php              # Plugin entry point
 │       ├── composer.json           # Autoload + dev tools (PHPCS)
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
 │       ├── scripts/
@@ -83,24 +84,24 @@ Root namespace plugin: `PulseTech\Core`.
 
 | Namespace / class | Lokasi file | Peran |
 | --- | --- | --- |
-| `PulseTech\Core\Plugin` | `plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
-| `PulseTech\Core\Blocks\Registrar` | `plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
-| `PulseTech\Core\Editor\AllowedBlocks` | `plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
-| `PulseTech\Core\Http\CacheHeaders` | `plugins/pulsetech-core/src/Http/CacheHeaders.php` | Mengirim `Cache-Control` untuk halaman yang boleh disimpan shared cache (ADR-015). |
-| `PulseTech\Core\Rest\ArticlesController` | `plugins/pulsetech-core/src/Rest/ArticlesController.php` | Route `pulsetech/v1`: daftar artikel per topic dan pin artikel (ADR-016). |
-| `PulseTech\Core\PostTypes\GuestAuthor` | `plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
-| `PulseTech\Core\PostTypes\Campaign` | `plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
-| `PulseTech\Core\Taxonomies\Topic` | `plugins/pulsetech-core/Taxonomies/Topic.php` | Registrasi taxonomy `topic` untuk `post`. |
+| `PulseTech\Core\Plugin` | `mu-plugins/pulsetech-core/src/Plugin.php` | Bootstrap; mengikat komponen ke hook WordPress. |
+| `PulseTech\Core\Blocks\Registrar` | `mu-plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
+| `PulseTech\Core\Editor\AllowedBlocks` | `mu-plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
+| `PulseTech\Core\Http\CacheHeaders` | `mu-plugins/pulsetech-core/src/Http/CacheHeaders.php` | Mengirim `Cache-Control` untuk halaman yang boleh disimpan shared cache (ADR-015). |
+| `PulseTech\Core\Rest\ArticlesController` | `mu-plugins/pulsetech-core/src/Rest/ArticlesController.php` | Route `pulsetech/v1`: daftar artikel per topic dan pin artikel (ADR-016). |
+| `PulseTech\Core\PostTypes\GuestAuthor` | `mu-plugins/pulsetech-core/PostTypes/GuestAuthor.php` | Registrasi CPT `guest_author`. |
+| `PulseTech\Core\PostTypes\Campaign` | `mu-plugins/pulsetech-core/PostTypes/Campaign.php` | Disiapkan untuk CPT `campaign`; file masih kosong, class belum ada. |
+| `PulseTech\Core\Taxonomies\Topic` | `mu-plugins/pulsetech-core/Taxonomies/Topic.php` | Registrasi taxonomy `topic` untuk `post`. |
 
 Konvensi:
 
 - Satu class = satu tanggung jawab registrasi/komponen.
 - Class registrasi diekspos lewat method `register(): void` yang dipanggil dari `Plugin`: registrasi CPT/taxonomy pada hook `init`, sedangkan `AllowedBlocks::register()`, `CacheHeaders::register()`, `ArticlesController::register()`, dan `Blocks\Registrar::register()` dipanggil langsung untuk memasang hook-nya.
-- Entry point plugin (`pulsetech-core.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
+- Entry point plugin (`plugin.php`, dimuat oleh `mu-plugins/pulsetech-core-loader.php`) hanya melakukan guard `ABSPATH`, memuat autoload Composer, lalu mendelegasikan ke `Plugin`. Tidak ada business logic di file entry point.
 
 ### Autoload
 
-`composer.json` mendefinisikan dua mekanisme (lihat `plugins/pulsetech-core/composer.json`):
+`composer.json` mendefinisikan dua mekanisme (lihat `mu-plugins/pulsetech-core/composer.json`):
 
 ```json
 "autoload": {
@@ -117,7 +118,7 @@ Konvensi:
 - **PSR-4 (`src/`)** untuk kode inti plugin yang mengikuti pemetaan namespace-ke-path secara langsung (`PulseTech\Core\Plugin` → `src/Plugin.php`).
 - **Classmap (`PostTypes/`, `Taxonomies/`)** untuk komponen domain yang dikelompokkan per jenis. Ini memberi kebebasan penamaan file/folder per domain tanpa memaksa struktur folder mengikuti seluruh segmen namespace.
 
-Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone wajib menjalankan `composer install` di `plugins/pulsetech-core/` sebelum plugin bisa dimuat.
+Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone wajib menjalankan `composer install` di `mu-plugins/pulsetech-core/` sebelum plugin bisa dimuat.
 
 ## 4. Keputusan teknis (ADR singkat)
 
@@ -130,7 +131,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-002 — Bootstrap plugin eksplisit via `Plugin::register()`
 - **Status:** Accepted.
 - **Konteks:** Perlu titik masuk tunggal yang mudah dilacak untuk semua hook.
-- **Keputusan:** `pulsetech-core.php` memuat autoload lalu memanggil `(new Plugin())->register()` pada `plugins_loaded`; `Plugin` mendaftarkan komponen ke hook WordPress (`init`).
+- **Keputusan:** `plugin.php` memuat autoload lalu memanggil `(new Plugin())->register()` pada `plugins_loaded`; `Plugin` mendaftarkan komponen ke hook WordPress (`init`).
 - **Konsekuensi:** Alur registrasi terlihat di satu tempat; penambahan komponen baru berarti menambah wiring di `Plugin` (trade-off: eksplisit, tapi `Plugin` perlu diubah per komponen baru).
 
 ### ADR-003 — Autoload Composer: PSR-4 untuk `src/`, classmap untuk domain
@@ -148,7 +149,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
 - **Status:** Accepted.
 - **Konteks:** Butuh cara menjalankan situs dari nol yang reproducible lintas mesin.
-- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.4, memuat plugin lokal + Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
+- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.4, memetakan `mu-plugins/` lokal, memuat Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
 - **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (plugin) + `npm run env:start`.
 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
@@ -166,7 +167,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-008 — Custom block tinggal di plugin
 - **Status:** Accepted. Pengecualian terhadap ADR-001.
 - **Konteks:** Custom block berisi markup dan styling, dua hal yang menurut ADR-001 milik theme. Namun block tersimpan di dalam konten post.
-- **Keputusan:** Source block berada di `plugins/pulsetech-core/blocks/src/`, di-build dengan `wp-scripts` ke `blocks/build/`, lalu didaftarkan oleh `Blocks\Registrar` dari setiap `block.json`.
+- **Keputusan:** Source block berada di `mu-plugins/pulsetech-core/blocks/src/`, di-build dengan `wp-scripts` ke `blocks/build/`, lalu didaftarkan oleh `Blocks\Registrar` dari setiap `block.json`.
 - **Alasan:** Konten tetap utuh saat theme diganti. Jika block didaftarkan theme, mengganti theme membuat block di post lama tidak dikenali editor, dan block dinamis tidak ter-render.
 - **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `blocks/build/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
 
@@ -253,6 +254,12 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
   - Dengan Redis (ADR-014), perubahan lewat SQL langsung tidak terlihat sampai ada invalidasi atau `wp cache flush`, termasuk status dan password. TTL 5 menit milik `QueryCache` dulu juga tidak melindungi dari hal ini, karena cache core tidak memakainya.
   - Tinjau ulang bila query taxonomy menjadi mahal. Angka di atas diambil dengan sekitar 1.000 post per topic.
 
+### ADR-018 — The plugin is a must-use plugin
+- **Status:** Accepted.
+- **Context:** Post types, taxonomies and custom blocks that post content depends on must not be switched off by accident. 10up `wp-scaffold` keeps this code in `mu-plugins/`.
+- **Decision:** The plugin lives in `mu-plugins/pulsetech-core/`. `mu-plugins/pulsetech-core-loader.php` carries the plugin header and requires `pulsetech-core/plugin.php`, because WordPress loads only the PHP files at the top of `mu-plugins`. The bootstrap still runs on `plugins_loaded`. wp-env maps `mu-plugins/` to `wp-content/mu-plugins`.
+- **Consequences:** The plugin cannot be deactivated, so a missing `vendor/` takes down the whole site, including wp-admin. Activation and deactivation hooks never fire; rewrite rules are flushed with `wp rewrite flush` after a post type or taxonomy changes and on deploy.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `CacheHeaders` (header HTTP), dan `ArticlesController` (REST) sudah di-wire di `Plugin`.
@@ -265,13 +272,13 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 
 ```bash
 npm ci
-(cd plugins/pulsetech-core && composer install)
+(cd mu-plugins/pulsetech-core && composer install)
 npm run build
 npm run env:start
 # situs: http://localhost:8888
 # admin: http://localhost:8888/wp-admin (admin / password)
 
-(cd plugins/pulsetech-core && composer lint)
+(cd mu-plugins/pulsetech-core && composer lint)
 npm run lint:js
 npm run test:unit
 ```

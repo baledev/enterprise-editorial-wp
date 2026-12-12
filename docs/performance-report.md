@@ -359,7 +359,7 @@ Setelah setup di [README](../README.md) (termasuk aktivasi theme dan `posts_per_
 
 ```bash
 npm run wp -- post generate --count=5000 --post_type=post
-npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/seed-topics.php
+npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/seed-topics.php
 npm run wp -- rewrite structure '/index.php/%postname%/'
 ```
 
@@ -408,7 +408,7 @@ npx wp-env run wordpress sudo rm wp-content/db.php
 ### 4. Perbandingan flag featured
 
 ```bash
-npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/compare-featured-flags.php
+npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/compare-featured-flags.php
 ```
 
 Mencetak SQL, `EXPLAIN`, `ANALYZE`, dan waktu kedua versi. Taxonomy, term, dan baris meta `0` yang dibuat hanya ada selama script berjalan. Jangan jalankan di database selain database lokal.

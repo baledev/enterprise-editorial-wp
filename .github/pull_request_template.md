@@ -35,7 +35,7 @@ Closes #
 
 - [ ] Related issue linked (`Closes #...`)
 - [ ] Self-review done: at least one comment on a diff line, not only in the description
-- [ ] `cd plugins/pulsetech-core && composer lint` passes
+- [ ] `cd mu-plugins/pulsetech-core && composer lint` passes
 - [ ] `npx wp-scripts lint-js --no-error-on-unmatched-pattern` passes
 - [ ] `npm run test:unit` passes
 - [ ] No secrets or credentials in the diff

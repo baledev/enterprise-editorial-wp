@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-WordPress editorial stack: the plugin `plugins/pulsetech-core` and the block theme `themes/pulsetech-theme`, run locally with `@wordpress/env` (Docker). Project docs are written in Indonesian; everything posted on GitHub is written in English (see Language).
+WordPress editorial stack: the must-use plugin `mu-plugins/pulsetech-core` and the block theme `themes/pulsetech-theme`, run locally with `@wordpress/env` (Docker). Project docs are written in Indonesian; everything posted on GitHub is written in English (see Language).
 
 ## Language
 
@@ -10,14 +10,15 @@ Write everything posted on GitHub in English: issue and PR titles and descriptio
 
 ## Commands
 
-npm commands run from the repo root, composer commands from `plugins/pulsetech-core`.
+npm commands run from the repo root, composer commands from `mu-plugins/pulsetech-core`.
 
 ```bash
 # Setup
 npm ci
-(cd plugins/pulsetech-core && composer install)   # without vendor/ the plugin fatals
+(cd mu-plugins/pulsetech-core && composer install)   # without vendor/ the whole site fatals
 npm run build
 npm run env:start     # http://localhost:8888, admin / password
+npm run wp -- rewrite flush   # also after changing a post type or taxonomy
 npm run wp -- theme activate pulsetech-theme
 npm run wp -- option update posts_per_page 12     # archive queries inherit this setting
 
@@ -30,9 +31,9 @@ npm run test:unit -- path/to/file.test.js -t "test name"   # single test
 npm run wp -- <command>                           # WP-CLI inside the container
 
 # PHP
-(cd plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
-(cd plugins/pulsetech-core && composer lint:fix)
-(cd plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
+(cd mu-plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
+(cd mu-plugins/pulsetech-core && composer lint:fix)
+(cd mu-plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
 ```
 
 Unit tests live in a `test/` folder inside the block and cover pure helpers only; `npm run test` is an alias for `test:unit`. There is no PHP test runner. Verify runtime behaviour in wp-env.
@@ -43,9 +44,9 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **Plugin vs. theme.** The plugin owns whatever must survive a theme switch: post types, taxonomies, editorial rules (block allowlist) and custom blocks. The theme owns presentation only. The theme never calls plugin classes; the two integrate through WordPress hooks, registered types, REST and meta. Custom blocks are the one place where markup and styling live in the plugin (ADR-008), because post content depends on them.
 
-**Plugin bootstrap.** `pulsetech-core.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. Every component is wired there by hand, so a new class does nothing until `src/Plugin.php` references it. Namespace `PulseTech\Core`: `src/` is PSR-4, while `PostTypes/` and `Taxonomies/` are classmap (run `composer dump-autoload` after adding a class to either).
+**Plugin bootstrap.** It is a must-use plugin (ADR-018): `mu-plugins/pulsetech-core-loader.php` requires `pulsetech-core/plugin.php`, so it cannot be deactivated and activation hooks never fire. `plugin.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. Every component is wired there by hand, so a new class does nothing until `src/Plugin.php` references it. Namespace `PulseTech\Core`: `src/` is PSR-4, while `PostTypes/` and `Taxonomies/` are classmap (run `composer dump-autoload` after adding a class to either).
 
-**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/src`, `PostTypes/`, `Taxonomies/` and `pulsetech-core.php`, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
+**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/src`, `PostTypes/`, `Taxonomies/`, `plugin.php` and the loader, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
 
 **Custom blocks.** One folder per block in `blocks/src/<name>/`. `wp-scripts` builds into `blocks/build/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `blocks/build/*/block.json`. No per-block PHP wiring is needed, but:
 
@@ -99,7 +100,7 @@ difference in the audit, do not "fix" it silently.
 
 - Local env: `@wordpress/env` (PHP 8.4, Query Monitor, optional Redis). Root scripts:
   `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `test:unit`, `test`.
-- `plugins/pulsetech-core` (Composer, PSR-4 `PulseTech\Core\` -> `src/`):
+- `mu-plugins/pulsetech-core`, loaded by `mu-plugins/pulsetech-core-loader.php` (Composer, PSR-4 `PulseTech\Core\` -> `src/`):
   `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
   `Taxonomies\Topic` (taxonomy `topic`), `Editor\AllowedBlocks`, `Blocks\Registrar`
   (registers `blocks/build/*/block.json` and block category `pulsetech`),
@@ -114,9 +115,9 @@ difference in the audit, do not "fix" it silently.
   palette/typography/spacing, `templates/` (index, single, archive, page,
   page-campaign), `parts/` (header, footer), `patterns/hero-editorial.php`,
   `functions.php`, `assets/css/theme.css`, self-hosted fonts.
-- Docs: `docs/architecture.md` (ADR-001 to 017), `design-brief.md`, `design-system.md`,
+- Docs: `docs/architecture.md` (ADR-001 to 018), `design-brief.md`, `design-system.md`,
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
-  `plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);
+  `mu-plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);
   `loadtest.js` (k6); `.github/workflows/ci.yml`; PR and issue templates.
 - Quality: `phpcs.xml.dist` with 10up-Default, PHPCompatibilityWP, WordPress-VIP-Go;
   Vitest unit tests. CI required checks: `PHP lint`, `JS lint`, `JS test`.
@@ -154,9 +155,9 @@ difference in the audit, do not "fix" it silently.
 
 ```bash
 npm ci
-(cd plugins/pulsetech-core && composer install)   # and any other directory that requires it
+(cd mu-plugins/pulsetech-core && composer install)   # and any other directory that requires it
 npm run build
-(cd plugins/pulsetech-core && composer lint)      # use the merged commands once Issue 5 lands
+(cd mu-plugins/pulsetech-core && composer lint)   # use the merged commands once Issue 5 lands
 npm run lint:js
 npm run test:unit
 npm run env:start
@@ -176,7 +177,7 @@ Parity checks (must still hold after every migration PR):
    Collection page: within 10 percent of a baseline measured in the same session on
    the same machine and data, as `docs/performance-report.md` describes. Explain any
    regression.
-6. `npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/seed-topics.php`
+6. `npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/seed-topics.php`
    still works (adjust the path if moved).
 
 If a check cannot be run, say so and why. Never claim a check passed without output.

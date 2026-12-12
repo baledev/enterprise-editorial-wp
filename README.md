@@ -1,6 +1,6 @@
 # enterprise-editorial-wp
 
-Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan block theme [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
+Stack editorial WordPress: plugin [`pulsetech-core`](mu-plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan block theme [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
 
 ## Prasyarat
 
@@ -16,14 +16,14 @@ Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) unt
 
 ```bash
 npm ci
-(cd plugins/pulsetech-core && composer install)
+(cd mu-plugins/pulsetech-core && composer install)
 npm run build
 npm run env:start
 ```
 
-`npm run build` menghasilkan custom block di `plugins/pulsetech-core/blocks/build/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
+`npm run build` menghasilkan custom block di `mu-plugins/pulsetech-core/blocks/build/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
 
-`composer install` **wajib** dijalankan: `plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `pulsetech-core.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini plugin fatal saat diaktifkan.
+`composer install` **wajib** dijalankan: `mu-plugins/pulsetech-core/vendor/` ada di `.gitignore`, sementara `plugin.php` melakukan `require_once vendor/autoload.php`. Tanpa langkah ini seluruh situs fatal, karena must-use plugin selalu dimuat.
 
 Aktifkan theme dan set jumlah artikel per halaman arsip:
 
@@ -37,6 +37,28 @@ Setelah environment menyala:
 - Situs: <http://localhost:8888>
 - Admin: <http://localhost:8888/wp-admin> — `admin` / `password`
 - WP-CLI: `npm run wp -- <perintah>` (contoh: `npm run wp -- plugin list`)
+
+## Must-use plugin and rewrite rules
+
+`pulsetech-core` is a must-use plugin: `mu-plugins/pulsetech-core-loader.php` loads it on every request. It cannot be deactivated and no activation hook runs for it.
+
+Flush the rewrite rules after the first setup, after changing a post type or taxonomy, and as a deploy step:
+
+```bash
+npm run wp -- rewrite flush
+```
+
+A clone that still has the plugin under `plugins/pulsetech-core`:
+
+```bash
+npm run wp -- plugin deactivate pulsetech-core   # before pulling
+git pull
+rm -rf plugins/pulsetech-core                     # leftover vendor/ and build output
+(cd mu-plugins/pulsetech-core && composer install)
+npm run build
+npm run env:start                                 # applies the new mapping
+npm run wp -- rewrite flush
+```
 
 ## Redis (opsional)
 
@@ -115,8 +137,8 @@ Hook yang relevan: `save_post_post`, `deleted_post`, `transition_post_status`, `
 | `npm start` | Build custom block dalam mode watch |
 | `npm run test:unit` | Unit test JavaScript (Vitest) |
 | `npm run test` | Sama dengan `npm run test:unit` |
-| `cd plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
-| `cd plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
+| `cd mu-plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
+| `cd mu-plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
 | `npm run lint:js` | ESLint |
 
 Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
@@ -125,13 +147,14 @@ Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis deng
 
 ```text
 .github/                   CI + template issue/PR
-plugins/pulsetech-core/
+mu-plugins/pulsetech-core-loader.php  Loads the must-use plugin
+mu-plugins/pulsetech-core/
   PostTypes/               CPT: guest_author, campaign
   Taxonomies/              Taxonomy: topic
   blocks/                  Source (src/) dan hasil build custom block
   scripts/                 Script WP-CLI sekali jalan (seed data)
   src/                     Bootstrap, registrasi block, aturan editor, header HTTP, REST (PSR-4)
-  pulsetech-core.php       Entry point plugin
+  plugin.php               Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
 docs/                      Arsitektur, design system, laporan performa, dan security review
 loadtest.js                Load test k6

@@ -7,7 +7,7 @@
  * Safe to run more than once: posts that already have a topic keep it.
  *
  * Usage:
- * npm run wp -- eval-file wp-content/plugins/pulsetech-core/scripts/seed-topics.php
+ * npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/seed-topics.php
  *
  * @package PulseTech_Core
  */
