@@ -1,0 +1,21 @@
+{
+    "name": "pulsetech/enterprise-editorial-wp",
+    "description": "Coding standards for the whole repository.",
+    "type": "project",
+    "license": "proprietary",
+    "require-dev": {
+        "10up/phpcs-composer": "^3.0",
+        "automattic/vipwpcs": "^3.1",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "lint:fix": "phpcbf"
+    }
+}
