@@ -1,0 +1,10 @@
+includes:
+	- phpstan/default.neon
+	- phpstan-baseline.neon
+
+parameters:
+	paths:
+		- src
+		- blocks/src
+		- plugin.php
+		- ../pulsetech-core-loader.php
