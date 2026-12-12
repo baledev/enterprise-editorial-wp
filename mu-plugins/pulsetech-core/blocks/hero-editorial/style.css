@@ -20,7 +20,7 @@
 		background-color: inherit;
 		content: "";
 		inset: 0;
-		opacity: 0.85;
+		opacity: var(--wp--custom--hero--tint-opacity);
 		position: absolute;
 		z-index: -1;
 	}

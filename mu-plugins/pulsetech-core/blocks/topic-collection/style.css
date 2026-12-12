@@ -13,8 +13,8 @@
  */
 :where(.pt-topics--card) {
 	display: grid;
-	gap: var(--wp--preset--spacing--40, 1.5rem);
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width, 18rem)), 1fr));
+	gap: var(--wp--preset--spacing--40);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width)), 1fr));
 }
 
 .pt-topics__item {
@@ -22,7 +22,7 @@
 }
 
 .pt-topics__media img {
-	aspect-ratio: 16 / 9;
+	aspect-ratio: var(--wp--custom--media--aspect-ratio);
 	display: block;
 	height: auto;
 	object-fit: cover;
@@ -30,7 +30,7 @@
 }
 
 .pt-topics__title {
-	font-size: var(--wp--preset--font-size--large, 1.5rem);
+	font-size: var(--wp--preset--font-size--large);
 	margin-block: 0;
 
 	& a {
@@ -46,8 +46,8 @@
 
 .pt-topics__excerpt {
 	color: var(--wp--preset--color--muted, inherit);
-	font-size: var(--wp--preset--font-size--small, 0.875rem);
-	margin-block: var(--wp--preset--spacing--30, 0.75rem) 0;
+	font-size: var(--wp--preset--font-size--small);
+	margin-block: var(--wp--preset--spacing--30) 0;
 }
 
 .pt-topics--card {
@@ -58,7 +58,7 @@
 	}
 
 	& .pt-topics__body {
-		padding: var(--wp--preset--spacing--40, 1.5rem);
+		padding: var(--wp--preset--spacing--40);
 	}
 }
 
@@ -67,15 +67,15 @@
 
 	& .pt-topics__item {
 		align-items: flex-start;
-		border-block-end: 1px solid var(--wp--preset--color--surface, currentcolor);
+		border-block-end: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--surface, currentcolor);
 		display: flex;
-		gap: var(--wp--preset--spacing--40, 1.5rem);
-		padding-block: var(--wp--preset--spacing--40, 1.5rem);
+		gap: var(--wp--preset--spacing--40);
+		padding-block: var(--wp--preset--spacing--40);
 	}
 
 	& .pt-topics__media {
-		flex: 0 0 30%;
-		max-width: 12rem;
+		flex: 0 0 var(--wp--custom--thumbnail--basis);
+		max-width: var(--wp--custom--thumbnail--max-width);
 	}
 
 	& .pt-topics__body {

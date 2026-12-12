@@ -10,7 +10,7 @@
 }
 
 .pt-spotlight__media img {
-	aspect-ratio: 16 / 9;
+	aspect-ratio: var(--wp--custom--media--aspect-ratio);
 	display: block;
 	height: 100%;
 	object-fit: cover;
@@ -48,11 +48,11 @@
 	flex-flow: row wrap;
 
 	& .pt-spotlight__media {
-		flex: 1 1 16rem;
+		flex: 1 1 var(--wp--custom--split--min-width);
 	}
 
 	& .pt-spotlight__body {
 		align-self: center;
-		flex: 1 1 16rem;
+		flex: 1 1 var(--wp--custom--split--min-width);
 	}
 }
