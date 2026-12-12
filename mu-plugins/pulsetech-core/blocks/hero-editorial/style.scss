@@ -1,12 +1,15 @@
 .wp-block-pulsetech-hero-editorial {
-	position: relative;
-	isolation: isolate;
-	box-sizing: border-box;
-	padding: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
 	background-position: center;
 	background-size: cover;
+	box-sizing: border-box;
+	isolation: isolate;
+	padding: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+	position: relative;
 
 	// Zero specificity, so a color picked in the editor always wins.
+	/* stylelint-disable-next-line selector-nested-pattern --
+	 * :where() has to wrap the parent selector.
+	 */
 	:where(&) {
 		background-color: var(--wp--preset--color--ink);
 		color: var(--wp--preset--color--paper);
@@ -14,32 +17,32 @@
 
 	// Tints the image with the block background so the text stays readable.
 	&.has-background-image::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: -1;
 		background-color: inherit;
+		content: "";
+		inset: 0;
 		opacity: 0.85;
+		position: absolute;
+		z-index: -1;
 	}
 
 	// The theme's link color fails contrast on dark backgrounds.
-	a {
+	& a {
 		color: inherit;
 	}
 }
 
 .wp-block-pulsetech-hero-editorial__content {
-	max-width: var(--wp--style--global--content-size);
 	margin-inline: auto;
+	max-width: var(--wp--style--global--content-size);
 }
 
 .wp-block-pulsetech-hero-editorial__kicker {
-	margin-block: 0 var(--wp--preset--spacing--30);
 	font-size: var(--wp--preset--font-size--small);
+	margin-block: 0 var(--wp--preset--spacing--30);
 	text-transform: uppercase;
 }
 
 .wp-block-pulsetech-hero-editorial__headline {
-	margin-block: 0;
 	font-size: var(--wp--preset--font-size--xxl);
+	margin-block: 0;
 }

@@ -3,6 +3,9 @@
 .pulsetech-card-grid {
 	display: grid;
 	gap: var(--wp--preset--spacing--40);
+	/* stylelint-disable-next-line stylistic/max-line-length --
+	 * A wrapped value breaks the colon rules.
+	 */
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width)), 1fr));
 }
 
@@ -23,7 +26,10 @@
 	object-fit: cover;
 }
 
-/* Block gap lands on the template part wrapper, which theme.json cannot target. */
+/*
+ * Block gap lands on the template part wrapper, which theme.json cannot target.
+ */
+/* stylelint-disable-next-line selector-no-qualifying-type -- Footer only. */
 footer.wp-block-template-part {
 	margin-block-start: 0;
 }

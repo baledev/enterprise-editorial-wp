@@ -6,7 +6,7 @@ Stack editorial WordPress: plugin [`pulsetech-core`](mu-plugins/pulsetech-core) 
 
 | Tool | Versi minimum | Catatan |
 | --- | --- | --- |
-| Node.js | 22.22.2 | Batas bawah `@wordpress/scripts` (`^22.22.2 \|\| ^24.15.0 \|\| >=26`); CI memakai 24 |
+| Node.js | 24 | The version in `.nvmrc`, also used by CI |
 | npm | 10 | |
 | Composer | 2.x | untuk autoload + PHPCS |
 | Docker | — | `wp-env` menjalankan WordPress di container |
@@ -16,6 +16,7 @@ Stack editorial WordPress: plugin [`pulsetech-core`](mu-plugins/pulsetech-core) 
 
 ```bash
 npm ci
+composer install   # coding standards (PHPCS)
 (cd mu-plugins/pulsetech-core && composer install)
 npm run build
 npm run env:start
@@ -144,9 +145,10 @@ Hook yang relevan: `save_post_post`, `deleted_post`, `transition_post_status`, `
 | `npm start` | Build custom block dalam mode watch |
 | `npm run test:unit` | Unit test JavaScript (Vitest) |
 | `npm run test` | Sama dengan `npm run test:unit` |
-| `cd mu-plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
-| `cd mu-plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
-| `npm run lint:js` | ESLint |
+| `composer lint` | PHPCS on `mu-plugins/` and `themes/` (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
+| `composer lint:fix` | PHPCS auto-fix |
+| `npm run lint:js` | ESLint (`@10up/eslint-config`) |
+| `npm run lint:style` | Stylelint (`@10up/stylelint-config`) |
 | `cd mu-plugins/pulsetech-core && composer static` | PHPStan static analysis (level 9, with a baseline) |
 
 Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.

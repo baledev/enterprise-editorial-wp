@@ -4,7 +4,7 @@ import metadata from './block.json';
 import Edit from './edit';
 import save from './save';
 
-registerBlockType( metadata.name, {
+registerBlockType(metadata.name, {
 	edit: Edit,
 	save,
-} );
+});

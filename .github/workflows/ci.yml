@@ -14,9 +14,6 @@ jobs:
   php-lint:
     name: PHP lint
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mu-plugins/pulsetech-core
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,14 +24,17 @@ jobs:
           php-version: '8.4'
           coverage: none
 
-      - name: Install Composer dependencies
+      - name: Install root Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Run PHPCS
         run: composer lint
 
+      - name: Install plugin Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --working-dir=mu-plugins/pulsetech-core
+
       - name: Run PHPStan
-        run: composer static
+        run: composer static --working-dir=mu-plugins/pulsetech-core
 
   js-lint:
     name: JS lint
@@ -46,7 +46,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install npm dependencies
@@ -54,6 +54,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint:js
+
+      - name: Run Stylelint
+        run: npm run lint:style
 
       - name: Build blocks
         run: npm run build
@@ -68,7 +71,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install npm dependencies

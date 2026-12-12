@@ -33,12 +33,15 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │   ├── design-system.md            # Alasan keputusan desain
 │   ├── performance-report.md       # Baseline performa dan cara mengulangnya
 │   └── security-review.md          # Hasil uji serangan REST dan block
+├── composer.json                   # PHPCS tooling
+├── phpcs.xml                       # PHP lint ruleset
+├── .eslintrc                       # JavaScript lint rules (10up)
+├── stylelint.config.js             # Style lint rules (10up)
 ├── mu-plugins/
 │   ├── pulsetech-core-loader.php   # Loader with the plugin header
 │   └── pulsetech-core/
 │       ├── plugin.php              # Plugin entry point
-│       ├── composer.json           # Autoload + dev tools (PHPCS, PHPStan)
-│       ├── phpcs.xml.dist          # Ruleset lint PHP
+│       ├── composer.json           # Autoload + PHPStan
 │       ├── phpstan.neon            # PHPStan paths
 │       ├── phpstan-baseline.neon   # Findings that predate PHPStan
 │       ├── phpstan/                # PHPStan level, constants and stubs
@@ -141,19 +144,19 @@ Every class lives under `src/`, at the path that matches its namespace.
 ### ADR-004 — Standar kode PHP: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP (PHP 8.4)
 - **Status:** Accepted.
 - **Konteks:** Kode plugin harus konsisten dan kompatibel dengan target PHP.
-- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.4-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
+- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.4-` (root `phpcs.xml`), mencakup `mu-plugins/` dan `themes/`. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
 - **Konsekuensi:** Gaya/kompatibilitas ditegakkan otomatis; beberapa pola WordPress perlu menyesuaikan ruleset (mis. prefix, escaping) sejak awal.
 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
 - **Status:** Accepted.
 - **Konteks:** Butuh cara menjalankan situs dari nol yang reproducible lintas mesin.
 - **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.4, memetakan `mu-plugins/` lokal, memuat Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
-- **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (plugin) + `npm run env:start`.
+- **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (root dan plugin) + `npm run env:start`.
 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` dan `composer static` (PHP 8.4, ADR-020), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` dan `composer static` (PHP 8.4, ADR-020), serta `npm run lint:js`, `npm run lint:style` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
 - **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal.
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
@@ -275,6 +278,12 @@ Every class lives under `src/`, at the path that matches its namespace.
 - **Decision:** PHPStan at level 9 with the WordPress and deprecation rule extensions, laid out as in the scaffold (`phpstan.neon`, `phpstan/`). The files live in the plugin because the repository has no root `composer.json`. It runs with `composer static`, inside the `PHP lint` CI job so the required check names stay the same. The findings that existed at adoption are recorded in `phpstan-baseline.neon` instead of being fixed, because fixing them changes PHP logic.
 - **Consequences:** New code must pass level 9. The baseline only shrinks. The theme is not analysed; add its paths when it gains PHP worth checking.
 
+### ADR-021 — One lint configuration at the repository root
+- **Status:** Accepted.
+- **Context:** PHPCS lived in the plugin and skipped `scripts/` and the theme. JavaScript was linted by `wp-scripts`, and styles were not linted.
+- **Decision:** `phpcs.xml`, `.eslintrc` and `stylelint.config.js` sit at the root. PHPCS and Stylelint cover `mu-plugins/` and `themes/`, ESLint the whole repository. ESLint and Stylelint use the 10up configs through 10up Toolkit. PHPCS keeps `WordPress-VIP-Go` and `PHPCompatibilityWP` on top of `10up-Default`, and its packages move to the root `composer.json`. PHPStan stays in the plugin (ADR-020). Every ignore comment carries a reason.
+- **Consequences:** A checkout needs two `composer install` runs. Prettier now follows the 10up style, not the WordPress spacing style. The toolkit does not declare `terser-webpack-plugin`, so the plugin workspace does.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `CacheHeaders` (header HTTP), dan `ArticlesController` (REST) are modules (ADR-019).
@@ -293,9 +302,10 @@ npm run env:start
 # situs: http://localhost:8888
 # admin: http://localhost:8888/wp-admin (admin / password)
 
-(cd mu-plugins/pulsetech-core && composer lint)
+composer lint
 (cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
+npm run lint:style
 npm run test:unit
 ```
 

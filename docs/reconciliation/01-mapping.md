@@ -200,3 +200,11 @@ Answered on 2026-12-13.
 - R9 confirmed: no `*-rtl.css` is emitted and logical properties become physical ones. Computed styles in LTR are identical on the pages compared. RTL was not tested.
 - Unit tests run with `vitest run` (D5). `lint:js` still uses `wp-scripts` until the 10up lint configs are adopted (D8), so `@wordpress/scripts` stays installed.
 - Only the must-use plugin is an npm workspace. The theme workspace belongs to #62.
+
+## 9. Findings from #61 (lint and CI)
+
+- `phpcs.xml` and the PHPCS packages are at the root, with the versions the plugin had locked. PHPStan stays in the plugin.
+- `10up-toolkit` must also be a root dev dependency for `lint:js` and `lint:style`. Installing it while `@wordpress/scripts` was still installed ended in `ERESOLVE` (`eslint-plugin-jest`), so wp-scripts was removed first.
+- `10up-toolkit` 6.5.1 requires `terser-webpack-plugin` without declaring it. Without wp-scripts the build fails until it is declared.
+- D8 and the Stylelint part of D6 are done. The SCSS to CSS conversion (D6) has no issue yet.
+- `npm ci` prints an `ERESOLVE overriding peer dependency` warning: `@10up/stylelint-config` 4.0.0 asks for Stylelint 15 and `stylelint-declaration-strict-value` for 16 to 18.
