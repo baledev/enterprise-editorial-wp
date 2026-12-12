@@ -104,7 +104,12 @@
 			"core/button": { "border": { "radius": true } }
 		},
 		"custom": {
-			"card": { "minWidth": "18rem" }
+			"borderWidth": { "accent": "4px", "hairline": "1px" },
+			"card": { "minWidth": "18rem" },
+			"hero": { "tintOpacity": "0.85" },
+			"media": { "aspectRatio": "16 / 9" },
+			"split": { "minWidth": "16rem" },
+			"thumbnail": { "basis": "30%", "maxWidth": "12rem" }
 		}
 	},
 	"styles": {

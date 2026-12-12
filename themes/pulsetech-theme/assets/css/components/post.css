@@ -1,0 +1,12 @@
+.wp-block-post-title a {
+	text-decoration: none;
+}
+
+.wp-block-post-title a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+:where(.wp-block-post-featured-image img) {
+	aspect-ratio: var(--wp--custom--media--aspect-ratio);
+	object-fit: cover;
+}

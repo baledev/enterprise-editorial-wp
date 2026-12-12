@@ -1,0 +1,7 @@
+/*
+ * Block gap lands on the template part wrapper, which theme.json cannot target.
+ */
+/* stylelint-disable-next-line selector-no-qualifying-type -- Footer only. */
+footer.wp-block-template-part {
+	margin-block-start: 0;
+}

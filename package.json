@@ -27,7 +27,8 @@
     "vitest": "^5.1.2"
   },
   "workspaces": [
-    "mu-plugins/pulsetech-core"
+    "mu-plugins/pulsetech-core",
+    "themes/pulsetech-theme"
   ],
   "overrides": {
     "sugarss": "^5.0.0",
