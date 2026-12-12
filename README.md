@@ -149,11 +149,9 @@ Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis deng
 .github/                   CI + template issue/PR
 mu-plugins/pulsetech-core-loader.php  Loads the must-use plugin
 mu-plugins/pulsetech-core/
-  PostTypes/               CPT: guest_author, campaign
-  Taxonomies/              Taxonomy: topic
   blocks/                  Source (src/) dan hasil build custom block
   scripts/                 Script WP-CLI sekali jalan (seed data)
-  src/                     Bootstrap, registrasi block, aturan editor, header HTTP, REST (PSR-4)
+  src/                     Modules: post types, taxonomies, blocks, editor, HTTP, REST (PSR-4)
   plugin.php               Entry point plugin
 themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
 docs/                      Arsitektur, design system, laporan performa, dan security review
