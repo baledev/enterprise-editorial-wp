@@ -7,15 +7,10 @@
 
 namespace PulseTech\Core;
 
-use PulseTech\Core\Blocks\Registrar;
-use PulseTech\Core\Editor\AllowedBlocks;
-use PulseTech\Core\Http\CacheHeaders;
-use PulseTech\Core\PostTypes\GuestAuthor;
-use PulseTech\Core\Rest\ArticlesController;
-use PulseTech\Core\Taxonomies\Topic;
+use TenupFramework\ModuleInitialization;
 
 /**
- * Wires the plugin's components into WordPress.
+ * Starts the plugin's modules.
  */
 final class Plugin {
 	/**
@@ -24,12 +19,16 @@ final class Plugin {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'init', [ new GuestAuthor(), 'register' ] );
-		add_action( 'init', [ new Topic(), 'register' ] );
+		// Priority 8 as in wp-scaffold. Modules may hook "init" at the default 10.
+		add_action( 'init', [ $this, 'init_modules' ], 8 );
+	}
 
-		( new AllowedBlocks() )->register();
-		( new ArticlesController() )->register();
-		( new CacheHeaders() )->register();
-		( new Registrar( dirname( __DIR__ ) . '/blocks/build' ) )->register();
+	/**
+	 * Registers every class under src/ that implements ModuleInterface.
+	 *
+	 * @return void
+	 */
+	public function init_modules(): void {
+		ModuleInitialization::instance()->init_classes( __DIR__ );
 	}
 }

@@ -7,6 +7,8 @@
 
 namespace PulseTech\Core\Rest;
 
+use TenupFramework\Module;
+use TenupFramework\ModuleInterface;
 use WP_Error;
 use WP_Post;
 use WP_Query;
@@ -20,10 +22,21 @@ use WP_REST_Server;
  * Arguments are validated from their schema. Do not give one a custom
  * sanitize_callback: WordPress would then skip the schema checks.
  */
-final class ArticlesController {
+final class ArticlesController implements ModuleInterface {
+	use Module;
+
 	private const REST_NAMESPACE = 'pulsetech/v1';
 
 	private const PINNED_META_KEY = '_pt_pinned';
+
+	/**
+	 * Whether the module runs in this request.
+	 *
+	 * @return bool
+	 */
+	public function can_register(): bool {
+		return true;
+	}
 
 	/**
 	 * Registers the route hook.

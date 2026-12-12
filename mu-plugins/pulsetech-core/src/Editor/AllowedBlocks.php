@@ -7,10 +7,15 @@
 
 namespace PulseTech\Core\Editor;
 
+use TenupFramework\Module;
+use TenupFramework\ModuleInterface;
+
 /**
  * Restricts which blocks can be used in articles.
  */
-final class AllowedBlocks {
+final class AllowedBlocks implements ModuleInterface {
+	use Module;
+
 	/**
 	 * Blocks available when editing a post.
 	 */
@@ -31,6 +36,15 @@ final class AllowedBlocks {
 		'pulsetech/topic-collection',
 		'pulsetech/related-posts',
 	];
+
+	/**
+	 * Whether the module runs in this request.
+	 *
+	 * @return bool
+	 */
+	public function can_register(): bool {
+		return true;
+	}
 
 	/**
 	 * Registers the filter.

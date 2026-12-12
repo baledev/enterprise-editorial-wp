@@ -19,3 +19,6 @@
 # Logs and OS/editor files
 *.log
 .DS_Store
+
+# Written by 10up/wp-framework when its class cache is on
+**/class-loader-cache/
