@@ -15,7 +15,7 @@ Markup block statis disimpan di dalam konten post. Saat editor membuka post, mar
 
 ## Bentuk
 
-Entri ditulis di `blocks/src/<block>/deprecated.js` dan didaftarkan lewat `registerBlockType` di `index.js`. Contoh nyata: [Callout](../plugins/pulsetech-core/blocks/src/callout/deprecated.js).
+Entri ditulis di `blocks/src/<block>/deprecated.js` dan didaftarkan lewat `registerBlockType` di `index.js`. Contoh nyata: [Callout](../mu-plugins/pulsetech-core/blocks/src/callout/deprecated.js).
 
 ```js
 const v1 = {
