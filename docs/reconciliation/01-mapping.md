@@ -11,7 +11,7 @@
 2. It does **not** build them as they are. `block.json` must point at the style sources and the JS `import './style.scss'` lines must go (*tested*, R1).
 3. The scaffold needs a newer PHP than we run: `>=8.3` at the root, `>=8.4` in the block theme (R2).
 4. Our Vitest 5 cannot be installed beside 10up Toolkit without overriding a peer conflict (R3).
-5. Decisions for the owner are in section 6.
+5. The owner's decisions are in section 6; D4 is still open.
 
 ## 2. Generating the project
 
@@ -113,7 +113,8 @@ The scaffold has no environment tool of its own; it documents Local WP (`docs/in
 | `plugins: ./plugins/pulsetech-core` | Remove that entry; keep Query Monitor and Redis Object Cache |
 | (none) | Add `"mappings": { "wp-content/mu-plugins": "./mu-plugins" }` (`node_modules/@wordpress/env/README.md`, `mappings`; not tried) |
 | `themes` | Unchanged |
-| `config.WP_REDIS_HOST`, `phpVersion` | Unchanged; Redis does not depend on where the plugin lives. PHP version: D2 |
+| `config.WP_REDIS_HOST` | Unchanged; Redis does not depend on where the plugin lives |
+| `phpVersion: 8.2` | `8.4` (D2), together with CI, `Requires PHP` headers and `testVersion` |
 
 ### 3.6 Lint, CI and repository files
 
@@ -148,7 +149,7 @@ The scaffold has no environment tool of its own; it documents Local WP (`docs/in
 | # | Risk | Evidence | Mitigation |
 | --- | --- | --- | --- |
 | R1 | Toolkit build fails on our current `block.json`: it looks for a source named `style-index` | *Tested*: 5 "no entry file" warnings, then `ENOENT ... style-index.css` | Edit `block.json` and remove the JS style imports in the same PR; compare computed styles before and after |
-| R2 | PHP floor: root `>=8.3`, theme `>=8.4`, plugin `>=8.2`; we run 8.2 | `composer.json`, `themes/10up-block-theme/composer.json`, `mu-plugins/10up-plugin/composer.json`, `php.yml` (8.3) | Keep 8.2 and do not copy those constraints (D2) |
+| R2 | PHP floor: root `>=8.3`, theme `>=8.4`, plugin `>=8.2`; we run 8.2 | `composer.json`, `themes/10up-block-theme/composer.json`, `mu-plugins/10up-plugin/composer.json`, `php.yml` (8.3) | Raise to PHP 8.4 in its own issue, before the framework or theme constraints are adopted (D2) |
 | R3 | `vitest@5.1.2` conflicts with 10up Toolkit: `sugarss ^4` (through `postcss-mixins`) against `^5` (optional peer of `vite@8`) | *Tested*: `npm install` ends with `ERESOLVE` | In the toolchain PR, try an npm `overrides` entry for `sugarss`, then an earlier Vite; avoid `--legacy-peer-deps`. Neither is tested |
 | R4 | Unlocked Composer resolution breaks PHPCS at the scaffold root | *Tested*: without the lock, `10up/phpcs-composer` 3.0.0-RC2 with PHPCS 4.0.4 ends in a fatal `Class ... not found`. With the scaffold's lock it runs | Keep our locked versions; pin PHPCS 3.x and commit `composer.lock` |
 | R5 | **No activation hooks in a must-use plugin** | We have no `register_activation_hook` or deactivation hook (searched). The scaffold registers both in `mu-plugins/10up-plugin/plugin.php`; on a must-use plugin they never fire | Do not copy them. After moving or changing post types or taxonomies run `npm run wp -- rewrite flush`, and document it as a deploy step |
@@ -166,20 +167,22 @@ The scaffold has no environment tool of its own; it documents Local WP (`docs/in
 
 One PR each, in this order: (1) move the plugin to `mu-plugins/`, still built with `wp-scripts`; (2) workspaces and 10up Toolkit for blocks (R1, R3); (3) theme build and CSS layout; (4) root PHPCS and CI; (5) optional lint and SCSS changes. The owner's issue list takes precedence over this order.
 
-## 6. Decisions needed from the owner
+## 6. Owner decisions
 
-| # | Question | Recommendation |
+Answered on 2026-12-13.
+
+| # | Question | Decision |
 | --- | --- | --- |
-| D1 | Keep the names `pulsetech-core` and `pulsetech-theme`, or use the generated `pulse-tech-*`? | Keep ours |
-| D2 | Stay on PHP 8.2, or raise to 8.3 or 8.4? | Stay on 8.2; raise in its own issue |
-| D3 | Keep namespace `PulseTech\Core`? | Keep |
-| D4 | Adopt `10up/wp-framework` auto-discovery, or keep manual wiring in `Plugin.php`? | Keep manual wiring: the framework is a logic change |
-| D5 | Vitest (now) or the scaffold's Jest? | Vitest, if R3 can be solved cleanly |
-| D6 | Convert block SCSS to plain CSS, as `CLAUDE.md` asks for styling? | Yes, in a PR after the toolkit move |
-| D7 | Add PHPStan? | Separate issue |
-| D8 | Adopt the 10up ESLint and Stylelint rules and reformat? | Yes, as a formatting-only PR |
-| D9 | Add Husky and lint-staged? | No: CI already gates merges |
-| D10 | Add a missing-`vendor/` guard? | Separate issue |
+| D1 | Names | Keep `pulsetech-core` and `pulsetech-theme` |
+| D2 | PHP version | Raise now, to 8.4: the highest constraint in the scaffold (block theme). PHPCompatibilityWP with `testVersion 8.4-` reports nothing on our PHP (*tested*); runtime on 8.4 is not verified |
+| D3 | Namespace | Keep `PulseTech\Core` |
+| D4 | `10up/wp-framework` auto-discovery or manual wiring | **Open.** The project is meant to follow 10up's workflow as closely as possible; the owner asked for the trade-off first |
+| D5 | Test runner | Vitest, subject to solving R3 |
+| D6 | Block SCSS to plain CSS | Yes, in a PR after the toolkit move |
+| D7 | PHPStan | Yes, as a separate issue |
+| D8 | 10up ESLint and Stylelint rules | Yes, as a formatting-only PR |
+| D9 | Husky and lint-staged | No |
+| D10 | Missing-`vendor/` guard | Yes, as a separate issue |
 
 ## 7. Not verified
 
