@@ -1,5 +1,7 @@
-// Styles target .pt-spotlight, not the block class: the editor preview nests
-// the server markup inside a second element carrying that class.
+/*
+ * Styles target .pt-spotlight, not the block class: the editor preview nests
+ * the server markup inside a second element carrying that class.
+ */
 .pt-spotlight {
 	background-color: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--ink);
@@ -40,7 +42,7 @@
 	margin-block: var(--wp--preset--spacing--30) 0;
 }
 
-// Image beside the text, stacked again when there is no room for both.
+/* Image beside the text, stacked again when there is no room for both. */
 .pt-spotlight--wide {
 	align-items: stretch;
 	flex-flow: row wrap;

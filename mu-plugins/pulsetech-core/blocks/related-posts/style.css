@@ -1,7 +1,9 @@
-// Styles target .pt-related, not the block class: the editor preview nests the
-// server markup inside a second element carrying that class.
-// Same grid as .pulsetech-card-grid, for themes without it. :where() has no
-// specificity, so the theme's rule wins whatever the stylesheet order.
+/*
+ * Styles target .pt-related, not the block class: the editor preview nests the
+ * server markup inside a second element carrying that class.
+ * Same grid as .pulsetech-card-grid, for themes without it. :where() has no
+ * specificity, so the theme's rule wins whatever the stylesheet order.
+ */
 :where(.pt-related) {
 	display: grid;
 	gap: var(--wp--preset--spacing--40, 1.5rem);

@@ -6,7 +6,7 @@
 	padding: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
 	position: relative;
 
-	// Zero specificity, so a color picked in the editor always wins.
+	/* Zero specificity, so a color picked in the editor always wins. */
 	/* stylelint-disable-next-line selector-nested-pattern --
 	 * :where() has to wrap the parent selector.
 	 */
@@ -15,7 +15,7 @@
 		color: var(--wp--preset--color--paper);
 	}
 
-	// Tints the image with the block background so the text stays readable.
+	/* Tints the image with the block background so the text stays readable. */
 	&.has-background-image::before {
 		background-color: inherit;
 		content: "";
@@ -25,7 +25,7 @@
 		z-index: -1;
 	}
 
-	// The theme's link color fails contrast on dark backgrounds.
+	/* The theme's link color fails contrast on dark backgrounds. */
 	& a {
 		color: inherit;
 	}

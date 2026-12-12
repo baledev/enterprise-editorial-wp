@@ -1,12 +1,16 @@
-// Styles target .pt-topics, not the block class: the editor preview nests the
-// server markup inside a second element carrying that class.
+/*
+ * Styles target .pt-topics, not the block class: the editor preview nests the
+ * server markup inside a second element carrying that class.
+ */
 .pt-topics {
 	list-style: none;
 	padding: 0;
 }
 
-// Same grid as .pulsetech-card-grid, for themes without it. :where() has no
-// specificity, so the theme's rule wins whatever the stylesheet order.
+/*
+ * Same grid as .pulsetech-card-grid, for themes without it. :where() has no
+ * specificity, so the theme's rule wins whatever the stylesheet order.
+ */
 :where(.pt-topics--card) {
 	display: grid;
 	gap: var(--wp--preset--spacing--40, 1.5rem);
@@ -58,7 +62,7 @@
 	}
 }
 
-// Rows with a small image beside the text.
+/* Rows with a small image beside the text. */
 .pt-topics--list {
 
 	& .pt-topics__item {
