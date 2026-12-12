@@ -1,3 +1,6 @@
+/* stylelint-disable-next-line selector-max-specificity --
+ * Both buttons are matched by the class core gives them.
+ */
 .pulsetech-hero-editorial-panel .components-button + .components-button {
 	margin-inline-start: var(--wp--preset--spacing--30);
 }

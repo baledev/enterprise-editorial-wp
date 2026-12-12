@@ -9,36 +9,36 @@
 }
 
 .pt-related {
-	padding: 0;
 	list-style: none;
+	padding: 0;
 }
 
 .pt-related__item {
-	margin: 0;
 	background-color: var(--wp--preset--color--surface, transparent);
 	color: var(--wp--preset--color--ink, inherit);
+	margin: 0;
 }
 
 .pt-related__media img {
-	display: block;
-	width: 100%;
-	height: auto;
 	aspect-ratio: 16 / 9;
+	display: block;
+	height: auto;
 	object-fit: cover;
+	width: 100%;
 }
 
 .pt-related__title {
+	font-size: var(--wp--preset--font-size--large, 1.5rem);
 	margin-block: 0;
 	padding: var(--wp--preset--spacing--40, 1.5rem);
-	font-size: var(--wp--preset--font-size--large, 1.5rem);
 
-	a {
+	& a {
 		color: inherit;
 		text-decoration: none;
 	}
 
-	a:hover,
-	a:focus-visible {
+	& a:hover,
+	& a:focus-visible {
 		text-decoration: underline;
 	}
 }

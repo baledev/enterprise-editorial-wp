@@ -12,11 +12,11 @@ const v1 = {
 	},
 	save() {
 		return (
-			<div { ...useBlockProps.save( { className: 'pt-callout' } ) }>
+			<div {...useBlockProps.save({ className: 'pt-callout' })}>
 				<InnerBlocks.Content />
 			</div>
 		);
 	},
 };
 
-export default [ v1 ];
+export default [v1];
