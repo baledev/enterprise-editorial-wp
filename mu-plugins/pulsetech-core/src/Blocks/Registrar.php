@@ -24,7 +24,7 @@ final class Registrar implements ModuleInterface {
 	/**
 	 * Directory holding one folder per built block, relative to the plugin.
 	 */
-	private const BUILD_DIR = '/blocks/build';
+	private const BUILD_DIR = '/dist/blocks';
 
 	/**
 	 * Whether the module runs in this request.
