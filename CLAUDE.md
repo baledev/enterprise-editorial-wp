@@ -34,11 +34,12 @@ npm run wp -- <command>                           # WP-CLI inside the container
 (cd mu-plugins/pulsetech-core && composer lint)      # PHPCS: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP, PHP 8.4
 (cd mu-plugins/pulsetech-core && composer lint:fix)
 (cd mu-plugins/pulsetech-core && vendor/bin/phpcs src/Plugin.php)
+(cd mu-plugins/pulsetech-core && composer static)    # PHPStan level 9
 ```
 
 Unit tests live in a `test/` folder inside the block and cover pure helpers only; `npm run test` is an alias for `test:unit`. There is no PHP test runner. Verify runtime behaviour in wp-env.
 
-CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer lint`), `JS lint` (`npm run lint:js` followed by `npm run build`) and `JS test` (`npm run test:unit`).
+CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer lint` followed by `composer static`), `JS lint` (`npm run lint:js` followed by `npm run build`) and `JS test` (`npm run test:unit`).
 
 ## Architecture
 
@@ -47,6 +48,8 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 **Plugin bootstrap.** It is a must-use plugin (ADR-018): `mu-plugins/pulsetech-core-loader.php` requires `pulsetech-core/plugin.php`, so it cannot be deactivated and activation hooks never fire. `plugin.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. `Plugin` then starts `10up/wp-framework`'s `ModuleInitialization` on `init` priority 8 (ADR-019): every class under `src/` that implements `ModuleInterface` is instantiated without arguments and registered, so no wiring is needed. Override `get_options()` in post type and taxonomy classes. Namespace `PulseTech\Core`, PSR-4 from `src/`.
 
 **PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/src`, `plugin.php` and the loader, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
+
+**PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the same paths as PHPCS. `phpstan-baseline.neon` holds findings that predate PHPStan: do not add to it, and remove an entry when you fix its finding (an unmatched entry is not reported). Add a constant the stubs lack to `phpstan/constants.php`.
 
 **Custom blocks.** One folder per block in `blocks/src/<name>/`. `wp-scripts` builds into `blocks/build/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `blocks/build/*/block.json`. No per-block PHP wiring is needed, but:
 
@@ -158,6 +161,7 @@ npm ci
 (cd mu-plugins/pulsetech-core && composer install)   # and any other directory that requires it
 npm run build
 (cd mu-plugins/pulsetech-core && composer lint)   # use the merged commands once Issue 5 lands
+(cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
 npm run test:unit
 npm run env:start

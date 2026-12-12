@@ -44,6 +44,7 @@ PR kecil lebih cepat direview: pisahkan refactor dari perubahan perilaku, dan ja
 
 ```bash
 (cd mu-plugins/pulsetech-core && composer lint)
+(cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
 npm run test:unit
 npm run build

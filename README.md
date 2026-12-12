@@ -140,6 +140,7 @@ Hook yang relevan: `save_post_post`, `deleted_post`, `transition_post_status`, `
 | `cd mu-plugins/pulsetech-core && composer lint` | PHPCS (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
 | `cd mu-plugins/pulsetech-core && composer lint:fix` | PHPCS auto-fix |
 | `npm run lint:js` | ESLint |
+| `cd mu-plugins/pulsetech-core && composer static` | PHPStan static analysis (level 9, with a baseline) |
 
 Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
 
