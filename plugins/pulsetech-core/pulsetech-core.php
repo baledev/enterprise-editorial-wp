@@ -3,7 +3,7 @@
  * Plugin Name: PulseTech Core
  * Description: Business logic: CPT, taxonomy, REST, cache.
  * Version: 0.1.0
- * Requires PHP: 8.2
+ * Requires PHP: 8.4
  *
  * @package PulseTech_Core
  */
