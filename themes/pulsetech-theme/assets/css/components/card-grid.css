@@ -1,0 +1,14 @@
+/* Only what theme.json cannot express. Values come from --wp--* variables. */
+
+.pulsetech-card-grid {
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	/* stylelint-disable-next-line stylistic/max-line-length --
+	 * A wrapped value breaks the colon rules.
+	 */
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width)), 1fr));
+}
+
+.pulsetech-card-grid > li {
+	margin-block: 0;
+}

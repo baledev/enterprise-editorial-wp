@@ -1,7 +1,6 @@
 /**
- * Stylelint rules of 10up. Block styles are SCSS until they are converted to CSS.
+ * Stylelint rules of 10up.
  */
 module.exports = {
 	extends: ['@10up/stylelint-config'],
-	overrides: [{ files: ['**/*.scss'], extends: ['@10up/stylelint-config/scss'] }],
 };

@@ -1,5 +1,7 @@
-// Styles target .pt-spotlight, not the block class: the editor preview nests
-// the server markup inside a second element carrying that class.
+/*
+ * Styles target .pt-spotlight, not the block class: the editor preview nests
+ * the server markup inside a second element carrying that class.
+ */
 .pt-spotlight {
 	background-color: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--ink);
@@ -8,7 +10,7 @@
 }
 
 .pt-spotlight__media img {
-	aspect-ratio: 16 / 9;
+	aspect-ratio: var(--wp--custom--media--aspect-ratio);
 	display: block;
 	height: 100%;
 	object-fit: cover;
@@ -40,17 +42,17 @@
 	margin-block: var(--wp--preset--spacing--30) 0;
 }
 
-// Image beside the text, stacked again when there is no room for both.
+/* Image beside the text, stacked again when there is no room for both. */
 .pt-spotlight--wide {
 	align-items: stretch;
 	flex-flow: row wrap;
 
 	& .pt-spotlight__media {
-		flex: 1 1 16rem;
+		flex: 1 1 var(--wp--custom--split--min-width);
 	}
 
 	& .pt-spotlight__body {
 		align-self: center;
-		flex: 1 1 16rem;
+		flex: 1 1 var(--wp--custom--split--min-width);
 	}
 }

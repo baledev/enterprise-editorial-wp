@@ -208,3 +208,12 @@ Answered on 2026-12-13.
 - `10up-toolkit` 6.5.1 requires `terser-webpack-plugin` without declaring it. Without wp-scripts the build fails until it is declared.
 - D8 and the Stylelint part of D6 are done. The SCSS to CSS conversion (D6) has no issue yet.
 - `npm ci` prints an `ERESOLVE overriding peer dependency` warning: `@10up/stylelint-config` 4.0.0 asks for Stylelint 15 and `stylelint-declaration-strict-value` for 16 to 18.
+
+## 10. Findings from #62 (theme port)
+
+- The theme is an npm workspace. 10up Toolkit builds `assets/css/frontend.css` to `dist/css/frontend.css`; an unbuilt checkout has no theme CSS (R8).
+- The theme does not adopt `10up/wp-framework` (D4): no `src/` and no Composer. Only `base/` and `components/` exist; no empty `templates/` or `utilities/` folders.
+- Block styles are CSS (D6). The build of the conversion commit is byte-identical to the SCSS build.
+- Design values are `settings.custom` tokens in `theme.json`. The literal `var()` fallbacks are gone, so block styling now depends on this theme.
+- Seeded posts share `post_date` values, so Topic Collection and Related Posts can list different posts between runs. Compare rendered pages with the query cache held (no flush, no save in between).
+- `chrome-launcher` treats WSL as Windows and fails. Start Chromium with `--remote-debugging-port` and pass the port to Lighthouse.

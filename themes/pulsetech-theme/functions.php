@@ -20,7 +20,7 @@ add_action(
 	'after_setup_theme',
 	static function () {
 		remove_theme_support( 'core-block-patterns' );
-		add_editor_style( 'assets/css/theme.css' );
+		add_editor_style( 'dist/css/frontend.css' );
 	}
 );
 
@@ -32,7 +32,7 @@ add_action(
 	static function () {
 		wp_enqueue_style(
 			'pulsetech-theme',
-			get_theme_file_uri( 'assets/css/theme.css' ),
+			get_theme_file_uri( 'dist/css/frontend.css' ),
 			[],
 			wp_get_theme()->get( 'Version' )
 		);

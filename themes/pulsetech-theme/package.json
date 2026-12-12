@@ -1,0 +1,17 @@
+{
+  "name": "pulsetech-theme",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "10up-toolkit build",
+    "start": "10up-toolkit watch"
+  },
+  "devDependencies": {
+    "10up-toolkit": "^6.5.1"
+  },
+  "10up-toolkit": {
+    "entry": {
+      "frontend": "./assets/css/frontend.css"
+    }
+  }
+}

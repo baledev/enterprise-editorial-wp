@@ -13,7 +13,7 @@
     "build": "npm run build --workspaces --if-present",
     "start": "npm run start --workspaces --if-present",
     "lint:js": "10up-toolkit lint-js .",
-    "lint:style": "10up-toolkit lint-style '{mu-plugins,themes}/**/*.{css,scss}'",
+    "lint:style": "10up-toolkit lint-style '{mu-plugins,themes}/**/*.css'",
     "test:unit": "vitest run",
     "test": "npm run test:unit"
   },
@@ -27,7 +27,8 @@
     "vitest": "^5.1.2"
   },
   "workspaces": [
-    "mu-plugins/pulsetech-core"
+    "mu-plugins/pulsetech-core",
+    "themes/pulsetech-theme"
   ],
   "overrides": {
     "sugarss": "^5.0.0",
