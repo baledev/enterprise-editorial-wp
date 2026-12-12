@@ -139,22 +139,22 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 - **Keputusan:** PSR-4 untuk core (`src/`), classmap untuk `PostTypes/` dan `Taxonomies/`.
 - **Konsekuensi:** Penambahan file di folder classmap butuh regenerasi autoload (`composer dump-autoload`) saat class baru ditambah. Composer diperlakukan sebagai dependensi build/dev; `vendor/` tidak di-commit.
 
-### ADR-004 — Standar kode PHP: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP (PHP 8.2)
+### ADR-004 — Standar kode PHP: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP (PHP 8.4)
 - **Status:** Accepted.
 - **Konteks:** Kode plugin harus konsisten dan kompatibel dengan target PHP.
-- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.2-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/src/`, `PostTypes/`, `Taxonomies/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
+- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.4-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/src/`, `PostTypes/`, `Taxonomies/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
 - **Konsekuensi:** Gaya/kompatibilitas ditegakkan otomatis; beberapa pola WordPress perlu menyesuaikan ruleset (mis. prefix, escaping) sejak awal.
 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
 - **Status:** Accepted.
 - **Konteks:** Butuh cara menjalankan situs dari nol yang reproducible lintas mesin.
-- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.2, memuat plugin lokal + Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
+- **Keputusan:** `.wp-env.json` mendefinisikan core WordPress (null = versi default), PHP 8.4, memuat plugin lokal + Query Monitor + Redis Object Cache, dan theme lokal. Script npm: `env:start`, `env:stop`, `wp`.
 - **Konsekuensi:** Bergantung pada Docker; onboarding cukup `npm ci` + `composer install` (plugin) + `npm run env:start`.
 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.2), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.4), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
 - **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal.
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)

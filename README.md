@@ -10,7 +10,7 @@ Stack editorial WordPress: plugin [`pulsetech-core`](plugins/pulsetech-core) unt
 | npm | 10 | |
 | Composer | 2.x | untuk autoload + PHPCS |
 | Docker | — | `wp-env` menjalankan WordPress di container |
-| PHP | 8.2 | disediakan `wp-env`; hanya perlu di host bila menjalankan Composer di luar container |
+| PHP | 8.4 | disediakan `wp-env`; hanya perlu di host bila menjalankan Composer di luar container |
 
 ## Setup
 
