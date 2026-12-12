@@ -37,8 +37,11 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │   ├── pulsetech-core-loader.php   # Loader with the plugin header
 │   └── pulsetech-core/
 │       ├── plugin.php              # Plugin entry point
-│       ├── composer.json           # Autoload + dev tools (PHPCS)
+│       ├── composer.json           # Autoload + dev tools (PHPCS, PHPStan)
 │       ├── phpcs.xml.dist          # Ruleset lint PHP
+│       ├── phpstan.neon            # PHPStan paths
+│       ├── phpstan-baseline.neon   # Findings that predate PHPStan
+│       ├── phpstan/                # PHPStan level, constants and stubs
 │       ├── scripts/
 │       │   ├── seed-topics.php     # Data uji performa (WP-CLI eval-file)
 │       │   └── compare-featured-flags.php  # EXPLAIN flag meta vs taxonomy
@@ -150,7 +153,7 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
 ### ADR-006 — CI lint di GitHub Actions, parity dengan perintah lokal
 - **Status:** Accepted.
 - **Konteks:** Kualitas dasar harus terjaga sebelum merge ke `main`.
-- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` (PHP 8.4), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
+- **Keputusan:** Workflow `.github/workflows/ci.yml` menjalankan `composer lint` dan `composer static` (PHP 8.4, ADR-020), serta `npm run lint:js` dan `npm run build` (Node 24) pada pull request. Build berada di job `JS lint` agar ikut menjadi status check wajib. Unit test berjalan di job terpisah, `JS test`, yang juga status check wajib.
 - **Konsekuensi:** PR mendapat sinyal hijau/merah yang sama dengan perintah lokal.
 
 ### ADR-007 — Konten/model diekspos ke block editor (`show_in_rest`)
@@ -266,6 +269,12 @@ Catatan operasional: `vendor/` di-ignore (`.gitignore`), sehingga setelah clone 
   - `Topic` registers before `guest_author`, because the framework loads taxonomies first. Only the order of the rewrite rules changes.
   - The plugin now has runtime Composer dependencies, so deploys run `composer install --no-dev`.
 
+### ADR-020 — Static analysis with PHPStan
+- **Status:** Accepted.
+- **Context:** PHPCS checks coding standards, not types. `10up/wp-scaffold` also runs PHPStan.
+- **Decision:** PHPStan at level 9 with the WordPress and deprecation rule extensions, laid out as in the scaffold (`phpstan.neon`, `phpstan/`). The files live in the plugin because the repository has no root `composer.json`. It runs with `composer static`, inside the `PHP lint` CI job so the required check names stay the same. The findings that existed at adoption are recorded in `phpstan-baseline.neon` instead of being fixed, because fixing them changes PHP logic.
+- **Consequences:** New code must pass level 9. The baseline only shrinks. The theme is not analysed; add its paths when it gains PHP worth checking.
+
 ## 5. Status saat ini (catatan)
 
 - `GuestAuthor` (CPT), `Topic` (taxonomy), `AllowedBlocks` (filter editor), `CacheHeaders` (header HTTP), dan `ArticlesController` (REST) are modules (ADR-019).
@@ -285,6 +294,7 @@ npm run env:start
 # admin: http://localhost:8888/wp-admin (admin / password)
 
 (cd mu-plugins/pulsetech-core && composer lint)
+(cd mu-plugins/pulsetech-core && composer static)
 npm run lint:js
 npm run test:unit
 ```
