@@ -16,5 +16,5 @@
 		{ "name": "quote", "label": "Pull quote" }
 	],
 	"editorScript": "file:./index.js",
-	"style": "file:./style-index.css"
+	"style": "file:./style.scss"
 }

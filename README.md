@@ -21,7 +21,7 @@ npm run build
 npm run env:start
 ```
 
-`npm run build` menghasilkan custom block di `mu-plugins/pulsetech-core/blocks/build/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
+`npm run build` menghasilkan custom block di `mu-plugins/pulsetech-core/dist/blocks/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
 
 `composer install` is required: `mu-plugins/pulsetech-core/vendor/` is in `.gitignore`. Without it the site and wp-admin still load, but `pulsetech-core` does not start: its post type, taxonomy, blocks, REST routes and cache headers are not registered, and administrators see a notice in wp-admin.
 
@@ -58,6 +58,13 @@ rm -rf plugins/pulsetech-core                     # leftover vendor/ and build o
 npm run build
 npm run env:start                                 # applies the new mapping
 npm run wp -- rewrite flush
+```
+
+A clone that built the blocks before the move to 10up Toolkit still has the old output inside the source folder, which makes the build fail. Delete it once:
+
+```bash
+rm -rf mu-plugins/pulsetech-core/blocks/build mu-plugins/pulsetech-core/blocks/src
+npm ci && npm run build
 ```
 
 ## Redis (opsional)
@@ -150,7 +157,8 @@ Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis deng
 .github/                   CI + template issue/PR
 mu-plugins/pulsetech-core-loader.php  Loads the must-use plugin
 mu-plugins/pulsetech-core/
-  blocks/                  Source (src/) dan hasil build custom block
+  blocks/                  Source custom block
+  dist/                    Build output (git-ignored)
   scripts/                 Script WP-CLI sekali jalan (seed data)
   src/                     Modules: post types, taxonomies, blocks, editor, HTTP, REST (PSR-4)
   plugin.php               Entry point plugin

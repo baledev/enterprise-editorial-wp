@@ -1,0 +1,29 @@
+{
+  "name": "pulsetech-core",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "10up-toolkit build",
+    "start": "10up-toolkit watch"
+  },
+  "devDependencies": {
+    "10up-toolkit": "^6.5.1",
+    "@wordpress/block-editor": "^20.2.0",
+    "@wordpress/blocks": "^17.3.0",
+    "@wordpress/components": "^45.1.0",
+    "@wordpress/compose": "^9.3.0",
+    "@wordpress/core-data": "^9.3.0",
+    "@wordpress/data": "^11.3.0",
+    "@wordpress/element": "^10.3.0",
+    "@wordpress/html-entities": "^5.3.0",
+    "@wordpress/i18n": "^7.3.0",
+    "@wordpress/server-side-render": "^7.3.0",
+    "vitest": "^5.1.2"
+  },
+  "10up-toolkit": {
+    "useBlockAssets": true,
+    "paths": {
+      "blocksDir": "./blocks/"
+    }
+  }
+}

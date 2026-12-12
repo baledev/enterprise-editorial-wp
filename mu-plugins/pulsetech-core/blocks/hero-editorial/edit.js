@@ -9,7 +9,6 @@ import { Button, PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import backgroundStyle from './background';
-import './editor.scss';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { kicker, headline, imageId, imageUrl } = attributes;

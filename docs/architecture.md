@@ -45,14 +45,14 @@ Kontrak saat ini: theme tidak memanggil class plugin secara langsung. Integrasi 
 │       ├── scripts/
 │       │   ├── seed-topics.php     # Data uji performa (WP-CLI eval-file)
 │       │   └── compare-featured-flags.php  # EXPLAIN flag meta vs taxonomy
-│       ├── blocks/
-│       │   ├── src/                # Source custom block (satu folder per block)
-│       │   │   ├── article-spotlight/ # pulsetech/article-spotlight (dynamic)
-│       │   │   ├── callout/        # pulsetech/callout (static, InnerBlocks)
-│       │   │   ├── hero-editorial/ # pulsetech/hero-editorial (static)
-│       │   │   ├── related-posts/  # pulsetech/related-posts (dynamic)
-│       │   │   └── topic-collection/ # pulsetech/topic-collection (dynamic)
-│       │   └── build/              # Hasil `npm run build`, tidak di-commit
+│       ├── package.json            # npm workspace, 10up Toolkit build
+│       ├── blocks/                 # Source custom block (satu folder per block)
+│       │   ├── article-spotlight/  # pulsetech/article-spotlight (dynamic)
+│       │   ├── callout/            # pulsetech/callout (static, InnerBlocks)
+│       │   ├── hero-editorial/     # pulsetech/hero-editorial (static)
+│       │   ├── related-posts/      # pulsetech/related-posts (dynamic)
+│       │   └── topic-collection/   # pulsetech/topic-collection (dynamic)
+│       ├── dist/blocks/            # Hasil `npm run build`, tidak di-commit
 │       ├── src/                    # Kode ber-namespace PSR-4
 │       │   ├── Plugin.php          # Starts the modules
 │       │   ├── Blocks/
@@ -88,7 +88,7 @@ Root namespace plugin: `PulseTech\Core`.
 | Namespace / class | Lokasi file | Peran |
 | --- | --- | --- |
 | `PulseTech\Core\Plugin` | `mu-plugins/pulsetech-core/src/Plugin.php` | Starts `ModuleInitialization` on `init`. |
-| `PulseTech\Core\Blocks\Registrar` | `mu-plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `blocks/build/*/block.json` dan kategori block `pulsetech`. |
+| `PulseTech\Core\Blocks\Registrar` | `mu-plugins/pulsetech-core/src/Blocks/Registrar.php` | Mendaftarkan setiap `dist/blocks/*/block.json` dan kategori block `pulsetech`. |
 | `PulseTech\Core\Editor\AllowedBlocks` | `mu-plugins/pulsetech-core/src/Editor/AllowedBlocks.php` | Membatasi block yang tersedia saat menyunting `post`. |
 | `PulseTech\Core\Http\CacheHeaders` | `mu-plugins/pulsetech-core/src/Http/CacheHeaders.php` | Mengirim `Cache-Control` untuk halaman yang boleh disimpan shared cache (ADR-015). |
 | `PulseTech\Core\Rest\ArticlesController` | `mu-plugins/pulsetech-core/src/Rest/ArticlesController.php` | Route `pulsetech/v1`: daftar artikel per topic dan pin artikel (ADR-016). |
@@ -141,7 +141,7 @@ Every class lives under `src/`, at the path that matches its namespace.
 ### ADR-004 — Standar kode PHP: 10up-Default + WordPress-VIP-Go + PHPCompatibilityWP (PHP 8.4)
 - **Status:** Accepted.
 - **Konteks:** Kode plugin harus konsisten dan kompatibel dengan target PHP.
-- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.4-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/src/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
+- **Keputusan:** PHPCS dengan ruleset `10up-Default`, `WordPress-VIP-Go`, dan `PHPCompatibilityWP`, target `testVersion 8.4-` (`phpcs.xml.dist`), mencakup `src/`, `blocks/`, dan entry point. Perintah: `composer lint` / `composer lint:fix`. Setiap `phpcs:ignore` disertai alasan. Hasil tinjauan keamanan ada di [security-review.md](security-review.md).
 - **Konsekuensi:** Gaya/kompatibilitas ditegakkan otomatis; beberapa pola WordPress perlu menyesuaikan ruleset (mis. prefix, escaping) sejak awal.
 
 ### ADR-005 — Environment lokal dengan `@wordpress/env` (wp-env)
@@ -165,9 +165,9 @@ Every class lives under `src/`, at the path that matches its namespace.
 ### ADR-008 — Custom block tinggal di plugin
 - **Status:** Accepted. Pengecualian terhadap ADR-001.
 - **Konteks:** Custom block berisi markup dan styling, dua hal yang menurut ADR-001 milik theme. Namun block tersimpan di dalam konten post.
-- **Keputusan:** Source block berada di `mu-plugins/pulsetech-core/blocks/src/`, di-build dengan `wp-scripts` ke `blocks/build/`, lalu didaftarkan oleh `Blocks\Registrar` dari setiap `block.json`.
+- **Decision:** Block sources live in `mu-plugins/pulsetech-core/blocks/<name>/`. 10up Toolkit, run in the plugin's npm workspace (`blocksDir`, `useBlockAssets`), builds them to `dist/blocks/`, and `Blocks\Registrar` registers each built `block.json`. Stylesheets are named in `block.json` (`file:./style.scss`), not imported from JavaScript.
 - **Alasan:** Konten tetap utuh saat theme diganti. Jika block didaftarkan theme, mengganti theme membuat block di post lama tidak dikenali editor, dan block dinamis tidak ter-render.
-- **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `blocks/build/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
+- **Konsekuensi:** Plugin boleh berisi markup dan styling, terbatas pada milik block itu sendiri; template dan layout halaman tetap di theme. `dist/` tidak di-commit, sehingga setiap checkout dan deploy perlu `npm run build` (tanpa build, plugin tetap jalan tetapi block tidak terdaftar). Block yang harus bisa dipakai di `post` juga perlu ditambahkan ke `AllowedBlocks`.
 
 ### ADR-009 — Perubahan markup block statis wajib disertai deprecation
 - **Status:** Accepted.
@@ -191,7 +191,7 @@ Every class lives under `src/`, at the path that matches its namespace.
 
 ### ADR-011 — Unit test JavaScript dengan Vitest pada helper murni
 - **Status:** Accepted.
-- **Konteks:** Butuh test otomatis di CI. `wp-scripts test-unit-js` menjalankan Vitest; Jest hanya tersedia lewat `test-unit-jest`.
+- **Context:** CI needs automated tests. The tests are written for Vitest, while 10up Toolkit's test command runs Jest, so `npm run test:unit` runs `vitest run` directly.
 - **Keputusan:** Pakai Vitest. Logika yang perlu dites dipisah menjadi helper murni di `utils.js` milik block, dengan test di folder `test/` di sebelahnya.
 - **Konsekuensi:** Test cepat dan tidak butuh WordPress, tetapi komponen editor dan `render.php` tidak tercakup. Batas yang juga ditulis di PHP (mis. jumlah artikel Topic Collection) harus dijaga sama secara manual.
 

@@ -5,6 +5,6 @@ includes:
 parameters:
 	paths:
 		- src
-		- blocks/src
+		- blocks
 		- plugin.php
 		- ../pulsetech-core-loader.php
