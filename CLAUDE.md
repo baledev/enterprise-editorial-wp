@@ -23,7 +23,7 @@ npm run wp -- theme activate pulsetech-theme
 npm run wp -- option update posts_per_page 12     # archive queries inherit this setting
 
 # Daily
-npm start             # watch build for blocks
+npm start             # watch build for blocks (10up Toolkit)
 npm run build
 npm run lint:js
 npm run test:unit     # Vitest
@@ -47,14 +47,16 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **Plugin bootstrap.** It is a must-use plugin (ADR-018): `mu-plugins/pulsetech-core-loader.php` requires `pulsetech-core/plugin.php`, so it cannot be deactivated and activation hooks never fire. `plugin.php` loads Composer autoload and calls `Plugin::register()` on `plugins_loaded`. `Plugin` then starts `10up/wp-framework`'s `ModuleInitialization` on `init` priority 8 (ADR-019): every class under `src/` that implements `ModuleInterface` is instantiated without arguments and registered, so no wiring is needed. Override `get_options()` in post type and taxonomy classes. Namespace `PulseTech\Core`, PSR-4 from `src/`.
 
-**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/src`, `plugin.php` and the loader, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
+**PHPCS coverage.** `phpcs.xml.dist` checks `src/`, `blocks/`, `plugin.php` and the loader, but not `scripts/` or the theme. Give every `phpcs:ignore` a reason.
 
 **PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the same paths as PHPCS. `phpstan-baseline.neon` holds findings that predate PHPStan: do not add to it, and remove an entry when you fix its finding (an unmatched entry is not reported). Add a constant the stubs lack to `phpstan/constants.php`.
 
-**Custom blocks.** One folder per block in `blocks/src/<name>/`. `wp-scripts` builds into `blocks/build/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `blocks/build/*/block.json`. No per-block PHP wiring is needed, but:
+**Custom blocks.** One folder per block in `blocks/<name>/`. 10up Toolkit, run through the plugin's npm workspace, builds into `dist/blocks/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `dist/blocks/*/block.json`. No per-block PHP wiring is needed, but:
 
 - `block.json` uses `"category": "pulsetech"`.
-- Add any imported `@wordpress/*` package to root `devDependencies`, or ESLint fails with `import/no-unresolved`.
+- Name stylesheets in `block.json` (`file:./style.scss`, `file:./editor.scss`); do not `import` them from JavaScript.
+- Add any imported package to `devDependencies` in `mu-plugins/pulsetech-core/package.json`, or ESLint fails with `import/no-extraneous-dependencies`.
+- The root `overrides` are required: `webpackbar` 7 (6 crashes with webpack 5.113) and `sugarss` 5 (10up Toolkit and Vite conflict).
 - `Editor\AllowedBlocks` restricts the `post` editor to a fixed list, so a block meant for posts must be added there.
 - Do not set `"type": "commonjs"` in the root `package.json`: webpack then rejects `import` in block sources.
 
@@ -106,7 +108,7 @@ difference in the audit, do not "fix" it silently.
 - `mu-plugins/pulsetech-core`, loaded by `mu-plugins/pulsetech-core-loader.php` (Composer, `10up/wp-framework`, PSR-4 `PulseTech\Core\` -> `src/`):
   `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
   `Taxonomies\Topic` (taxonomy `topic`), `Editor\AllowedBlocks`, `Blocks\Registrar`
-  (registers `blocks/build/*/block.json` and block category `pulsetech`),
+  (registers `dist/blocks/*/block.json` and block category `pulsetech`),
   `Http\CacheHeaders`, `Rest\ArticlesController` (`pulsetech/v1`, explicit
   `permission_callback`, validated `args`, `edit_post` capability on the write route).
   There is no custom query cache: core `WP_Query` caching is used (ADR-017).

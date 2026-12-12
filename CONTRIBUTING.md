@@ -53,9 +53,9 @@ npm run env:start   # bila perubahan menyentuh runtime WordPress
 
 ## Menambah custom block
 
-Satu folder per block di `mu-plugins/pulsetech-core/blocks/src/<nama>/` berisi `block.json` dengan `"category": "pulsetech"`. Registrasi berjalan otomatis setelah `npm run build`.
+Satu folder per block di `mu-plugins/pulsetech-core/blocks/<nama>/` berisi `block.json` dengan `"category": "pulsetech"`. Registrasi berjalan otomatis setelah `npm run build`.
 
-- Package `@wordpress/*` yang di-import ditambahkan ke `devDependencies` di `package.json` root, agar ESLint bisa me-resolve-nya.
+- Package `@wordpress/*` yang di-import ditambahkan ke `devDependencies` di `mu-plugins/pulsetech-core/package.json`, agar ESLint bisa me-resolve-nya.
 - Block yang harus bisa dipakai di `post` ditambahkan ke daftar di `src/Editor/AllowedBlocks.php`.
 - Mengubah `save()` atau attribute block yang sudah ada wajib mengikuti [`docs/block-deprecations.md`](docs/block-deprecations.md).
 
@@ -63,7 +63,7 @@ Satu folder per block di `mu-plugins/pulsetech-core/blocks/src/<nama>/` berisi `
 
 Unit test JavaScript memakai Vitest. `npm run test:unit` (atau `npm test`) menjalankannya, dan job `JS test` di CI menjalankan perintah yang sama pada setiap PR.
 
-- Simpan file test di folder `test/` milik block, misalnya `blocks/src/topic-collection/test/utils.test.js`.
+- Simpan file test di folder `test/` milik block, misalnya `blocks/topic-collection/test/utils.test.js`.
 - Yang dites adalah helper murni (tanpa React dan data store) yang dipisah ke `utils.js` dan benar-benar dipakai block.
 - Import `describe`, `it`, dan `expect` dari `vitest`; global tidak diaktifkan.
 

@@ -192,3 +192,11 @@ Answered on 2026-12-13.
 - The `wp-content/mu-plugins` mapping in wp-env was not tried.
 - Theme CSS was not built with the toolkit.
 - `composer static` (PHPStan) was not run.
+
+## 8. Findings from #60 (Toolkit move)
+
+- Root `package.json` needs two `overrides`: `sugarss ^5` (R3) and `webpackbar ^7`. With `webpackbar` 6.0.1 and `webpack` 5.113.0, `10up-toolkit build` fails with a `ProgressPlugin` schema error.
+- A leftover `blocks/build/` from the old build sits inside `blocksDir` and makes the build fail (`Prevent writing to file that only differs in casing or query string`). `README.md` says to delete it.
+- R9 confirmed: no `*-rtl.css` is emitted and logical properties become physical ones. Computed styles in LTR are identical on the pages compared. RTL was not tested.
+- Unit tests run with `vitest run` (D5). `lint:js` still uses `wp-scripts` until the 10up lint configs are adopted (D8), so `@wordpress/scripts` stays installed.
+- Only the must-use plugin is an npm workspace. The theme workspace belongs to #62.
