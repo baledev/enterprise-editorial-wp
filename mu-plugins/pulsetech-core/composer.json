@@ -26,10 +26,6 @@
     "autoload": {
       "psr-4": {
         "PulseTech\\Core\\": "src/"
-      },
-      "classmap": [
-        "PostTypes/",
-        "Taxonomies/"
-      ]
+      }
     }
 }
