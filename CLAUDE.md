@@ -64,7 +64,7 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **Design tokens.** `themes/pulsetech-theme/theme.json` is the source of truth. Custom colors, font sizes, spacing and most typography controls are disabled on purpose, and core and remote block patterns are removed, so editors can only use tokens. Style through `--wp--preset--*` variables; prefer `theme.json`, and use the theme CSS only for what it cannot express (grid, hover). Its source is `assets/css/` (`frontend.css` imports `base/` and `components/`), built by 10up Toolkit to `dist/css/frontend.css` for the front end and the editor. Block styles read non-preset values (border widths, aspect ratio, split and thumbnail sizes) from `settings.custom`, with no literal fallbacks, so they need this theme. Read `docs/design-system.md` before changing colors: several palette pairs fail WCAG contrast (`accent` on `paper`, `primary` and `muted` on `ink`).
 
-**Decisions** are recorded as short ADRs in `docs/architecture.md`. Add one when changing an architectural rule, and keep its directory tree and class table current.
+**Decisions** are recorded as ADRs, one file each in `docs/adr/` (`NNNN-<slug>.md`, stating at least one downside). Add one when changing an architectural rule. ADR-001 to 021 are history in `docs/architecture.md`; keep its directory tree and class table current.
 
 ## Workflow
 
@@ -122,7 +122,7 @@ difference in the audit, do not "fix" it silently.
   palette/typography/spacing, `templates/` (index, single, archive, page,
   page-campaign), `parts/` (header, footer), `patterns/hero-editorial.php`,
   `functions.php`, `assets/css/` (built to `dist/css/`), self-hosted fonts.
-- Docs: `docs/architecture.md` (ADR-001 to 019), `design-brief.md`, `design-system.md`,
+- Docs: `docs/architecture.md` (ADR-001 to 021), `adr/`, `roadmap.md`, `design-brief.md`, `design-system.md`,
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
   `mu-plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);
   `loadtest.js` (k6); `.github/workflows/ci.yml`; PR and issue templates.
@@ -201,10 +201,4 @@ If a check cannot be run, say so and why. Never claim a check passed without out
 
 ## Revised roadmap
 
-| Week | Content | Status |
-|---|---|---|
-| 1-5 | Architecture, tokens/theme, custom blocks, performance/caching/security | Done (being migrated) |
-| 6 | Figma production design (separate task), import variables into `theme.json` | Next |
-| 7 | Theme production I: Home, Topic archive, Article, Author, Search, 404, header/footer | Planned |
-| 8 | Theme production II: patterns, second-brand style variation, `NewsArticle` JSON-LD (in the mu-plugin), WCAG AA, CLS/font budget, restyle blocks | Planned |
-| 9 | ElasticPress, ClassifAI, final README, demo | Planned |
+See [`docs/roadmap.md`](docs/roadmap.md).
