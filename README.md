@@ -13,7 +13,7 @@ The local environment runs on [`@wordpress/env`](https://developer.wordpress.org
 | --- | --- | --- |
 | Node.js | 24 | The version in `.nvmrc`, also used by CI |
 | npm | 10 or newer | |
-| PHP | 8.4 or newer | Needed on the host to run Composer and the PHP checks; CI and wp-env use 8.4 |
+| PHP | 8.4.1 or newer | Needed on the host to run Composer and the PHP checks; CI and wp-env use 8.4 |
 | Composer | 2 | |
 | Docker | | `wp-env` runs WordPress in containers. Podman with a `docker` command also works |
 
@@ -54,7 +54,7 @@ Then open:
 - Topic Collection page: <http://localhost:8888/index.php/topic-collection-baseline/>
 - Admin: <http://localhost:8888/wp-admin> (`admin` / `password`)
 
-**Permalinks.** The wp-env container has no `.htaccess`, so URLs without the `/index.php/` prefix answer 404, including `/wp-json/`. `npm run env:start` resets the permalink structure: run the `rewrite structure` command again after every start.
+**Permalinks.** The wp-env container has no `.htaccess`, so URLs without the `/index.php/` prefix answer 404, including `/wp-json/`. `npm run env:start` can reset the permalink structure when it reconfigures WordPress; if the URLs above answer 404, run the `rewrite structure` command again.
 
 `composer install` in the plugin is required: `vendor/` is not committed. Without it the site and wp-admin still load, but `pulsetech-core` does not start and administrators see a notice. Without `npm run build` the custom blocks are not registered and the theme has no stylesheet of its own.
 
