@@ -60,6 +60,10 @@ Satu folder per block di `mu-plugins/pulsetech-core/blocks/<nama>/` berisi `bloc
 - Block yang harus bisa dipakai di `post` ditambahkan ke daftar di `src/Editor/AllowedBlocks.php`.
 - Mengubah `save()` atau attribute block yang sudah ada wajib mengikuti [`docs/block-deprecations.md`](docs/block-deprecations.md).
 
+## Architecture decisions
+
+Record a change to an architectural rule as `docs/adr/NNNN-<slug>.md` with the context, the decision and the consequences, including at least one downside. Older records (ADR-001 to 021) are in [`docs/architecture.md`](docs/architecture.md).
+
 ## Menulis test
 
 Unit test JavaScript memakai Vitest. `npm run test:unit` (atau `npm test`) menjalankannya, dan job `JS test` di CI menjalankan perintah yang sama pada setiap PR.
