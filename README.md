@@ -1,87 +1,105 @@
 # enterprise-editorial-wp
 
-Stack editorial WordPress: plugin [`pulsetech-core`](mu-plugins/pulsetech-core) untuk business logic (CPT, taxonomy, REST, cache) dan block theme [`pulsetech-theme`](themes/pulsetech-theme). Environment lokal dijalankan dengan [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/).
+A WordPress editorial stack for a tech news magazine, "PulseTech", following the [10up `wp-scaffold`](https://github.com/10up/wp-scaffold) conventions:
 
-## Prasyarat
+- [`pulsetech-core`](mu-plugins/pulsetech-core), a must-use plugin: post types, taxonomies, custom blocks, REST API, cache headers and editor rules;
+- [`pulsetech-theme`](themes/pulsetech-theme), a block theme: design tokens, templates and patterns.
 
-| Tool | Versi minimum | Catatan |
+The local environment runs on [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). See [architecture](docs/architecture.md) and the [roadmap](docs/roadmap.md).
+
+## Requirements
+
+| Tool | Version | Notes |
 | --- | --- | --- |
 | Node.js | 24 | The version in `.nvmrc`, also used by CI |
-| npm | 10 | |
-| Composer | 2.x | untuk autoload + PHPCS |
-| Docker | — | `wp-env` menjalankan WordPress di container |
-| PHP | 8.4 | disediakan `wp-env`; hanya perlu di host bila menjalankan Composer di luar container |
+| npm | 10 or newer | |
+| PHP | 8.4 or newer | Needed on the host to run Composer and the PHP checks; CI and wp-env use 8.4 |
+| Composer | 2 | |
+| Docker | | `wp-env` runs WordPress in containers. Podman with a `docker` command also works |
 
-## Setup
+Ports 8888 and 8889 must be free.
+
+## Quick start
 
 ```bash
+git clone https://github.com/baledev/enterprise-editorial-wp.git
+cd enterprise-editorial-wp
+
+# Install
 npm ci
-composer install   # coding standards (PHPCS)
-(cd mu-plugins/pulsetech-core && composer install)
+composer install                                     # PHPCS
+(cd mu-plugins/pulsetech-core && composer install)   # without it the plugin does not start
+
+# Build blocks and theme CSS
 npm run build
+
+# Start and configure WordPress
 npm run env:start
+npm run wp -- theme activate pulsetech-theme
+npm run wp -- option update posts_per_page 12        # archive queries inherit this setting
+
+# Seed sample content: 100 posts, 5 topics and a Topic Collection page
+npm run wp -- post generate --count=100 --post_type=post
+npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/seed-topics.php
+
+# Set permalinks and flush the rewrite rules
+npm run wp -- rewrite structure '/index.php/%postname%/'
+npm run wp -- rewrite flush
 ```
 
-`npm run build` menghasilkan custom block di `mu-plugins/pulsetech-core/dist/blocks/` (tidak di-commit). Tanpa langkah ini plugin tetap jalan, tetapi block tidak terdaftar. Selama mengerjakan block, pakai `npm start` agar build berjalan ulang otomatis.
+Then open:
 
-The same command builds the theme CSS to `themes/pulsetech-theme/dist/` (git-ignored). Without it the theme renders without its own stylesheet.
+- Site: <http://localhost:8888>
+- Topic archive: <http://localhost:8888/index.php/topic/ai/>
+- Topic Collection page: <http://localhost:8888/index.php/topic-collection-baseline/>
+- Admin: <http://localhost:8888/wp-admin> (`admin` / `password`)
 
-`composer install` is required: `mu-plugins/pulsetech-core/vendor/` is in `.gitignore`. Without it the site and wp-admin still load, but `pulsetech-core` does not start: its post type, taxonomy, blocks, REST routes and cache headers are not registered, and administrators see a notice in wp-admin.
+**Permalinks.** The wp-env container has no `.htaccess`, so URLs without the `/index.php/` prefix answer 404, including `/wp-json/`. `npm run env:start` resets the permalink structure: run the `rewrite structure` command again after every start.
 
-Aktifkan theme dan set jumlah artikel per halaman arsip:
+`composer install` in the plugin is required: `vendor/` is not committed. Without it the site and wp-admin still load, but `pulsetech-core` does not start and administrators see a notice. Without `npm run build` the custom blocks are not registered and the theme has no stylesheet of its own.
+
+Stop the environment with `npm run env:stop`.
+
+## Daily commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run env:start` / `env:stop` | Start or stop the environment |
+| `npm run wp -- <command>` | Run WP-CLI in the container |
+| `npm run build` | Build blocks and theme CSS |
+| `npm start` | Watch and rebuild the blocks |
+| `npm start -w themes/pulsetech-theme` | Watch and rebuild the theme CSS (second terminal) |
+
+## Tests and checks
 
 ```bash
-npm run wp -- theme activate pulsetech-theme
-npm run wp -- option update posts_per_page 12
+composer lint                                        # PHPCS: 10up-Default, WordPress-VIP-Go, PHPCompatibilityWP
+(cd mu-plugins/pulsetech-core && composer static)    # PHPStan level 9, with a baseline
+npm run lint:js                                      # ESLint (@10up/eslint-config)
+npm run lint:style                                   # Stylelint (@10up/stylelint-config)
+npm run test:unit                                    # Vitest; `npm test` is the same
 ```
 
-Setelah environment menyala:
-
-- Situs: <http://localhost:8888>
-- Admin: <http://localhost:8888/wp-admin> — `admin` / `password`
-- WP-CLI: `npm run wp -- <perintah>` (contoh: `npm run wp -- plugin list`)
+`composer lint:fix` fixes what PHPCS can. CI ([`ci.yml`](.github/workflows/ci.yml)) runs these checks and `npm run build` on every pull request. There is no PHP or end-to-end test runner.
 
 ## Must-use plugin and rewrite rules
 
-`pulsetech-core` is a must-use plugin: `mu-plugins/pulsetech-core-loader.php` loads it on every request. It cannot be deactivated and no activation hook runs for it.
-
-Flush the rewrite rules after the first setup, after changing a post type or taxonomy, and as a deploy step:
+`mu-plugins/pulsetech-core-loader.php` loads the plugin on every request. It cannot be deactivated and no activation hook runs for it. Flush the rewrite rules after the first setup, after changing a post type or taxonomy, and as a deploy step:
 
 ```bash
 npm run wp -- rewrite flush
 ```
 
-A clone that still has the plugin under `plugins/pulsetech-core`:
+## Redis (optional)
+
+Without it the site works, but the object cache lives for one request only. With Redis, cached data (including `WP_Query` results, ADR-017 in [architecture](docs/architecture.md)) survives between requests. The environment must be running; the [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) plugin and `WP_REDIS_HOST` (`pt-redis`) are already set in `.wp-env.json`.
 
 ```bash
-npm run wp -- plugin deactivate pulsetech-core   # before pulling
-git pull
-rm -rf plugins/pulsetech-core                     # leftover vendor/ and build output
-(cd mu-plugins/pulsetech-core && composer install)
-npm run build
-npm run env:start                                 # applies the new mapping
-npm run wp -- rewrite flush
-```
-
-A clone that built the blocks before the move to 10up Toolkit still has the old output inside the source folder, which makes the build fail. Delete it once:
-
-```bash
-rm -rf mu-plugins/pulsetech-core/blocks/build mu-plugins/pulsetech-core/blocks/src
-npm ci && npm run build
-```
-
-## Redis (opsional)
-
-Tanpa langkah ini situs tetap berjalan, tetapi object cache hanya hidup selama satu request. Dengan Redis, cache (termasuk hasil `WP_Query`, ADR-017 di [architecture.md](docs/architecture.md)) bertahan antar request.
-
-Environment harus sudah menyala (`npm run env:start`). Plugin [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) dan `WP_REDIS_HOST` (`pt-redis`) sudah diatur di `.wp-env.json`.
-
-```bash
-# 1. Jalankan Redis di network wp-env.
+# 1. Start Redis on the wp-env network.
 docker rm -f pt-redis 2>/dev/null
-docker run -d --name pt-redis --network "$(docker network ls --filter name=wp-env-enterprise-editorial-wp --format '{{.Name}}')" redis:7
+docker run -d --name pt-redis --network "$(docker network ls --filter name=wp-env-enterprise-editorial-wp --format '{{.Name}}')" docker.io/library/redis:7
 
-# 2. Pasang drop-in object cache.
+# 2. Install the object cache drop-in.
 npx wp-env run wordpress sudo chmod o+w wp-content
 npm run wp -- redis enable
 npx wp-env run wordpress sudo chmod o-w wp-content
@@ -89,89 +107,67 @@ npx wp-env run wordpress sudo chmod o-w wp-content
 npm run wp -- redis status   # Status: Connected
 ```
 
-- Nama network mengikuti nama folder repo. Bila folder clone bukan `enterprise-editorial-wp`, atau ada lebih dari satu clone, cari namanya dengan `docker network ls`.
-- Dengan Podman, tulis image sebagai `docker.io/library/redis:7`.
-- `chmod` diperlukan bila `wp-content` milik `root`, sehingga WP-CLI tidak bisa menulis `object-cache.php`.
-- Redis tidak dipublikasikan ke host. Untuk memeriksa isinya: `docker exec pt-redis redis-cli`.
+- The network name follows the repository folder name. If your folder is not `enterprise-editorial-wp`, or you have several clones, find the name with `docker network ls` and use it in step 1.
+- `chmod` is needed when `wp-content` belongs to `root`, so WP-CLI cannot write `object-cache.php`.
+- Redis is not published to the host. Inspect it with `docker exec pt-redis redis-cli`.
 
-**Bila Redis mati sementara drop-in masih terpasang, seluruh situs menjawab 500** (`Error establishing a Redis connection`), termasuk WP-CLI. `pt-redis` tidak ikut menyala setelah reboot atau `env:start`; ulangi langkah 1. Untuk kembali tanpa Redis, hapus drop-in-nya:
+**If Redis stops while the drop-in is installed, the whole site answers 500** (`Error establishing a Redis connection`), WP-CLI included. `pt-redis` does not come back after a reboot or `env:start`; repeat step 1. To go back to no Redis, remove the drop-in:
 
 ```bash
 npx wp-env run wordpress sudo rm wp-content/object-cache.php
 ```
 
-## Cache header dan purge
+## Cache headers and purging
 
-Untuk pengunjung anonim, `pulsetech-core` mengirim header berikut pada halaman singular, arsip, halaman post, dan front page:
+For anonymous visitors, `pulsetech-core` sends this header on singular pages, archives, the posts page and the front page:
 
 ```text
 Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600
 ```
 
-Browser menyimpan halaman 60 detik, shared cache (CDN) 300 detik, lalu CDN boleh menyajikan salinan basi sampai 600 detik sambil mengambil yang baru. Header ini tidak dikirim untuk user login, preview, hasil pencarian, 404, dan feed. Post ber-password, serta request dengan cookie `wp-postpass_*` atau `comment_author_*`, mendapat header no-cache.
+Browsers keep a page for 60 seconds, shared caches (CDN) for 300 seconds, and a CDN may then serve a stale copy for up to 600 seconds while it fetches a new one. The header is not sent to logged-in users, previews, search results, 404 pages or feeds. Password-protected posts, and requests with a `wp-postpass_*` or `comment_author_*` cookie, get no-cache headers.
 
 ```bash
 curl -I http://localhost:8888/
 ```
 
-**Konfigurasi CDN yang wajib.** Header hanya mengatur apa yang boleh disimpan, bukan siapa yang menerima salinan tersimpan. CDN harus melewati cache (bypass) bila request membawa cookie `wordpress_logged_in_*`, `wp-postpass_*`, atau `comment_author_*`. Sebagian CDN juga tidak meng-cache HTML secara default dan perlu diaktifkan.
+**Required CDN configuration.** The header controls what may be stored, not who receives the stored copy. The CDN must bypass the cache when a request carries a `wordpress_logged_in_*`, `wp-postpass_*` or `comment_author_*` cookie. Some CDNs do not cache HTML by default and need it enabled.
 
-### Strategi purge (belum diimplementasikan)
+### Purge strategy (not implemented)
 
-wp-env tidak punya CDN, jadi saat ini perubahan konten baru terlihat setelah cache kedaluwarsa: normalnya sampai 5 menit, dan lebih lama pada request pertama yang masih mendapat salinan basi. Rancangan untuk produksi:
+wp-env has no CDN. In production, content changes would appear only after the cache expires. The design:
 
-1. Setiap respons yang bisa di-cache diberi header `Surrogate-Key` (Fastly, Pantheon) atau `Cache-Tag` (Cloudflare) berisi:
-   - `post-<ID>` untuk setiap post yang tampil, termasuk yang dirender block;
-   - `term-<ID>` untuk arsip term dan topic milik post yang tampil;
-   - `front` untuk front page, dan `listing` untuk semua halaman berisi daftar post.
-2. Saat konten berubah, purge key yang terdampak:
+1. Every cacheable response gets a `Surrogate-Key` (Fastly, Pantheon) or `Cache-Tag` (Cloudflare) header with:
+   - `post-<ID>` for each post shown, including posts rendered by blocks;
+   - `term-<ID>` for term archives and for the topics of the posts shown;
+   - `front` for the front page and `listing` for every page with a list of posts.
+2. When content changes, purge the affected keys:
 
-| Perubahan | Key yang di-purge |
+| Change | Keys to purge |
 | --- | --- |
-| Post terbit diedit | `post-<ID>` |
-| Post terbit, ditarik, dihapus, atau diberi password | `post-<ID>`, `term-<ID>` tiap term-nya, `listing`, `front` |
-| Term post diganti | `post-<ID>`, `term-<ID>` lama dan baru, `listing` |
-| Term diedit | `term-<ID>` |
-| Menu, template, atau pengaturan situs | seluruh cache |
+| Published post edited | `post-<ID>` |
+| Post published, unpublished, deleted or password-protected | `post-<ID>`, `term-<ID>` for each of its terms, `listing`, `front` |
+| Post terms changed | `post-<ID>`, old and new `term-<ID>`, `listing` |
+| Term edited | `term-<ID>` |
+| Menu, template or site setting | the whole cache |
 
-Hook yang relevan: `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships`, dan `edited_term`. Panjang header dibatasi CDN, sehingga halaman dengan banyak post cukup memakai key `listing`. WordPress VIP punya mekanisme purge sendiri; di sana pakai API platform, bukan header di atas.
+Relevant hooks: `save_post_post`, `deleted_post`, `transition_post_status`, `set_object_terms`, `deleted_term_relationships` and `edited_term`. CDNs limit header length, so a page with many posts should use the `listing` key only. WordPress VIP has its own purge API; use it there instead of these headers.
 
-## Perintah
-
-| Perintah | Fungsi |
-| --- | --- |
-| `npm run env:start` | Nyalakan environment |
-| `npm run env:stop` | Matikan environment |
-| `npm run wp -- <cmd>` | Jalankan WP-CLI di container |
-| `npm run build` | Build custom block untuk produksi |
-| `npm start` | Build custom block dalam mode watch |
-| `npm run test:unit` | Unit test JavaScript (Vitest) |
-| `npm run test` | Sama dengan `npm run test:unit` |
-| `composer lint` | PHPCS on `mu-plugins/` and `themes/` (`10up-Default` + `WordPress-VIP-Go` + `PHPCompatibilityWP`) |
-| `composer lint:fix` | PHPCS auto-fix |
-| `npm run lint:js` | ESLint (`@10up/eslint-config`) |
-| `npm run lint:style` | Stylelint (`@10up/stylelint-config`) |
-| `cd mu-plugins/pulsetech-core && composer static` | PHPStan static analysis (level 9, with a baseline) |
-
-Perintah lint, `npm run test:unit`, dan `npm run build` di atas sama persis dengan yang dijalankan CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); jalankan sebelum membuka PR.
-
-## Struktur
+## Layout
 
 ```text
-.github/                   CI + template issue/PR
+.github/                              CI, issue and PR templates
 mu-plugins/pulsetech-core-loader.php  Loads the must-use plugin
 mu-plugins/pulsetech-core/
-  blocks/                  Source custom block
-  dist/                    Build output (git-ignored)
-  scripts/                 Script WP-CLI sekali jalan (seed data)
-  src/                     Modules: post types, taxonomies, blocks, editor, HTTP, REST (PSR-4)
-  plugin.php               Entry point plugin
-themes/pulsetech-theme/    Block theme (theme.json, templates, patterns)
-docs/                      Arsitektur, design system, laporan performa, dan security review
-loadtest.js                Load test k6
-.wp-env.json               Konfigurasi environment lokal
+  blocks/                             Block sources
+  scripts/                            WP-CLI scripts (seed data)
+  src/                                PHP modules (PSR-4)
+themes/pulsetech-theme/               Block theme
+docs/                                 Architecture, ADRs, design system, reports
+loadtest.js                           k6 load test
+.wp-env.json                          Local environment
 ```
 
-## Kontribusi
+## Contributing
 
-Alur lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md). Ringkasnya: satu tiket → satu branch → satu PR. `main` hanya menerima merge lewat PR dengan tiga status check hijau.
+See [CONTRIBUTING.md](CONTRIBUTING.md): one issue, one branch, one pull request. `main` accepts merges only through a pull request with three green checks.

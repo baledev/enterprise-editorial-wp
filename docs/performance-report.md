@@ -80,7 +80,7 @@ Saat cache kosong, Redis membuat halaman lebih lambat sekitar 35–40%: semua qu
 **Cache header (#42)**
 
 - **Tidak berpengaruh pada angka k6 di atas.** wp-env tidak punya CDN atau page cache, dan k6 tidak menyimpan respons, jadi setiap request tetap sampai ke PHP. Manfaatnya belum terukur; yang diverifikasi hanya header-nya.
-- Biayanya saat ada CDN: perubahan konten bisa terlambat terlihat sampai 5 menit (lebih lama dengan `stale-while-revalidate`), purge belum diimplementasikan, dan CDN wajib bypass untuk cookie login, password post, dan komentar ([README](../README.md#cache-header-dan-purge)).
+- Biayanya saat ada CDN: perubahan konten bisa terlambat terlihat sampai 5 menit (lebih lama dengan `stale-while-revalidate`), purge belum diimplementasikan, dan CDN wajib bypass untuk cookie login, password post, dan komentar ([README](../README.md#cache-headers-and-purging)).
 
 ### Definition of done minggu 5
 
@@ -415,7 +415,7 @@ Mencetak SQL, `EXPLAIN`, `ANALYZE`, dan waktu kedua versi. Taxonomy, term, dan b
 
 ### 5. Redis
 
-Angka #38 dan #39 diukur tanpa Redis; matikan dengan `redis disable` sebelum mengulangnya. Untuk perbandingan #41, siapkan Redis sesuai [README](../README.md#redis-opsional), lalu jalankan langkah 2 dan 3 pada kedua keadaan:
+Angka #38 dan #39 diukur tanpa Redis; matikan dengan `redis disable` sebelum mengulangnya. Untuk perbandingan #41, siapkan Redis sesuai [README](../README.md#redis-optional), lalu jalankan langkah 2 dan 3 pada kedua keadaan:
 
 ```bash
 npx wp-env run wordpress sudo chmod o+w wp-content
