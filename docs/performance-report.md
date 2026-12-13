@@ -80,7 +80,7 @@ Saat cache kosong, Redis membuat halaman lebih lambat sekitar 35–40%: semua qu
 **Cache header (#42)**
 
 - **Tidak berpengaruh pada angka k6 di atas.** wp-env tidak punya CDN atau page cache, dan k6 tidak menyimpan respons, jadi setiap request tetap sampai ke PHP. Manfaatnya belum terukur; yang diverifikasi hanya header-nya.
-- Biayanya saat ada CDN: perubahan konten bisa terlambat terlihat sampai 5 menit (lebih lama dengan `stale-while-revalidate`), purge belum diimplementasikan, dan CDN wajib bypass untuk cookie login, password post, dan komentar ([README](../README.md#cache-header-dan-purge)).
+- Biayanya saat ada CDN: perubahan konten bisa terlambat terlihat sampai 5 menit (lebih lama dengan `stale-while-revalidate`), purge belum diimplementasikan, dan CDN wajib bypass untuk cookie login, password post, dan komentar ([README](../README.md#cache-headers-and-purging)).
 
 ### Definition of done minggu 5
 
@@ -415,7 +415,7 @@ Mencetak SQL, `EXPLAIN`, `ANALYZE`, dan waktu kedua versi. Taxonomy, term, dan b
 
 ### 5. Redis
 
-Angka #38 dan #39 diukur tanpa Redis; matikan dengan `redis disable` sebelum mengulangnya. Untuk perbandingan #41, siapkan Redis sesuai [README](../README.md#redis-opsional), lalu jalankan langkah 2 dan 3 pada kedua keadaan:
+Angka #38 dan #39 diukur tanpa Redis; matikan dengan `redis disable` sebelum mengulangnya. Untuk perbandingan #41, siapkan Redis sesuai [README](../README.md#redis-optional), lalu jalankan langkah 2 dan 3 pada kedua keadaan:
 
 ```bash
 npx wp-env run wordpress sudo chmod o+w wp-content
@@ -444,3 +444,69 @@ Siapkan data (langkah 1) dan Redis (langkah 5). "Dengan" adalah commit `0367d5f`
 
 - **k6:** langkah 2 dengan `TARGET=page` dan `TARGET=rest`.
 - **Satu request:** route REST tidak punya panel Query Monitor, jadi angkanya diambil dengan mu-plugin sementara yang mencatat `get_num_queries()`, jumlah waktu `$wpdb->queries`, dan lama request saat `shutdown`, dengan `SAVEQUERIES` aktif di `wp-config.php` dan Query Monitor dimatikan. Mu-plugin yang sama menjalankan `wp_cache_flush()`, `wp_update_post()`, atau `update_post_meta()` lewat request terpisah. Ia tidak di-commit karena menerima perintah tanpa autentikasi. Waktu DB dan waktu halaman dari cara ini tidak bisa dibandingkan langsung dengan angka Query Monitor.
+
+## After migration (Issue #63)
+
+Measured on 2026-12-13, after the move to the `wp-scaffold` layout.
+
+- **Baseline:** tag `baseline-weeks-1-5` (`0eebcea`): regular plugin, `@wordpress/scripts`, PHP 8.2.36.
+- **After:** `c5621f6`, the code of `main` at `4b92997` plus documentation: must-use plugin, `10up/wp-framework`, 10up Toolkit, PHP 8.4.28.
+
+**Result: the query count is unchanged, but the k6 latency is not shown to be within 10 percent of the baseline.** The first session measured p95 19 to 24 percent higher after the migration. A second session was too noisy to confirm or reject that.
+
+### Method
+
+Each side ran in its own throwaway wp-env (two clones), one at a time, with the same database dump (5,000 published posts, seeded as above), Redis 7.4.12 on, Query Monitor off for k6, and `/index.php/%postname%/` permalinks. Same machine as [above](#kondisi-pengujian), with k6 from the `grafana/k6` image (20 VUs, 30 s, 5 warm-up requests per URL). Runs were interleaved. Every k6 check passed. Values are the median of 3 runs, with the range in brackets.
+
+### k6, session 1 (baseline, after, after, baseline, baseline, after)
+
+| `TARGET` | Metric | Baseline | After | Change |
+| --- | --- | --- | --- | --- |
+| `archive` | p95 latency | 174 ms (156-191) | 216 ms (215-218) | +24% |
+| `archive` | req/s | 160 (146-166) | 138 (135-139) | -13% |
+| `page` | p95 latency | 150 ms (149-155) | 178 ms (174-197) | +19% |
+| `page` | req/s | 190 (185-191) | 163 (159-169) | -14% |
+| `rest` | p95 latency | 89 ms (87-95) | 109 ms (106-114) | +22% |
+| `rest` | req/s | 321 (312-330) | 280 (269-282) | -13% |
+
+### k6, session 2 (after, baseline, baseline, after, after, baseline)
+
+The database was imported afresh on both sides first.
+
+| `TARGET` | Metric | Baseline | After | Change |
+| --- | --- | --- | --- | --- |
+| `archive` | p95 latency | 177 ms (175-334) | 215 ms (182-234) | +21% |
+| `archive` | req/s | 153 (103-157) | 131 (122-151) | -14% |
+| `page` | p95 latency | 172 ms (153-267) | 185 ms (166-205) | +8% |
+| `page` | req/s | 167 (128-182) | 154 (142-172) | -8% |
+| `rest` | p95 latency | 96 ms (90-162) | 121 ms (100-126) | +26% |
+| `rest` | req/s | 306 (228-313) | 242 (236-285) | -21% |
+
+The ranges overlap, and one baseline run was disturbed (334 ms). The same code and environment also differ by up to 30 ms between sessions.
+
+### Query Monitor, Topic Collection page (session 1)
+
+Median of 15 requests (3 rounds of 5). Cold means `redis-cli flushall` before each request.
+
+| State | Metric | Baseline | After |
+| --- | --- | --- | --- |
+| Cold | Queries | 29 | 29 |
+| Cold | DB time | 8.9 ms | 9.2 ms |
+| Cold | Page time | 62.9 ms | 65.6 ms |
+| Warm | Queries | 0 | 0 |
+| Warm | Page time | 44.0 ms | 44.6 ms |
+
+No slow queries and no PHP errors on either side.
+
+### About the latency difference
+
+- **Database:** not the cause. The query count is the same and DB time differs by 0.3 ms.
+- **PHP 8.2 to 8.4:** no effect found. The current code was run on both versions (Composer platform check disabled for 8.2 only); p95 per run:
+
+| `TARGET` | PHP 8.2 (4 runs) | PHP 8.4 (2 runs) |
+| --- | --- | --- |
+| `archive` | 183-186 ms | 183-194 ms |
+| `page` | 159-188 ms | 162-172 ms |
+| `rest` | 99-121 ms | 98-109 ms |
+
+- **Not explained.** Single requests are only 0.6 ms (warm) to 2.7 ms (cold) slower. The known added work is the class scan in ADR-019 (about 1.7 ms per request), which was not measured separately under load. The must-use loading and the Toolkit build were not isolated either. Repeat on an idle machine before drawing a conclusion.
