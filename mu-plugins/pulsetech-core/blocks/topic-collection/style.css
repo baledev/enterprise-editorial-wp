@@ -54,7 +54,7 @@
 
 	& .pt-topics__item {
 		background-color: var(--wp--preset--color--surface, transparent);
-		color: var(--wp--preset--color--ink, inherit);
+		color: var(--wp--preset--color--text, inherit);
 	}
 
 	& .pt-topics__body {

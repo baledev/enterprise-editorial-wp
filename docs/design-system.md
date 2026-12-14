@@ -10,7 +10,7 @@ Sumber kebenaran: [`themes/pulsetech-theme/theme.json`](../themes/pulsetech-them
 | --- | --- |
 | Warna | `--wp--preset--color--{slug}` |
 | Ukuran teks | `--wp--preset--font-size--{slug}` |
-| Font | `--wp--preset--font-family--{heading,body}` |
+| Font | `--wp--preset--font-family--{heading,body,mono}` |
 | Spasi | `--wp--preset--spacing--{20..60}` |
 | Lebar minimum card | `--wp--custom--card--min-width` |
 | Border width | `--wp--custom--border-width--{accent,hairline}` |

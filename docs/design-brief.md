@@ -1,38 +1,61 @@
 # Design brief: PulseTech Magazine
 
-> The production design is in [design/](design/). This brief lists the tokens implemented today; T01 replaces them.
+> The production design is in [design/](design/). This brief lists the tokens implemented today.
 
-Majalah teknologi yang mengutamakan keterbacaan artikel panjang. Brief ini menentukan token; kode mengikuti token, bukan sebaliknya. Nilai yang dipakai ada di `themes/pulsetech-theme/theme.json`.
+A technology magazine that puts the readability of long articles first. The values live in `themes/pulsetech-theme/theme.json`; code follows the tokens, not the other way round.
 
-## Warna
+## Colour
 
-| Token | Hex | Peran |
+Only light values are implemented; dark mode is task T02. `ink`, `paper`, `primary` and `accent` keep the same value in both modes.
+
+| Token | Hex | Role |
 | --- | --- | --- |
-| `ink` | `#0B1020` | Teks utama, header, footer |
-| `paper` | `#FFFFFF` | Latar halaman |
-| `surface` | `#F3F5F9` | Latar blok sorotan (hero) |
-| `primary` | `#1F5BFF` | Tautan, tombol, kicker |
-| `accent` | `#00C2A8` | Dekorasi saja (garis kutipan) |
-| `muted` | `#5B6475` | Teks sekunder (excerpt) |
+| `background` | `#FFFFFF` | Page background |
+| `text` | `#0B1020` | Main text |
+| `link` | `#1F5BFF` | Links in content |
+| `line` | `#DFE3EC` | Dividers (not used yet) |
+| `surface` | `#F3F5F9` | Highlight blocks |
+| `muted` | `#5B6475` | Secondary text (excerpt) |
+| `ink` | `#0B1020` | Header, footer, dark blocks |
+| `paper` | `#FFFFFF` | Text on `ink` |
+| `primary` | `#1F5BFF` | Buttons, kickers |
+| `accent` | `#00C2A8` | Decoration only (quote rule) |
 
-## Font
+Topic colours, not used yet:
 
-- **Space Grotesk**: heading.
-- **Inter**: teks isi.
-
-## Skala teks
-
-| Token | Ukuran (min ke max) |
+| Token | Hex |
 | --- | --- |
+| `topic-ai` | `#6D3FD9` |
+| `topic-cloud` | `#0B7285` |
+| `topic-devops` | `#1E7B45` |
+| `topic-security` | `#C0262D` |
+| `topic-data` | `#8A5A00` |
+| `topic-startup` | `#B0306F` |
+
+## Fonts
+
+Self-hosted variable `woff2`, latin subset, SIL Open Font License 1.1.
+
+| Token | Family | Use |
+| --- | --- | --- |
+| `heading` | Inter | Headings |
+| `body` | Inter | Body text |
+| `mono` | JetBrains Mono | Code and metadata (not used yet) |
+
+## Type scale
+
+| Token | Size (min to max) |
+| --- | --- |
+| `xs` | 0.75rem |
 | `small` | 0.875rem |
-| `base` | 1rem ke 1.125rem |
-| `large` | 1.25rem ke 1.5rem |
-| `xl` | 1.75rem ke 2.25rem |
-| `xxl` | 2.25rem ke 3.5rem |
+| `base` | 1rem to 1.125rem |
+| `large` | 1.25rem to 1.5rem |
+| `xl` | 1.75rem to 2.25rem |
+| `xxl` | 2.25rem to 3.5rem |
 
-## Skala spasi
+## Spacing scale
 
-| Token | Nama | Nilai |
+| Token | Name | Value |
 | --- | --- | --- |
 | `20` | XS | `0.5rem` |
 | `30` | S | `clamp(0.75rem, 1vw, 1rem)` |
@@ -42,16 +65,16 @@ Majalah teknologi yang mengutamakan keterbacaan artikel panjang. Brief ini menen
 
 ## Layout
 
-Lebar konten 720px, lebar `wide` 1200px.
+Content width 720px, `wide` width 1200px.
 
 ```text
 Article                    Archive                      Landing
 +----------------------+   +------------------------+   +----------------------+
 | header               |   | header                 |   | header               |
-|     topic            |   | judul arsip            |   |######## hero ########|
-|     judul            |   | [card] [card] [card]   |   |#  kicker, judul,   #|
-|  [ gambar (wide) ]   |   | [card] [card] [card]   |   |#  tombol           #|
-|     isi artikel      |   | pagination             |   | section berikutnya   |
+|     topic            |   | archive title          |   |######## hero ########|
+|     title            |   | [card] [card] [card]   |   |#  kicker, title,    #|
+|  [ image (wide) ]    |   | [card] [card] [card]   |   |#  button            #|
+|     article body     |   | pagination             |   | next section         |
 | footer               |   | footer                 |   | footer               |
 +----------------------+   +------------------------+   +----------------------+
 ```
