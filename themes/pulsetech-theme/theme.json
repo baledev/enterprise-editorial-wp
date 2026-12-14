@@ -54,23 +54,7 @@
 				{
 					"slug": "heading",
 					"name": "Heading",
-					"fontFamily": "'Inter', system-ui, sans-serif",
-					"fontFace": [
-						{
-							"fontFamily": "Inter",
-							"fontStyle": "normal",
-							"fontWeight": "100 900",
-							"fontDisplay": "swap",
-							"src": [ "file:./assets/fonts/inter-latin-wght-normal.woff2" ]
-						},
-						{
-							"fontFamily": "Inter",
-							"fontStyle": "italic",
-							"fontWeight": "100 900",
-							"fontDisplay": "swap",
-							"src": [ "file:./assets/fonts/inter-latin-wght-italic.woff2" ]
-						}
-					]
+					"fontFamily": "'Inter', system-ui, sans-serif"
 				},
 				{
 					"slug": "body",
