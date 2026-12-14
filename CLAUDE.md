@@ -80,8 +80,8 @@ One Issue, one branch, one PR. `CONTRIBUTING.md` has the full rules.
 
 Portfolio project that simulates an enterprise editorial WordPress platform
 (tech news magazine "PulseTech"), built to the standards of an agency like
-10up / Fueled. Roadmap Weeks 1-5 are implemented. We are now reconciling the
-repo with the 10up `wp-scaffold` conventions (epic labelled `reconcile`).
+10up / Fueled. Roadmap Weeks 1-5 are implemented and were reconciled with the
+10up `wp-scaffold` conventions (epic #64, see `docs/reconciliation/02-closeout.md`).
 The sections above describe the repo as it is today; update them in the PR that changes it.
 
 ## Final decisions (do not re-debate)

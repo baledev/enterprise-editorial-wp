@@ -6,6 +6,7 @@ Findings and decisions that later sessions need are committed here.
 |---|---|---|
 | `00-audit.md` | Issue 1 | State of Weeks 1-5 before any change |
 | `01-mapping.md` | Issue 2 | File mapping to the scaffold, risks, decisions |
+| `02-closeout.md` | Epic #64 | Final verification against the baseline and what is still open |
 
 ## Session protocol
 
