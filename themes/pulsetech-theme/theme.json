@@ -140,6 +140,7 @@
 			},
 			"hero": { "tintOpacity": "0.85" },
 			"media": { "aspectRatio": "16 / 9" },
+			"radius": "6px",
 			"split": { "minWidth": "16rem" },
 			"thumbnail": { "basis": "30%", "maxWidth": "12rem" }
 		}

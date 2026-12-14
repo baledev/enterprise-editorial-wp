@@ -1,0 +1,191 @@
+/* The frame is dark in both modes, so topic colours use the dark values. */
+
+/* The padding comes on top of the width, to line up with `alignwide`. */
+.pulsetech-container {
+	box-sizing: border-box;
+	margin-inline: auto;
+	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
+	padding-inline: var(--wp--preset--spacing--40);
+}
+
+.pulsetech-header {
+	background: var(--wp--preset--color--frame);
+	color: var(--wp--preset--color--paper);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.pulsetech-header a,
+.pulsetech-footer a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pulsetech-header :focus-visible,
+.pulsetech-footer :focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent);
+}
+
+.pulsetech-header__bar {
+	align-items: center;
+	display: flex;
+	gap: var(--wp--preset--spacing--30);
+	min-height: 3.75rem;
+}
+
+.pulsetech-logo {
+	align-items: center;
+	display: inline-flex;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 700;
+	gap: var(--wp--preset--spacing--20);
+	line-height: 1.2;
+}
+
+.pulsetech-logo svg {
+	color: var(--wp--preset--color--accent);
+}
+
+.pulsetech-header__menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--30);
+}
+
+.pulsetech-header__menu a {
+	border-block-end: 3px solid transparent;
+	padding-block: var(--wp--preset--spacing--30);
+}
+
+.pulsetech-header__menu a:hover {
+	border-color: var(--pulsetech-topic);
+}
+
+.pulsetech-header__actions {
+	align-items: center;
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	margin-inline-start: auto;
+}
+
+.pulsetech-header__button,
+.pulsetech-header .pulsetech-color-scheme-toggle {
+	align-items: center;
+	background: none;
+	block-size: 2.5rem;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	inline-size: 2.5rem;
+	justify-content: center;
+	padding: 0;
+}
+
+.pulsetech-header__burger,
+.pulsetech-header__drawer {
+	display: none;
+}
+
+.pulsetech-header .wp-element-button {
+	border-radius: var(--wp--custom--radius);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 600;
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+}
+
+.pulsetech-header__search {
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--foreground);
+}
+
+.pulsetech-header__search form {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	padding-block: var(--wp--preset--spacing--30);
+}
+
+.pulsetech-header__search input {
+	background: var(--wp--preset--color--background);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius);
+	color: inherit;
+	flex: 1;
+	font: inherit;
+	min-inline-size: 0;
+	padding: var(--wp--preset--spacing--20);
+}
+
+.pulsetech-topic--ai {
+	--pulsetech-topic: var(--wp--custom--dark--topic-ai);
+}
+
+.pulsetech-topic--cloud {
+	--pulsetech-topic: var(--wp--custom--dark--topic-cloud);
+}
+
+.pulsetech-topic--devops {
+	--pulsetech-topic: var(--wp--custom--dark--topic-devops);
+}
+
+.pulsetech-topic--security {
+	--pulsetech-topic: var(--wp--custom--dark--topic-security);
+}
+
+.pulsetech-topic--data {
+	--pulsetech-topic: var(--wp--custom--dark--topic-data);
+}
+
+.pulsetech-topic--startup {
+	--pulsetech-topic: var(--wp--custom--dark--topic-startup);
+}
+
+@media (scripting: enabled) {
+
+	.pulsetech-header__search:not(.is-open) {
+		display: none;
+	}
+}
+
+@media (max-width: 1024px) {
+
+	.pulsetech-header__menu,
+	.pulsetech-header__subscribe {
+		display: none;
+	}
+
+	.pulsetech-header__burger {
+		display: inline-flex;
+	}
+
+	.pulsetech-header__drawer > div {
+		display: grid;
+		gap: var(--wp--preset--spacing--20);
+		grid-template-columns: 1fr 1fr;
+		padding-block-end: var(--wp--preset--spacing--30);
+	}
+
+	.pulsetech-header__drawer a {
+		border-block-end: var(--wp--custom--border-width--accent) solid var(--pulsetech-topic);
+		padding-block: var(--wp--preset--spacing--20);
+	}
+
+	.pulsetech-header__drawer.is-open {
+		display: block;
+	}
+}
+
+/* Last, so that they win over the narrow screen rules above. */
+@media (scripting: none) {
+
+	.pulsetech-header__button {
+		display: none;
+	}
+}
+
+@media (max-width: 1024px) and (scripting: none) {
+
+	.pulsetech-header__drawer {
+		display: block;
+	}
+}

@@ -13,14 +13,14 @@ Dark values are stored in `settings.custom.dark` and mapped onto the presets by 
 | `background` | `#FFFFFF` | `#0B1020` | Page background |
 | `foreground` | `#0B1020` | `#E8EBF2` | Main text |
 | `hyperlink` | `#1F5BFF` | `#7A9CFF` | Links in content |
-| `line` | `#DFE3EC` | `#27304A` | Dividers (not used yet) |
+| `line` | `#DFE3EC` | `#27304A` | Dividers, search field border |
 | `surface` | `#F3F5F9` | `#151B2E` | Highlight blocks |
 | `muted` | `#5B6475` | `#A3ACC0` | Secondary text (excerpt) |
 | `frame` | `#0B1020` | `#060914` | Header, footer, mobile menu |
 | `ink` | `#0B1020` | same | Dark blocks |
 | `paper` | `#FFFFFF` | same | Text on `ink` |
 | `primary` | `#1F5BFF` | same | Buttons, kickers |
-| `accent` | `#00C2A8` | same | Decoration only (quote rule) |
+| `accent` | `#00C2A8` | same | Decoration only (quote rule, logo mark, focus outline) |
 
 Topic colours, not used yet:
 
@@ -66,7 +66,9 @@ Self-hosted variable `woff2`, latin subset, SIL Open Font License 1.1.
 
 ## Layout
 
-Content width 720px, `wide` width 1200px.
+Content width 720px, `wide` width 1200px. Corner radius 6px (`settings.custom.radius`).
+
+The header menu becomes a drawer at 1024px and below.
 
 ```text
 Article                    Archive                      Landing
