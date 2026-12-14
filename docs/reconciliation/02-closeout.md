@@ -73,11 +73,12 @@ In one baseline run the warm request still ran 8 to 10 queries. The other two ba
 
 The archive result agrees with both sessions of #63 (+24% and +21%, see [the performance report](../performance-report.md#after-migration-issue-63)). The cause was not isolated. The owner of the repository approved closing the epic with this open, tracked in #81.
 
+**Update (2026-12-14, #81):** the cause is the class discovery of ADR-019, about 2 ms per request. A new session measured the archive p95 at +5% and +8%, within the limit, and the cost is accepted. The +21% was not reproduced. See [the performance report](../performance-report.md#archive-latency-investigation-issue-81).
+
 ## 5. Still open
 
 | Item | Where |
 | --- | --- |
-| Archive p95 over the 10 percent limit | #81 |
 | 10 PHPStan findings in the baseline | #74 |
 | Right-to-left layout was never tested; the Toolkit rewrites logical properties and emits no RTL file | `01-mapping.md`, R9 |
 | Blocks lose part of their styling under another theme (read from the CSS, not run) | #79 |

@@ -234,7 +234,7 @@ The records below (ADR-001 to 021) were written before that folder existed. They
 - **Reason:** The framework writes its cache to `src/class-loader-cache` on production and staging. There is no deploy step that could build or clear it, the directory is not writable on every host, and a stale cache would hide new classes.
 - **Consequences:**
   - A new class in `src/` runs as soon as it implements `ModuleInterface`. Return `false` from `can_register()` to keep it off.
-  - Every request scans `src/`: about 1.7 ms for 7 files on the development machine, against 0.02 ms from a cache. Revisit when a deploy pipeline exists: it can build the cache and set the constant to `false`.
+  - Every request scans `src/`: about 1.7 ms for 7 files on the development machine, against 0.02 ms from a cache. In web requests the measured cost is 2.1 to 2.6 ms, accepted in [#81](performance-report.md#archive-latency-investigation-issue-81). Revisit when a deploy pipeline exists: it can build the cache and set the constant to `false`.
   - `Topic` registers before `guest_author`, because the framework loads taxonomies first. Only the order of the rewrite rules changes.
   - The plugin now has runtime Composer dependencies, so deploys run `composer install --no-dev`.
 

@@ -510,3 +510,59 @@ No slow queries and no PHP errors on either side.
 | `rest` | 99-121 ms | 98-109 ms |
 
 - **Not explained.** Single requests are only 0.6 ms (warm) to 2.7 ms (cold) slower. The known added work is the class scan in ADR-019 (about 1.7 ms per request), which was not measured separately under load. The must-use loading and the Toolkit build were not isolated either. Repeat on an idle machine before drawing a conclusion.
+
+## Archive latency investigation (Issue #81)
+
+Measured on 2026-12-14.
+
+- **Baseline:** tag `baseline-weeks-1-5` (`0eebcea`), PHP 8.2.
+- **Current:** `main` at `fca98fd`, PHP 8.4.28.
+
+**Result: the extra cost is the class discovery of `10up/wp-framework` (ADR-019), about 2.1 to 2.6 ms per request. In this session the archive p95 is within 10 percent of the baseline, so the cost is accepted and no code is changed.**
+
+### Method
+
+As in [After migration](#after-migration-issue-63): one throwaway wp-env per side, one running at a time, the same database dump (5,001 published posts), Redis 7 on, Query Monitor off, `/index.php/%postname%/` permalinks, k6 2.4.0 with 20 VUs for 30 s. Runs were interleaved. Redis was flushed before each run, followed by warm-up requests. Every k6 check passed.
+
+A second metric was added because p95 under load is noisy: the median time of sequential `curl` requests, one at a time, with a warm cache.
+
+### Reproduction
+
+Median of 3 runs, range in brackets.
+
+| `TARGET` | Metric | Baseline | Current | Change |
+| --- | --- | --- | --- | --- |
+| `archive` | p95 latency | 171 ms (169-172) | 184 ms (182-192) | +8% |
+| `archive` | req/s | 162 (157-166) | 150 (145-156) | -7% |
+| `page` | p95 latency | 150 ms (146-161) | 158 ms (158-162) | +5% |
+| `page` | req/s | 189 (177-191) | 178 (176-178) | -6% |
+| `rest` | p95 latency | 88 ms (86-102) | 96 ms (95-106) | +10% |
+| `rest` | req/s | 324 (301-326) | 289 (278-295) | -11% |
+
+Single requests were about 2 ms slower on all three URLs. The REST route renders no theme template or block, which points at the PHP bootstrap rather than the built CSS or JavaScript.
+
+### One change: no class discovery
+
+The current code was run a second time with the `init_classes()` call in `Plugin` temporarily replaced by a fixed list of the six module classes. Nothing else differed, and the change is not committed. Five runs per variant, rotated. Sequential values are the median of 5 rounds of 500 requests.
+
+| Metric | Baseline | Current | Current without discovery |
+| --- | --- | --- | --- |
+| Archive, sequential | 44.6 ms (44.4-45.4) | 46.6 ms (46.4-46.8) | 44.0 ms (44.0-44.6) |
+| REST, sequential | 23.7 ms (23.4-24.0) | 25.9 ms (25.8-26.0) | 23.5 ms (23.4-23.7) |
+| Archive, k6 p95 | 165 ms (157-175) | 173 ms (170-208) | 165 ms (161-183) |
+| Archive, k6 req/s | 161 (155-163) | 153 (136-156) | 163 (151-167) |
+
+Without discovery the current code is level with the baseline. PHP 8.4, the must-use loading, the framework's base classes and the 10up Toolkit build therefore together add no measurable time on these two URLs.
+
+### The earlier +21 to +24 percent
+
+The sessions of #63 and the closeout measured a larger gap on the archive. It was not reproduced: +8 percent and +5 percent here. The code changed by #74 is not the reason; `5693f50`, the commit of the closeout, and `main` gave the same result in the same session (sequential 46.8 and 46.5 ms, p95 179 and 176 ms, 3 runs each).
+
+Why those sessions differed is **not known**. k6, PHP and the database share 12 threads, and the load average during these runs was 10 to 19, so p95 reacts to anything else the machine is doing.
+
+### Accepted cost
+
+- About 2 ms of CPU time per PHP request: about 5 percent of the archive and 10 percent of the REST route on a warm cache. Requests answered by a CDN do not pay it.
+- It is the price of ADR-019: a new module needs no wiring. The framework's class cache would avoid most of it, but it is disabled because there is no deploy step that could build or clear it.
+- The margin is small. The REST p95 was at the 10 percent limit in the reproduction, and the scan grows with the number of files under `src/`.
+- Revisit when a deploy pipeline exists (build the cache, set `TENUP_FRAMEWORK_DISABLE_CLASS_CACHE` to `false`) or if a later measurement exceeds the limit. A fixed class list would remove the cost now, at the price of replacing ADR-019. The class cache itself was not measured under load.
