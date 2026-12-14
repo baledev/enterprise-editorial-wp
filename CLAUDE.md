@@ -118,8 +118,8 @@ difference in the audit, do not "fix" it silently.
   `article-spotlight` (dynamic, `render.php`), `topic-collection` (dynamic,
   `render.php`, `perPage` max 12), `related-posts` (dynamic, `render.php`).
 - `themes/pulsetech-theme` (block theme): `theme.json` v3 with locked
-  palette/typography/spacing, `templates/` (index, single, archive, page,
-  page-campaign), `parts/` (header, footer), `patterns/hero-editorial.php`,
+  palette/typography/spacing, `templates/` (front-page, index, single, archive,
+  page, page-campaign), `parts/` (header, footer, newsletter), `patterns/` (hero-editorial, header, footer, home),
   `functions.php`, `assets/css/` (built to `dist/css/`), self-hosted fonts.
 - Docs: `docs/architecture.md` (ADR-001 to 021), `adr/`, `roadmap.md`, `design-brief.md`, `design-system.md`,
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
