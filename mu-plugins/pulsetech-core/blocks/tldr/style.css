@@ -1,0 +1,16 @@
+.wp-block-pulsetech-tldr {
+	background-color: var(--wp--preset--color--surface);
+	border-left: var(--wp--custom--border-width--accent) solid var(--wp--preset--color--primary);
+	border-radius: 0 var(--wp--custom--radius) var(--wp--custom--radius) 0;
+	box-sizing: border-box;
+	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+
+	& .pt-tldr__title {
+		font-size: var(--wp--preset--font-size--base);
+		margin-block: 0 var(--wp--preset--spacing--20);
+	}
+
+	& .pt-tldr__body > * {
+		margin-block: 0;
+	}
+}

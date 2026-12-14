@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/tldr",
+	"title": "TL;DR",
+	"category": "pulsetech",
+	"icon": "editor-ul",
+	"description": "The key points of an article as a short list.",
+	"textdomain": "pulsetech-core",
+	"supports": {
+		"html": false,
+		"multiple": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css"
+}

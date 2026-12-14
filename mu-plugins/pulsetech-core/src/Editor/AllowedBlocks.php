@@ -30,11 +30,15 @@ final class AllowedBlocks implements ModuleInterface {
 		'core/columns',
 		'core/column',
 		'core/group',
+		'core/code',
+		'core/table',
 		'pulsetech/hero-editorial',
 		'pulsetech/callout',
 		'pulsetech/article-spotlight',
 		'pulsetech/topic-collection',
 		'pulsetech/related-posts',
+		'pulsetech/tldr',
+		'pulsetech/table-of-contents',
 	];
 
 	/**
