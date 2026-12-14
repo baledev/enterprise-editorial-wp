@@ -4,7 +4,7 @@
  */
 .pt-spotlight {
 	background-color: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--ink);
+	color: var(--wp--preset--color--text);
 	display: flex;
 	flex-direction: column;
 }
