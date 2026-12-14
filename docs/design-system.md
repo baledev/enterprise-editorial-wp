@@ -1,5 +1,7 @@
 # Design system PulseTech
 
+> The production design is in [design/](design/). This document covers the tokens implemented today.
+
 Sumber kebenaran: [`themes/pulsetech-theme/theme.json`](../themes/pulsetech-theme/theme.json). Daftar nilai token ada di [design-brief.md](design-brief.md); dokumen ini menjelaskan alasan keputusannya.
 
 ## Memakai token

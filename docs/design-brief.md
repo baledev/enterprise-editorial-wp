@@ -1,5 +1,7 @@
 # Design brief: PulseTech Magazine
 
+> The production design is in [design/](design/). This brief lists the tokens implemented today; T01 replaces them.
+
 Majalah teknologi yang mengutamakan keterbacaan artikel panjang. Brief ini menentukan token; kode mengikuti token, bukan sebaliknya. Nilai yang dipakai ada di `themes/pulsetech-theme/theme.json`.
 
 ## Warna

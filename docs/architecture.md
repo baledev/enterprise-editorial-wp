@@ -29,6 +29,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 ├── loadtest.js                     # k6 load test
 ├── docs/
 │   ├── adr/                        # Architecture decision records, from 0001
+│   ├── design/                     # Design specification, tasks and HTML mockups
 │   ├── reconciliation/             # Audit and mapping of the wp-scaffold migration
 │   ├── architecture.md             # This document
 │   ├── block-deprecations.md       # Changing block markup or attributes
@@ -96,6 +97,7 @@ New decisions are recorded in [`docs/adr/`](adr/), one file each:
 | [0001](adr/0001-adopt-10up-wp-scaffold.md) | Adopt the 10up wp-scaffold conventions |
 | [0002](adr/0002-theme-json-over-tailwind.md) | theme.json and plain CSS, no Tailwind |
 | [0003](adr/0003-blocks-live-in-the-mu-plugin.md) | Custom blocks live in the must-use plugin |
+| [0004](adr/0004-design-source-html-mockups.md) | The design source is the specification and HTML mockups, not Figma |
 
 The records below (ADR-001 to 021) were written before that folder existed. They are kept as history, translated from Indonesian.
 
