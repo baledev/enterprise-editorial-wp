@@ -1,0 +1,151 @@
+.wp-block-pulsetech-headline-ticker {
+	border-bottom: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.pt-ticker {
+	align-items: center;
+	display: flex;
+	gap: var(--wp--preset--spacing--30);
+	margin-inline: auto;
+	max-width: var(--wp--style--global--wide-size);
+	min-height: var(--wp--custom--ticker--height);
+}
+
+.pt-ticker__label {
+	color: var(--wp--preset--color--hyperlink);
+	font-family: var(--wp--preset--font-family--mono);
+	font-weight: 600;
+	margin: 0;
+	white-space: nowrap;
+}
+
+/* Without movement the list is scrolled by hand. */
+.pt-ticker__view {
+	container-type: inline-size;
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	white-space: nowrap;
+}
+
+.pt-ticker__track {
+	display: flex;
+	width: max-content;
+}
+
+.pt-ticker__list {
+	display: flex;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pt-ticker__list--copy {
+	display: none;
+}
+
+.pt-ticker__item {
+	margin: 0;
+	padding-inline-end: var(--wp--preset--spacing--50);
+}
+
+.pt-ticker__item::before {
+	background: var(--wp--preset--color--accent);
+	content: "";
+	display: inline-block;
+	height: var(--wp--custom--ticker--marker-size);
+	margin-inline-end: var(--wp--preset--spacing--20);
+	vertical-align: middle;
+	width: var(--wp--custom--ticker--marker-size);
+}
+
+.pt-ticker__item a {
+	color: inherit;
+	display: inline-block;
+	padding: var(--wp--preset--spacing--20);
+	text-decoration: none;
+}
+
+.pt-ticker__item a:hover {
+	text-decoration: underline;
+}
+
+.pt-ticker__toggle {
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	padding: var(--wp--preset--spacing--20);
+}
+
+/* Inside the box, or the scrolling view clips it. */
+.pt-ticker__item a:focus-visible,
+.pt-ticker__toggle:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent);
+	outline-offset: -3px;
+}
+
+.pt-ticker__toggle[hidden],
+.pt-ticker__icon-play,
+.is-paused .pt-ticker__icon-pause {
+	display: none;
+}
+
+.is-paused .pt-ticker__icon-play {
+	display: block;
+}
+
+/* `:where()` keeps the state selectors within the specificity limit. */
+@media (prefers-reduced-motion: no-preference) {
+
+	.is-animated .pt-ticker__view {
+		overflow: hidden;
+	}
+
+	.is-animated .pt-ticker__track {
+		animation: pt-ticker var(--wp--custom--ticker--duration) linear infinite;
+	}
+
+	/* Each list fills the view, so the loop has no gap with few headlines. */
+	.is-animated .pt-ticker__list {
+		min-width: 100cqw;
+	}
+
+	.is-animated .pt-ticker__list--copy {
+		display: flex;
+	}
+
+	.is-animated :where(.pt-ticker__view:hover) .pt-ticker__track,
+	.is-paused .pt-ticker__track {
+		animation-play-state: paused;
+	}
+
+	/* A keyboard user gets the still list, where focus can scroll to any link. */
+	.is-animated :where(.pt-ticker__view:has(:focus-visible)) {
+		overflow-x: auto;
+	}
+
+	.is-animated :where(.pt-ticker__view:has(:focus-visible)) .pt-ticker__track {
+		animation: none;
+	}
+
+	.is-animated :where(.pt-ticker__view:has(:focus-visible)) .pt-ticker__list--copy {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.pt-ticker .pt-ticker__toggle {
+		display: none;
+	}
+}
+
+@keyframes pt-ticker {
+
+	to {
+		transform: translateX(-50%);
+	}
+}
