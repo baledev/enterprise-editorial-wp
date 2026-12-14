@@ -63,9 +63,9 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
         ├── package.json            # npm workspace, 10up Toolkit build
         ├── templates/              # index, single, archive, page, page-campaign
         ├── parts/                  # header, footer
-        ├── patterns/               # Editorial Hero, dark mode toggle
+        ├── patterns/               # Editorial Hero, dark mode toggle, header, footer
         ├── assets/css/             # frontend.css imports base/ and components/; color-scheme.css is front end only
-        ├── assets/js/              # Dark mode script, printed inline in <head>
+        ├── assets/js/              # Dark mode script (inline in <head>), header drawer and search
         ├── assets/fonts/           # Self-hosted fonts, referenced by theme.json
         └── dist/                   # `npm run build` output, not committed
 ```

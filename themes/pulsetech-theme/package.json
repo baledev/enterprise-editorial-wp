@@ -13,7 +13,8 @@
     "entry": {
       "frontend": "./assets/css/frontend.css",
 			"color-scheme": "./assets/css/color-scheme.css",
-			"color-scheme-toggle": "./assets/js/color-scheme-toggle.js"
+			"color-scheme-toggle": "./assets/js/color-scheme-toggle.js",
+			"header": "./assets/js/header.js"
     }
   }
 }
