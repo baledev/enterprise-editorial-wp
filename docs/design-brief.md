@@ -11,8 +11,8 @@ Dark values are stored in `settings.custom.dark` and mapped onto the presets by 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
 | `background` | `#FFFFFF` | `#0B1020` | Page background |
-| `text` | `#0B1020` | `#E8EBF2` | Main text |
-| `link` | `#1F5BFF` | `#7A9CFF` | Links in content |
+| `foreground` | `#0B1020` | `#E8EBF2` | Main text |
+| `hyperlink` | `#1F5BFF` | `#7A9CFF` | Links in content |
 | `line` | `#DFE3EC` | `#27304A` | Dividers (not used yet) |
 | `surface` | `#F3F5F9` | `#151B2E` | Highlight blocks |
 | `muted` | `#5B6475` | `#A3ACC0` | Secondary text (excerpt) |

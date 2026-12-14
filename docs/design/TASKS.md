@@ -26,7 +26,7 @@ Epic: #85. One task per session, one issue, one branch, one PR ([CONTRIBUTING.md
 
 **T01 Tokens and fonts** (#87)
 
-- Add the `background`, `text`, `link`, `line` and six topic colour tokens to `theme.json`; point the global styles at the new tokens.
+- Add the `background`, `foreground`, `hyperlink`, `line` and six topic colour tokens to `theme.json`; point the global styles at the new tokens.
 - Replace Space Grotesk with Inter, add JetBrains Mono with its OFL licence. Add font size `xs` 0.75rem.
 - Keep the existing colour slugs and the font size slugs `small` to `xxl`: saved content and templates use them.
 - Done when: no external font request, existing posts render normally, `docs/design-brief.md` is updated.

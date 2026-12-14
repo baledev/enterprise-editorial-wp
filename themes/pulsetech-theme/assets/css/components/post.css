@@ -3,7 +3,7 @@
 }
 
 .wp-block-post-title a:hover {
-	color: var(--wp--preset--color--link);
+	color: var(--wp--preset--color--hyperlink);
 }
 
 :where(.wp-block-post-featured-image img) {
