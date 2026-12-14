@@ -1,0 +1,35 @@
+.wp-block-pulsetech-author-bio {
+	background-color: var(--wp--preset--color--surface, transparent);
+	border-radius: var(--wp--custom--radius);
+	display: flex;
+	font-size: var(--wp--preset--font-size--small);
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--40);
+
+	& .pt-author-bio__avatar {
+		border-radius: 50%;
+		flex: none;
+	}
+
+	& .pt-author-bio__text {
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+
+	& .pt-author-bio__name {
+		font-size: var(--wp--preset--font-size--base);
+		margin: 0;
+	}
+
+	& .pt-author-bio__description {
+		color: var(--wp--preset--color--muted);
+
+		& p {
+			margin-block: var(--wp--preset--spacing--20);
+		}
+	}
+
+	& .pt-author-bio__link {
+		font-weight: 600;
+	}
+}
