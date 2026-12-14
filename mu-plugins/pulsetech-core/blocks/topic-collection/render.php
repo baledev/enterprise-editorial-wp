@@ -4,12 +4,17 @@
  *
  * @package PulseTech_Core
  *
- * @var array<string, mixed> $attributes Block attributes.
+ * Core validates attributes against block.json and fills the defaults, but it does
+ * not cast them: a number can arrive as a numeric string.
+ *
+ * @var array{topicId: int|float|string, perPage: int|float|string, layout: string} $attributes Block attributes.
  */
 
 $topic_id = (int) $attributes['topicId'];
 $per_page = max( 1, min( 12, (int) $attributes['perPage'] ) );
 $layout   = in_array( $attributes['layout'], [ 'card', 'list' ], true ) ? $attributes['layout'] : 'card';
+
+$permalinks = get_option( 'permalink_structure' );
 
 $query_args = [
 	'post_type'              => 'post',
@@ -19,7 +24,7 @@ $query_args = [
 	'ignore_sticky_posts'    => true,
 	'posts_per_page'         => $per_page,
 	// The markup shows no terms; only a %category% permalink needs them.
-	'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+	'update_post_term_cache' => is_string( $permalinks ) && str_contains( $permalinks, '%category%' ),
 ];
 
 if ( $topic_id > 0 ) {
@@ -62,7 +67,7 @@ if ( 'card' === $layout ) {
 				<?php endif; ?>
 				<div class="pt-topics__body">
 					<h2 class="pt-topics__title">
-						<a href="<?php echo esc_url( get_permalink() ); ?>">
+						<a href="<?php echo esc_url( (string) get_permalink() ); ?>">
 							<?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
 						</a>
 					</h2>

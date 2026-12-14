@@ -1,6 +1,5 @@
 includes:
 	- phpstan/default.neon
-	- phpstan-baseline.neon
 
 parameters:
 	paths:

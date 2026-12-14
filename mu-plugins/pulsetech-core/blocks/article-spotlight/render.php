@@ -4,7 +4,10 @@
  *
  * @package PulseTech_Core
  *
- * @var array<string, mixed> $attributes Block attributes.
+ * Core validates attributes against block.json and fills the defaults, but it does
+ * not cast them: a number can arrive as a numeric string.
+ *
+ * @var array{postId: int|float|string, showExcerpt: bool|int|string, layout: string} $attributes Block attributes.
  */
 
 $spotlight = get_post( absint( $attributes['postId'] ) );
@@ -27,7 +30,7 @@ $excerpt = $attributes['showExcerpt'] ? get_the_excerpt( $spotlight ) : '';
 	<article class="<?php echo esc_attr( 'pt-spotlight pt-spotlight--' . $layout ); ?>">
 		<?php if ( has_post_thumbnail( $spotlight ) ) : ?>
 			<div class="pt-spotlight__media">
-				<?php echo wp_get_attachment_image( get_post_thumbnail_id( $spotlight ), 'large' ); ?>
+				<?php echo wp_get_attachment_image( (int) get_post_thumbnail_id( $spotlight ), 'large' ); ?>
 			</div>
 		<?php endif; ?>
 		<div class="pt-spotlight__body">

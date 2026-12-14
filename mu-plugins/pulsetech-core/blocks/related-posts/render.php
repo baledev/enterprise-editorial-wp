@@ -22,6 +22,8 @@ if ( is_wp_error( $topic_ids ) || ! $topic_ids ) {
 	return;
 }
 
+$permalinks = get_option( 'permalink_structure' );
+
 $related = new WP_Query(
 	[
 		'post_type'              => 'post',
@@ -33,7 +35,7 @@ $related = new WP_Query(
 		'no_found_rows'          => true,
 		'ignore_sticky_posts'    => true,
 		// The markup shows no terms; only a %category% permalink needs them.
-		'update_post_term_cache' => str_contains( (string) get_option( 'permalink_structure' ), '%category%' ),
+		'update_post_term_cache' => is_string( $permalinks ) && str_contains( $permalinks, '%category%' ),
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed, and the query is limited to 3 posts without a total count.
 		'tax_query'              => [
 			[
@@ -66,7 +68,7 @@ update_post_thumbnail_cache( $related );
 					</div>
 				<?php endif; ?>
 				<h3 class="pt-related__title">
-					<a href="<?php echo esc_url( get_permalink() ); ?>">
+					<a href="<?php echo esc_url( (string) get_permalink() ); ?>">
 						<?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
 					</a>
 				</h3>
