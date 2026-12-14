@@ -3,7 +3,8 @@
  * Seeds the data used by the performance baseline.
  *
  * Creates the topic terms, spreads them across published posts, marks every
- * fifth post as featured and publishes a page with the Topic Collection block.
+ * fifth post as featured (meta and flag) and every seventh as opinion (flag), and
+ * publishes a page with the Topic Collection block.
  * Safe to run more than once: posts that already have a topic keep it.
  *
  * Usage:
@@ -11,6 +12,8 @@
  *
  * @package PulseTech_Core
  */
+
+use PulseTech\Core\Taxonomies\Flag;
 
 defined( 'WP_CLI' ) || exit;
 
@@ -21,6 +24,7 @@ defined( 'WP_CLI' ) || exit;
 		'security' => 'Security',
 		'data'     => 'Data',
 		'devops'   => 'DevOps',
+		'startup'  => 'Startup',
 	];
 
 	if ( ! taxonomy_exists( 'topic' ) ) {
@@ -45,6 +49,12 @@ defined( 'WP_CLI' ) || exit;
 
 		$term_ids[] = $term->term_id;
 	}
+
+	if ( ! taxonomy_exists( Flag::NAME ) ) {
+		WP_CLI::error( 'The flag taxonomy is not registered. Activate pulsetech-core first.' );
+	}
+
+	Flag::create_terms();
 
 	// Count each term once at the end instead of after every assignment.
 	wp_defer_term_counting( true );
@@ -81,7 +91,12 @@ defined( 'WP_CLI' ) || exit;
 
 			if ( 4 === $index % 5 ) {
 				update_post_meta( $post_id, '_pt_featured', 1 );
+				wp_add_object_terms( $post_id, 'featured', Flag::NAME );
 				++$featured;
+			}
+
+			if ( 6 === $index % 7 ) {
+				wp_add_object_terms( $post_id, 'opinion', Flag::NAME );
 			}
 
 			++$index;

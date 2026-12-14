@@ -82,11 +82,14 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Plugin` | `Plugin.php` | Starts `ModuleInitialization` on `init` |
 | `Blocks\Registrar` | `Blocks/Registrar.php` | Registers every `dist/blocks/*/block.json` and the `pulsetech` block category |
 | `Content\Headings` | `Content/Headings.php` | Gives the H2 headings of article content the IDs that the table of contents links to |
+| `Content\ShownPosts` | `Content/ShownPosts.php` | Remembers the articles that collection blocks printed in this request (not a module) |
+| `Content\TopicColor` | `Content/TopicColor.php` | Colour preset of a topic, stored as term meta |
 | `Editor\AllowedBlocks` | `Editor/AllowedBlocks.php` | Restricts the blocks available when editing a `post` |
 | `Http\CacheHeaders` | `Http/CacheHeaders.php` | Sends `Cache-Control` for pages a shared cache may store (ADR-015) |
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |
 | `PostTypes\GuestAuthor` | `PostTypes/GuestAuthor.php` | Registers the `guest_author` post type |
 | `PostTypes\Campaign` | `PostTypes/Campaign.php` | Placeholder for a `campaign` post type: the file is empty, the class does not exist |
+| `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`) for `post` |
 | `Taxonomies\Topic` | `Taxonomies/Topic.php` | Registers the `topic` taxonomy for `post` |
 
 A component is a module: a class under `src/` that implements `TenupFramework\ModuleInterface`. It is discovered and registered without any wiring (ADR-019). The entry point `plugin.php` only guards `ABSPATH`, loads the Composer autoloader and hands over to `Plugin`.
@@ -182,10 +185,10 @@ The records below (ADR-001 to 021) were written before that folder existed. They
 - **Consequences:** Fast tests that need no WordPress, but editor components and `render.php` are not covered. Limits also written in PHP (such as the Topic Collection item count) have to be kept equal by hand.
 
 ### ADR-012: Article flags are taxonomy terms, not post meta
-- **Status:** Accepted. No "featured" feature uses it yet.
+- **Status:** Accepted. Used by the `pt_flag` taxonomy and the flag filter of Topic Collection.
 - **Context:** Flags such as "featured" select articles. `wp_postmeta.meta_value` is not indexed, so a `meta_query` reads every row with that key.
 - **Decision:** A flag used to filter queries is a taxonomy term. Post meta is for data read per post.
-- **Consequences:** A featured feature needs a taxonomy in the plugin and a control in the editor. Measurements are in [performance-report.md](performance-report.md).
+- **Consequences:** Each flag is a term of `pt_flag`, assigned in the editor. The older `_pt_featured` and `_pt_pinned` meta are not read by it. Measurements are in [performance-report.md](performance-report.md).
 
 ### ADR-013: Query cache stores IDs and is invalidated by version
 - **Status:** Superseded by ADR-017. `Cache\QueryCache` has been removed.
