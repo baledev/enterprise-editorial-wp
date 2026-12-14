@@ -70,7 +70,7 @@ Content width 720px, `wide` width 1200px. Corner radius 6px (`settings.custom.ra
 
 The header menu becomes a drawer at 1024px and below.
 
-An article has a 720px text column and a 300px sticky sidebar with a 3rem gap (`settings.custom.article`, which also holds the title and body text sizes). The sidebar is empty until the table of contents and the ads exist, and is hidden at 1024px and below.
+An article has a 720px text column and a 300px sticky sidebar with a 3rem gap (`settings.custom.article`, which also holds the title and body text sizes). The sidebar is empty until the table of contents and the ads exist, and is hidden at 1024px and below. Below the tags it shows the author box (only for authors with biographical info) and up to three related stories of the same topic.
 
 ```text
 Article                    Archive                      Landing

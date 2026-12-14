@@ -55,8 +55,8 @@ if ( ! $related->have_posts() ) {
 update_post_thumbnail_cache( $related );
 ?>
 <div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
-	<h2 class="pt-related__heading"><?php esc_html_e( 'Artikel terkait', 'pulsetech-core' ); ?></h2>
-	<ul class="pt-related pulsetech-card-grid">
+	<h2 class="pt-related__heading"><?php esc_html_e( 'Related stories', 'pulsetech-core' ); ?></h2>
+	<ul class="pt-related">
 		<?php
 		while ( $related->have_posts() ) :
 			$related->the_post();
@@ -72,6 +72,9 @@ update_post_thumbnail_cache( $related );
 						<?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
 					</a>
 				</h3>
+				<time class="pt-related__date" datetime="<?php echo esc_attr( (string) get_the_date( DATE_W3C ) ); ?>">
+					<?php echo esc_html( (string) get_the_date() ); ?>
+				</time>
 			</li>
 		<?php endwhile; ?>
 	</ul>

@@ -1,28 +1,31 @@
 /*
  * Styles target .pt-related, not the block class: the editor preview nests the
  * server markup inside a second element carrying that class.
- * Same grid as .pulsetech-card-grid, for themes without it. :where() has no
- * specificity, so the theme's rule wins whatever the stylesheet order.
  */
-:where(.pt-related) {
-	display: grid;
-	gap: var(--wp--preset--spacing--40);
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wp--custom--card--min-width)), 1fr));
+.pt-related__heading {
+	border-top: 3px solid var(--wp--preset--color--foreground);
+	font-size: var(--wp--preset--font-size--base);
+	margin-block: 0 var(--wp--preset--spacing--30);
+	padding-block-start: var(--wp--preset--spacing--20);
 }
 
 .pt-related {
+	display: grid;
+	gap: var(--wp--preset--spacing--30);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	list-style: none;
+	margin: 0;
 	padding: 0;
 }
 
 .pt-related__item {
-	background-color: var(--wp--preset--color--surface, transparent);
-	color: var(--wp--preset--color--foreground, inherit);
 	margin: 0;
+	overflow-wrap: break-word;
 }
 
 .pt-related__media img {
 	aspect-ratio: var(--wp--custom--media--aspect-ratio);
+	border-radius: var(--wp--custom--radius);
 	display: block;
 	height: auto;
 	object-fit: cover;
@@ -30,9 +33,8 @@
 }
 
 .pt-related__title {
-	font-size: var(--wp--preset--font-size--large);
-	margin-block: 0;
-	padding: var(--wp--preset--spacing--40);
+	font-size: var(--wp--preset--font-size--small);
+	margin-block: var(--wp--preset--spacing--20) 0;
 
 	& a {
 		color: inherit;
@@ -42,5 +44,18 @@
 	& a:hover,
 	& a:focus-visible {
 		text-decoration: underline;
+	}
+}
+
+.pt-related__date {
+	color: var(--wp--preset--color--muted);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--xs);
+}
+
+@media (max-width: 640px) {
+
+	.pt-related {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

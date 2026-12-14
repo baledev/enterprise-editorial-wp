@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/author-bio",
+	"title": "Author Bio",
+	"category": "pulsetech",
+	"icon": "admin-users",
+	"description": "Name, description and archive link of the article author.",
+	"textdomain": "pulsetech-core",
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

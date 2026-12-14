@@ -249,3 +249,17 @@ add_filter(
 	10,
 	3
 );
+
+// An article that places Related Posts in its content does not get it twice.
+add_filter(
+	'pre_render_block',
+	static function ( ?string $pre_render, array $block ): ?string {
+		if ( 'pulsetech/related-posts' !== $block['blockName'] || ! str_contains( $block['attrs']['className'] ?? '', 'pulsetech-article__related' ) ) {
+			return $pre_render;
+		}
+
+		return has_block( 'pulsetech/related-posts', get_queried_object_id() ) ? '' : $pre_render;
+	},
+	10,
+	2
+);
