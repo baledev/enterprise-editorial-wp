@@ -7,14 +7,17 @@
     "start": "10up-toolkit watch"
   },
   "devDependencies": {
-    "10up-toolkit": "^6.5.1"
+    "10up-toolkit": "^6.5.1",
+    "vitest": "^5.1.2"
   },
   "10up-toolkit": {
     "entry": {
       "frontend": "./assets/css/frontend.css",
 			"color-scheme": "./assets/css/color-scheme.css",
 			"color-scheme-toggle": "./assets/js/color-scheme-toggle.js",
-			"header": "./assets/js/header.js"
+			"header": "./assets/js/header.js",
+			"article": "./assets/js/article.js",
+			"code-copy": "./assets/js/code-copy.js"
     }
   }
 }

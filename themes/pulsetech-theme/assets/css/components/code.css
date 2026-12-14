@@ -1,0 +1,56 @@
+/* Code blocks are dark in both modes, so they use the dark values directly. */
+.wp-block-code {
+	background: var(--wp--preset--color--ink);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--custom--dark--line);
+	border-radius: var(--wp--custom--radius);
+	box-sizing: border-box;
+	color: var(--wp--preset--color--paper);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.7;
+	overflow-x: auto;
+	padding: var(--wp--preset--spacing--30);
+
+	/* Long lines scroll inside the block instead of wrapping. */
+	& code {
+		font-family: inherit;
+		overflow-wrap: normal;
+		white-space: pre;
+	}
+}
+
+.pulsetech-code {
+	background: var(--wp--preset--color--ink);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--custom--dark--line);
+	border-radius: var(--wp--custom--radius);
+	overflow: hidden;
+
+	& .wp-block-code {
+		border: 0;
+		border-radius: 0;
+		margin: 0;
+	}
+}
+
+.pulsetech-code__header {
+	border-block-end: var(--wp--custom--border-width--hairline) solid var(--wp--custom--dark--line);
+	display: flex;
+	justify-content: flex-end;
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+}
+
+.pulsetech-code__copy {
+	background: none;
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--custom--dark--muted);
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--paper);
+	cursor: pointer;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+
+	&:focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+	}
+}
