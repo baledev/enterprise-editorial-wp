@@ -103,7 +103,7 @@ final class ArticlesController implements ModuleInterface {
 	 */
 	public function get_topic_articles( WP_REST_Request $request ) {
 		$topic_id = $this->url_id( $request );
-		$per_page = (int) $request['per_page'];
+		$per_page = is_numeric( $request['per_page'] ) ? (int) $request['per_page'] : 0;
 
 		if ( ! get_term( $topic_id, 'topic' ) instanceof \WP_Term ) {
 			return new WP_Error(

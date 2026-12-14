@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 
 **PHPCS coverage.** The root `phpcs.xml` checks everything under `mu-plugins/` and `themes/` except `vendor/`, `dist/` and `node_modules/`. Give every `phpcs:ignore` a reason.
 
-**PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the plugin's `src/`, `blocks/`, `plugin.php` and the loader. `phpstan-baseline.neon` holds findings that predate PHPStan: do not add to it, and remove an entry when you fix its finding (an unmatched entry is not reported). Add a constant the stubs lack to `phpstan/constants.php`.
+**PHPStan.** Configuration is `phpstan.neon` and `phpstan/` in the plugin, laid out as in the scaffold, and covers the plugin's `src/`, `blocks/`, `plugin.php` and the loader. There is no baseline: fix findings instead of recording them. Add a constant the stubs lack to `phpstan/constants.php`.
 
 **Custom blocks.** One folder per block in `blocks/<name>/`. 10up Toolkit, run through the plugin's npm workspace, builds into `dist/blocks/` (git-ignored, PHP files copied along), and `Blocks\Registrar` registers every `dist/blocks/*/block.json`. No per-block PHP wiring is needed, but:
 

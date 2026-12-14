@@ -44,7 +44,6 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │       ├── composer.json           # Autoload, framework, PHPStan
 │       ├── package.json            # npm workspace, 10up Toolkit build
 │       ├── phpstan.neon            # PHPStan paths
-│       ├── phpstan-baseline.neon   # Findings that predate PHPStan
 │       ├── phpstan/                # PHPStan level, constants and stubs
 │       ├── scripts/                # WP-CLI eval-file scripts
 │       ├── blocks/                 # Block sources, one folder per block

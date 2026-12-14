@@ -74,7 +74,7 @@ Stop the environment with `npm run env:stop`.
 
 ```bash
 composer lint                                        # PHPCS: 10up-Default, WordPress-VIP-Go, PHPCompatibilityWP
-(cd mu-plugins/pulsetech-core && composer static)    # PHPStan level 9, with a baseline
+(cd mu-plugins/pulsetech-core && composer static)    # PHPStan level 9
 npm run lint:js                                      # ESLint (@10up/eslint-config)
 npm run lint:style                                   # Stylelint (@10up/stylelint-config)
 npm run test:unit                                    # Vitest; `npm test` is the same
