@@ -48,6 +48,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │       ├── phpstan/                # PHPStan level, constants and stubs
 │       ├── scripts/                # WP-CLI eval-file scripts
 │       ├── blocks/                 # Block sources, one folder per block
+│       │   ├── ad-slot/            # pulsetech/ad-slot (dynamic)
 │       │   ├── article-spotlight/  # pulsetech/article-spotlight (dynamic)
 │       │   ├── author-bio/         # pulsetech/author-bio (dynamic)
 │       │   ├── callout/            # pulsetech/callout (static, InnerBlocks)
@@ -173,7 +174,7 @@ The records below (ADR-001 to 021) were written before that folder existed. They
 | Question | Static | Dynamic |
 | --- | --- | --- |
 | Content written only by the editor, no outside data? | Hero, Callout | |
-| Depends on data that changes (posts, terms, users)? | | Spotlight, Topic Collection, Related Posts, Author Bio, Headline Ticker |
+| Depends on data that changes (posts, terms, users)? | | Spotlight, Topic Collection, Related Posts, Author Bio, Headline Ticker, Ad Slot |
 | Needs a controlled query or cache on the server? | | Yes |
 | Markup structure changes often? | Deprecation risk | Safer |
 
