@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/ad-slot",
+	"title": "Ad Slot",
+	"category": "pulsetech",
+	"icon": "money-alt",
+	"description": "An advertisement space with a fixed size, so that filling it does not move the page.",
+	"textdomain": "pulsetech-core",
+	"attributes": {
+		"slot": {
+			"type": "string",
+			"enum": [ "billboard", "sidebar", "sidebar-tall", "in-article" ],
+			"default": "in-article"
+		},
+		"code": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"align": [ "wide", "full" ],
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

@@ -39,6 +39,7 @@ final class AllowedBlocks implements ModuleInterface {
 		'pulsetech/related-posts',
 		'pulsetech/tldr',
 		'pulsetech/table-of-contents',
+		'pulsetech/ad-slot',
 	];
 
 	/**

@@ -1,0 +1,84 @@
+/*
+ * The box has a fixed size whether or not an ad is in it, so that filling it
+ * moves nothing. The wrapper's own width decides between the two sizes of a
+ * slot: a wide viewport can still have a narrow column.
+ */
+.wp-block-pulsetech-ad-slot {
+	container-type: inline-size;
+	inline-size: 100%;
+}
+
+.pt-ad-slot__box {
+	block-size: var(--pt-ad-height);
+	box-sizing: border-box;
+	inline-size: var(--pt-ad-width);
+
+	/* Centred, also when the box is wider than its column. */
+	margin-inline: calc((100% - var(--pt-ad-width)) / 2);
+	overflow: hidden;
+	text-align: center;
+}
+
+.pt-ad-slot__box--empty {
+	align-items: center;
+	background: var(--wp--preset--color--surface);
+	border: var(--wp--custom--border-width--hairline) dashed var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--muted);
+	display: flex;
+	flex-direction: column;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--xs);
+	justify-content: center;
+}
+
+.pt-ad-slot--billboard .pt-ad-slot__box {
+	--pt-ad-width: var(--wp--custom--ad--billboard--mobile-width);
+	--pt-ad-height: var(--wp--custom--ad--billboard--mobile-height);
+}
+
+.pt-ad-slot--in-article .pt-ad-slot__box {
+	--pt-ad-width: var(--wp--custom--ad--in-article--mobile-width);
+	--pt-ad-height: var(--wp--custom--ad--in-article--mobile-height);
+}
+
+.pt-ad-slot--sidebar .pt-ad-slot__box {
+	--pt-ad-width: var(--wp--custom--ad--sidebar--width);
+	--pt-ad-height: var(--wp--custom--ad--sidebar--height);
+}
+
+.pt-ad-slot--sidebar-tall .pt-ad-slot__box {
+	--pt-ad-width: var(--wp--custom--ad--sidebar-tall--width);
+	--pt-ad-height: var(--wp--custom--ad--sidebar-tall--height);
+}
+
+@container (min-width: 970px) {
+
+	.pt-ad-slot--billboard .pt-ad-slot__box {
+		--pt-ad-width: var(--wp--custom--ad--billboard--width);
+		--pt-ad-height: var(--wp--custom--ad--billboard--height);
+	}
+}
+
+/* The 720px article column is 8px short of the ad, which overhangs it. */
+@container (min-width: 720px) {
+
+	.pt-ad-slot--in-article .pt-ad-slot__box {
+		--pt-ad-width: var(--wp--custom--ad--in-article--width);
+		--pt-ad-height: var(--wp--custom--ad--in-article--height);
+	}
+}
+
+@media (max-width: 1024px) {
+
+	.wp-block-pulsetech-ad-slot.pt-ad-slot--sidebar-tall {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+
+	.wp-block-pulsetech-ad-slot.pt-ad-slot--sidebar {
+		display: none;
+	}
+}
