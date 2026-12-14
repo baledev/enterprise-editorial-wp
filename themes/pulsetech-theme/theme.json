@@ -28,8 +28,8 @@
 				{ "slug": "accent", "name": "Accent", "color": "#00C2A8" },
 				{ "slug": "muted", "name": "Muted", "color": "#5B6475" },
 				{ "slug": "background", "name": "Background", "color": "#FFFFFF" },
-				{ "slug": "text", "name": "Text", "color": "#0B1020" },
-				{ "slug": "link", "name": "Link", "color": "#1F5BFF" },
+				{ "slug": "foreground", "name": "Foreground", "color": "#0B1020" },
+				{ "slug": "hyperlink", "name": "Hyperlink", "color": "#1F5BFF" },
 				{ "slug": "line", "name": "Line", "color": "#DFE3EC" },
 				{ "slug": "topic-ai", "name": "Topic: AI", "color": "#6D3FD9" },
 				{ "slug": "topic-cloud", "name": "Topic: Cloud", "color": "#0B7285" },
@@ -127,10 +127,10 @@
 				"background": "#0B1020",
 				"frame": "#060914",
 				"line": "#27304A",
-				"link": "#7A9CFF",
+				"hyperlink": "#7A9CFF",
 				"muted": "#A3ACC0",
 				"surface": "#151B2E",
-				"text": "#E8EBF2",
+				"foreground": "#E8EBF2",
 				"topic-ai": "#B79CFF",
 				"topic-cloud": "#4FC3D9",
 				"topic-data": "#E0B04A",
@@ -145,7 +145,7 @@
 		}
 	},
 	"styles": {
-		"color": { "background": "var(--wp--preset--color--background)", "text": "var(--wp--preset--color--text)" },
+		"color": { "background": "var(--wp--preset--color--background)", "text": "var(--wp--preset--color--foreground)" },
 		"typography": { "fontFamily": "var(--wp--preset--font-family--body)", "fontSize": "var(--wp--preset--font-size--base)", "lineHeight": "1.65" },
 		"spacing": {
 			"blockGap": "var(--wp--preset--spacing--40)",
@@ -156,11 +156,11 @@
 			"h1": { "typography": { "fontSize": "var(--wp--preset--font-size--xxl)" } },
 			"h2": { "typography": { "fontSize": "var(--wp--preset--font-size--xl)" } },
 			"h3": { "typography": { "fontSize": "var(--wp--preset--font-size--large)" } },
-			"link": { "color": { "text": "var(--wp--preset--color--link)" } },
+			"link": { "color": { "text": "var(--wp--preset--color--hyperlink)" } },
 			"button": { "color": { "background": "var(--wp--preset--color--primary)", "text": "var(--wp--preset--color--paper)" } }
 		},
 		"blocks": {
-			"core/post-title": { "elements": { "link": { "color": { "text": "var(--wp--preset--color--text)" } } } },
+			"core/post-title": { "elements": { "link": { "color": { "text": "var(--wp--preset--color--foreground)" } } } },
 			"core/post-terms": { "typography": { "fontSize": "var(--wp--preset--font-size--small)" } },
 			"core/post-excerpt": { "color": { "text": "var(--wp--preset--color--muted)" }, "typography": { "fontSize": "var(--wp--preset--font-size--small)" } },
 			"core/quote": { "border": { "left": { "color": "var(--wp--preset--color--accent)", "style": "solid", "width": "4px" } }, "spacing": { "padding": { "left": "var(--wp--preset--spacing--40)" } } }

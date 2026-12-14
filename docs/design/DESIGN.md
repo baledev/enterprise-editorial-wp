@@ -8,13 +8,13 @@ An AI and cloud news portal: dense on Home and archives, roomy on article pages.
 
 ## Colour
 
-The existing slugs `ink`, `paper`, `primary` and `accent` keep the **same** value in both modes, because saved content may use them. Colours that change between modes are new tokens.
+The existing slugs `ink`, `paper`, `primary` and `accent` keep the **same** value in both modes, because saved content may use them. Colours that change between modes are new tokens. No slug may be `text` or `link`: WordPress would generate `.has-text-color` and `.has-link-color`, the classes core uses to mark any block with a custom colour.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
 | `background` (new) | #FFFFFF | #0B1020 | Page background |
-| `text` (new) | #0B1020 | #E8EBF2 | Main text |
-| `link` (new) | #1F5BFF | #7A9CFF | Links in content |
+| `foreground` (new) | #0B1020 | #E8EBF2 | Main text |
+| `hyperlink` (new) | #1F5BFF | #7A9CFF | Links in content |
 | `line` (new) | #DFE3EC | #27304A | Dividers |
 | `surface` | #F3F5F9 | #151B2E | Highlight boxes, ads, newsletter |
 | `muted` | #5B6475 | #A3ACC0 | Secondary text |

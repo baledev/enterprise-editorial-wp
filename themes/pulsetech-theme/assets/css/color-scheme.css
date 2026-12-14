@@ -11,10 +11,10 @@
 	--wp--preset--color--background: var(--wp--custom--dark--background);
 	--wp--preset--color--frame: var(--wp--custom--dark--frame);
 	--wp--preset--color--line: var(--wp--custom--dark--line);
-	--wp--preset--color--link: var(--wp--custom--dark--link);
+	--wp--preset--color--hyperlink: var(--wp--custom--dark--hyperlink);
 	--wp--preset--color--muted: var(--wp--custom--dark--muted);
 	--wp--preset--color--surface: var(--wp--custom--dark--surface);
-	--wp--preset--color--text: var(--wp--custom--dark--text);
+	--wp--preset--color--foreground: var(--wp--custom--dark--foreground);
 	--wp--preset--color--topic-ai: var(--wp--custom--dark--topic-ai);
 	--wp--preset--color--topic-cloud: var(--wp--custom--dark--topic-cloud);
 	--wp--preset--color--topic-data: var(--wp--custom--dark--topic-data);
@@ -33,10 +33,10 @@
 		--wp--preset--color--background: var(--wp--custom--dark--background);
 		--wp--preset--color--frame: var(--wp--custom--dark--frame);
 		--wp--preset--color--line: var(--wp--custom--dark--line);
-		--wp--preset--color--link: var(--wp--custom--dark--link);
+		--wp--preset--color--hyperlink: var(--wp--custom--dark--hyperlink);
 		--wp--preset--color--muted: var(--wp--custom--dark--muted);
 		--wp--preset--color--surface: var(--wp--custom--dark--surface);
-		--wp--preset--color--text: var(--wp--custom--dark--text);
+		--wp--preset--color--foreground: var(--wp--custom--dark--foreground);
 		--wp--preset--color--topic-ai: var(--wp--custom--dark--topic-ai);
 		--wp--preset--color--topic-cloud: var(--wp--custom--dark--topic-cloud);
 		--wp--preset--color--topic-data: var(--wp--custom--dark--topic-data);

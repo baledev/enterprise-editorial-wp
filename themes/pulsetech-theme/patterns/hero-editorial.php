@@ -10,8 +10,8 @@
 
 ?>
 <!-- wp:group {"align":"full","backgroundColor":"surface","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull has-surface-background-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:paragraph {"textColor":"link","fontSize":"small"} -->
-<p class="has-link-color has-text-color has-small-font-size"><?php esc_html_e( 'TECHNOLOGY', 'pulsetech-theme' ); ?></p>
+<div class="wp-block-group alignfull has-surface-background-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:paragraph {"textColor":"hyperlink","fontSize":"small"} -->
+<p class="has-hyperlink-color has-text-color has-small-font-size"><?php esc_html_e( 'TECHNOLOGY', 'pulsetech-theme' ); ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":1,"fontSize":"xxl"} -->

@@ -3,7 +3,7 @@
 	background-color: var(--wp--preset--color--surface);
 	border-left: var(--wp--custom--border-width--accent) solid var(--wp--preset--color--primary);
 	box-sizing: border-box;
-	color: var(--wp--preset--color--text);
+	color: var(--wp--preset--color--foreground);
 	padding: var(--wp--preset--spacing--40);
 
 	/*

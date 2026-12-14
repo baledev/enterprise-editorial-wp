@@ -17,7 +17,7 @@
 
 .pt-related__item {
 	background-color: var(--wp--preset--color--surface, transparent);
-	color: var(--wp--preset--color--text, inherit);
+	color: var(--wp--preset--color--foreground, inherit);
 	margin: 0;
 }
 
