@@ -1,0 +1,41 @@
+.wp-block-pulsetech-table-of-contents {
+	font-size: var(--wp--preset--font-size--small);
+
+	& .pt-toc__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	& a {
+		border-left: 3px solid var(--wp--preset--color--line);
+		color: var(--wp--preset--color--muted);
+		display: block;
+		padding: var(--wp--preset--spacing--20) 0 var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+		text-decoration: none;
+	}
+
+	& a[aria-current] {
+		border-left-color: var(--wp--preset--color--primary);
+		color: var(--wp--preset--color--foreground);
+		font-weight: 600;
+	}
+
+	& nav .pt-toc__title {
+		border-top: 3px solid var(--wp--preset--color--foreground);
+		font-size: var(--wp--preset--font-size--base);
+		margin-block: 0 var(--wp--preset--spacing--30);
+		padding-block-start: var(--wp--preset--spacing--20);
+	}
+
+	& .pt-toc__details {
+		border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+		border-radius: var(--wp--custom--radius);
+		padding: var(--wp--preset--spacing--30);
+	}
+
+	& summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+}

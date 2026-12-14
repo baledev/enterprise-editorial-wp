@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/table-of-contents",
+	"title": "Table of Contents",
+	"category": "pulsetech",
+	"icon": "list-view",
+	"description": "Links to the H2 headings of the article.",
+	"textdomain": "pulsetech-core",
+	"usesContext": [ "postId" ],
+	"attributes": {
+		"collapsible": { "type": "boolean", "default": false }
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"viewScript": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

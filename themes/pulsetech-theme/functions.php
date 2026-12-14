@@ -115,6 +115,47 @@ add_action(
 				'strategy'  => 'defer',
 			]
 		);
+
+		if ( is_singular( 'post' ) ) {
+			wp_enqueue_script(
+				'pulsetech-theme-article',
+				get_theme_file_uri( 'dist/js/article.js' ),
+				[],
+				wp_get_theme()->get( 'Version' ),
+				[
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				]
+			);
+		}
+	}
+);
+
+// Only pages with a code block load the Copy button script. It reads its labels
+// from the block, so that it needs no translation library in the browser.
+add_filter(
+	'render_block_core/code',
+	static function ( string $content ): string {
+		wp_enqueue_script(
+			'pulsetech-theme-code-copy',
+			get_theme_file_uri( 'dist/js/code-copy.js' ),
+			[],
+			wp_get_theme()->get( 'Version' ),
+			[
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			]
+		);
+
+		$tags = new \WP_HTML_Tag_Processor( $content );
+
+		if ( $tags->next_tag( 'pre' ) ) {
+			$tags->set_attribute( 'data-copy', __( 'Copy', 'pulsetech-theme' ) );
+			$tags->set_attribute( 'data-copied', __( 'Copied', 'pulsetech-theme' ) );
+			$tags->set_attribute( 'data-failed', __( 'Copy blocked', 'pulsetech-theme' ) );
+		}
+
+		return $tags->get_updated_html();
 	}
 );
 

@@ -52,6 +52,8 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │       │   ├── callout/            # pulsetech/callout (static, InnerBlocks)
 │       │   ├── hero-editorial/     # pulsetech/hero-editorial (static)
 │       │   ├── related-posts/      # pulsetech/related-posts (dynamic)
+│       │   ├── table-of-contents/  # pulsetech/table-of-contents (dynamic, view script)
+│       │   ├── tldr/               # pulsetech/tldr (static, InnerBlocks)
 │       │   └── topic-collection/   # pulsetech/topic-collection (dynamic)
 │       ├── dist/blocks/            # `npm run build` output, not committed
 │       └── src/                    # PSR-4 classes (section 3)
@@ -63,9 +65,9 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
         ├── package.json            # npm workspace, 10up Toolkit build
         ├── templates/              # index, single, archive, page, page-campaign
         ├── parts/                  # header, footer
-        ├── patterns/               # Editorial Hero, dark mode toggle, header, footer
+        ├── patterns/               # Editorial Hero, dark mode toggle, copy link, header, footer
         ├── assets/css/             # frontend.css imports base/ and components/ (article page: single.css); color-scheme.css is front end only
-        ├── assets/js/              # Dark mode script (inline in <head>), header drawer and search
+        ├── assets/js/              # Dark mode script (inline in <head>), header drawer and search, reading progress, copy buttons
         ├── assets/fonts/           # Self-hosted fonts, referenced by theme.json
         └── dist/                   # `npm run build` output, not committed
 ```
@@ -78,6 +80,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | --- | --- | --- |
 | `Plugin` | `Plugin.php` | Starts `ModuleInitialization` on `init` |
 | `Blocks\Registrar` | `Blocks/Registrar.php` | Registers every `dist/blocks/*/block.json` and the `pulsetech` block category |
+| `Content\Headings` | `Content/Headings.php` | Gives the H2 headings of article content the IDs that the table of contents links to |
 | `Editor\AllowedBlocks` | `Editor/AllowedBlocks.php` | Restricts the blocks available when editing a `post` |
 | `Http\CacheHeaders` | `Http/CacheHeaders.php` | Sends `Cache-Control` for pages a shared cache may store (ADR-015) |
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |

@@ -17,7 +17,47 @@
 
 .pulsetech-article__sidebar {
 	inset-block-start: var(--wp--preset--spacing--30);
+	max-block-size: calc(100vh - 2 * var(--wp--preset--spacing--30));
+	overflow-y: auto;
 	position: sticky;
+}
+
+/* The sidebar holds the list on wide screens. */
+.pulsetech-article__body .pt-toc--collapsible {
+	display: none;
+}
+
+.pulsetech-progress {
+	background: var(--wp--preset--color--accent);
+	block-size: 3px;
+	inline-size: 100%;
+	inset: 0 0 auto;
+	pointer-events: none;
+	position: fixed;
+	transform: scaleX(0);
+	transform-origin: left;
+	z-index: 10;
+}
+
+.pulsetech-copy-link {
+	background: none;
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius);
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
+	margin-inline-start: auto;
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+
+	&[hidden] {
+		display: none;
+	}
+
+	&:focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+	}
 }
 
 .pulsetech-article__breadcrumbs {
@@ -108,6 +148,7 @@
 
 	& h2 {
 		font-size: var(--wp--preset--font-size--large);
+		scroll-margin-block-start: var(--wp--preset--spacing--40);
 	}
 
 	/* The browser indents quotes on both sides. */
@@ -179,5 +220,9 @@
 
 	.pulsetech-article__sidebar {
 		display: none;
+	}
+
+	.pulsetech-article__body .pt-toc--collapsible {
+		display: block;
 	}
 }
