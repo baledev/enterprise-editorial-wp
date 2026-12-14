@@ -121,6 +121,12 @@
 			"core/button": { "border": { "radius": true } }
 		},
 		"custom": {
+			"ad": {
+				"billboard": { "width": "970px", "height": "250px", "mobileWidth": "320px", "mobileHeight": "100px" },
+				"inArticle": { "width": "728px", "height": "90px", "mobileWidth": "300px", "mobileHeight": "250px" },
+				"sidebar": { "width": "300px", "height": "250px" },
+				"sidebarTall": { "width": "300px", "height": "600px" }
+			},
 			"article": {
 				"gap": "3rem",
 				"sidebarWidth": "300px",
