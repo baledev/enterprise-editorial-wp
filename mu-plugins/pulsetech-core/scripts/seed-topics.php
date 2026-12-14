@@ -3,8 +3,8 @@
  * Seeds the data used by the performance baseline.
  *
  * Creates the topic terms, spreads them across published posts, marks every
- * fifth post as featured (meta and flag) and every seventh as opinion (flag), and
- * publishes a page with the Topic Collection block.
+ * fifth post as featured (meta and flag), every seventh as opinion and every
+ * ninth as tutorial (flag), and publishes a page with the Topic Collection block.
  * Safe to run more than once: posts that already have a topic keep it.
  *
  * Usage:
@@ -97,6 +97,10 @@ defined( 'WP_CLI' ) || exit;
 
 			if ( 6 === $index % 7 ) {
 				wp_add_object_terms( $post_id, 'opinion', Flag::NAME );
+			}
+
+			if ( 8 === $index % 9 ) {
+				wp_add_object_terms( $post_id, 'tutorial', Flag::NAME );
 			}
 
 			++$index;

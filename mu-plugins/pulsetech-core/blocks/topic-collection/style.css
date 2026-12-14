@@ -228,6 +228,37 @@
 	}
 }
 
+.pt-topics__code {
+	background: var(--wp--preset--color--surface, transparent);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line, currentcolor);
+	border-radius: var(--wp--custom--radius);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--xs);
+	margin-block: 0 var(--wp--preset--spacing--30);
+	max-width: 100%;
+	overflow-x: auto;
+	padding: var(--wp--preset--spacing--40);
+}
+
+.pt-topics__pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	margin-block-start: var(--wp--preset--spacing--40);
+
+	& .page-numbers {
+		border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line, currentcolor);
+		border-radius: var(--wp--custom--radius);
+		padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+		text-decoration: none;
+	}
+
+	& .current {
+		border-color: var(--wp--preset--color--hyperlink, currentcolor);
+		font-weight: 700;
+	}
+}
+
 .pt-topics--card {
 
 	& .pt-topics__item {
