@@ -63,7 +63,17 @@ const EmptyNotice = () => {
 };
 
 const Edit = ({ attributes, setAttributes }) => {
-	const { topicId, perPage, layout, flag, excludeShown } = attributes;
+	const {
+		topicId,
+		perPage,
+		layout,
+		flag,
+		excludeShown,
+		headingLevel,
+		paginate,
+		showReadingTime,
+		showCode,
+	} = attributes;
 
 	return (
 		<>
@@ -106,6 +116,7 @@ const Edit = ({ attributes, setAttributes }) => {
 								{ value: '', label: __('All articles', 'pulsetech-core') },
 								{ value: 'featured', label: __('Featured', 'pulsetech-core') },
 								{ value: 'opinion', label: __('Opinion', 'pulsetech-core') },
+								{ value: 'tutorial', label: __('Tutorial', 'pulsetech-core') },
 							]}
 							onChange={(value) => setAttributes({ flag: value })}
 						/>
@@ -117,6 +128,34 @@ const Edit = ({ attributes, setAttributes }) => {
 							)}
 							checked={excludeShown}
 							onChange={(value) => setAttributes({ excludeShown: value })}
+						/>
+						<SelectControl
+							__next40pxDefaultSize
+							label={__('Title heading level', 'pulsetech-core')}
+							value={headingLevel}
+							options={[1, 2, 3, 4].map((value) => ({ value, label: `H${value}` }))}
+							onChange={(value) => setAttributes({ headingLevel: Number(value) })}
+						/>
+						<ToggleControl
+							label={__('Pagination', 'pulsetech-core')}
+							help={__('One paginated block per page.', 'pulsetech-core')}
+							checked={paginate}
+							onChange={(value) => setAttributes({ paginate: value })}
+						/>
+						<ToggleControl
+							label={__('Reading time', 'pulsetech-core')}
+							help={__('Not shown by the Card and List layouts.', 'pulsetech-core')}
+							checked={showReadingTime}
+							onChange={(value) => setAttributes({ showReadingTime: value })}
+						/>
+						<ToggleControl
+							label={__('Code sample on the lead', 'pulsetech-core')}
+							help={__(
+								'Lead layout: the first code block replaces the lead image.',
+								'pulsetech-core',
+							)}
+							checked={showCode}
+							onChange={(value) => setAttributes({ showCode: value })}
 						/>
 					</Flex>
 				</PanelBody>

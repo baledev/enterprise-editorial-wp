@@ -23,10 +23,26 @@
 		},
 		"flag": {
 			"type": "string",
-			"enum": [ "", "featured", "opinion" ],
+			"enum": [ "", "featured", "opinion", "tutorial" ],
 			"default": ""
 		},
 		"excludeShown": {
+			"type": "boolean",
+			"default": false
+		},
+		"headingLevel": {
+			"type": "integer",
+			"default": 2
+		},
+		"paginate": {
+			"type": "boolean",
+			"default": false
+		},
+		"showReadingTime": {
+			"type": "boolean",
+			"default": false
+		},
+		"showCode": {
 			"type": "boolean",
 			"default": false
 		}

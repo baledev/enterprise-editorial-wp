@@ -66,9 +66,9 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
         ├── theme.json              # Design tokens and global styles
         ├── functions.php           # Presentation hooks
         ├── package.json            # npm workspace, 10up Toolkit build
-        ├── templates/              # index, single, archive, page, page-campaign
-        ├── parts/                  # header, footer
-        ├── patterns/               # Editorial Hero, dark mode toggle, copy link, header, footer
+        ├── templates/              # front-page, index, single, archive, page, page-campaign
+        ├── parts/                  # header, footer, newsletter
+        ├── patterns/               # Editorial Hero, dark mode toggle, copy link, header, footer, home
         ├── assets/css/             # frontend.css imports base/ and components/ (article page: single.css); color-scheme.css is front end only
         ├── assets/js/              # Dark mode script (inline in <head>), header drawer and search, reading progress, copy buttons
         ├── assets/fonts/           # Self-hosted fonts, referenced by theme.json
@@ -83,6 +83,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | --- | --- | --- |
 | `Plugin` | `Plugin.php` | Starts `ModuleInitialization` on `init` |
 | `Blocks\Registrar` | `Blocks/Registrar.php` | Registers every `dist/blocks/*/block.json` and the `pulsetech` block category |
+| `Content\CodeSample` | `Content/CodeSample.php` | First code block of an article, previewed by Topic Collection (not a module) |
 | `Content\Headings` | `Content/Headings.php` | Gives the H2 headings of article content the IDs that the table of contents links to |
 | `Content\ShownPosts` | `Content/ShownPosts.php` | Remembers the articles that collection blocks printed in this request (not a module) |
 | `Content\TopicColor` | `Content/TopicColor.php` | Colour preset of a topic, stored as term meta |
@@ -91,7 +92,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |
 | `PostTypes\GuestAuthor` | `PostTypes/GuestAuthor.php` | Registers the `guest_author` post type |
 | `PostTypes\Campaign` | `PostTypes/Campaign.php` | Placeholder for a `campaign` post type: the file is empty, the class does not exist |
-| `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`) for `post` |
+| `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`, `tutorial`) for `post` |
 | `Taxonomies\Topic` | `Taxonomies/Topic.php` | Registers the `topic` taxonomy for `post` |
 
 A component is a module: a class under `src/` that implements `TenupFramework\ModuleInterface`. It is discovered and registered without any wiring (ADR-019). The entry point `plugin.php` only guards `ABSPATH`, loads the Composer autoloader and hands over to `Plugin`.

@@ -7,9 +7,10 @@
  * Core validates attributes against block.json and fills the defaults, but it does
  * not cast them: a number can arrive as a numeric string.
  *
- * @var array{topicId: int|float|string, perPage: int|float|string, layout: string, flag: string, excludeShown: bool} $attributes Block attributes.
+ * @var array{topicId: int|float|string, perPage: int|float|string, layout: string, flag: string, excludeShown: bool, headingLevel: int|float|string, paginate: bool, showReadingTime: bool, showCode: bool} $attributes Block attributes.
  */
 
+use PulseTech\Core\Content\CodeSample;
 use PulseTech\Core\Content\ShownPosts;
 use PulseTech\Core\Content\TopicColor;
 use PulseTech\Core\Taxonomies\Flag;
@@ -17,11 +18,16 @@ use PulseTech\Core\Taxonomies\Flag;
 $topic_id = (int) $attributes['topicId'];
 $per_page = max( 1, min( 12, (int) $attributes['perPage'] ) );
 $layout   = in_array( $attributes['layout'], [ 'card', 'list', 'text', 'lead', 'numbered', 'feed' ], true ) ? $attributes['layout'] : 'card';
-$flag     = in_array( $attributes['flag'], [ 'featured', 'opinion' ], true ) ? $attributes['flag'] : '';
+$flag     = in_array( $attributes['flag'], [ 'featured', 'opinion', 'tutorial' ], true ) ? $attributes['flag'] : '';
 
 // The first two layouts predate the topic label and keep their markup.
 $has_labels = ! in_array( $layout, [ 'card', 'list' ], true );
 $shown      = $attributes['excludeShown'] ? ShownPosts::ids() : [];
+$title_tag  = 'h' . max( 1, min( 4, (int) $attributes['headingLevel'] ) );
+$paginate   = (bool) $attributes['paginate'];
+
+// An own query variable: /page/N/ belongs to the main query and would give a 404.
+$feed_page = $paginate ? max( 1, (int) filter_input( INPUT_GET, 'feed-page', FILTER_SANITIZE_NUMBER_INT ) ) : 1;
 
 $permalinks = get_option( 'permalink_structure' );
 
@@ -59,9 +65,21 @@ if ( $tax_query ) {
 	$query_args['tax_query'] = $tax_query;
 }
 
+// Pages have to be cut after the exclusion, so the database does it here.
+if ( $paginate ) {
+	$query_args['no_found_rows']  = false;
+	$query_args['posts_per_page'] = $per_page;
+	$query_args['paged']          = $feed_page;
+
+	if ( $shown ) {
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Only the articles printed above on this page, a few dozen at most.
+		$query_args['post__not_in'] = $shown;
+	}
+}
+
 $collection = new WP_Query( $query_args );
 
-if ( $shown ) {
+if ( $shown && ! $paginate ) {
 	$unseen = array_filter(
 		$collection->posts,
 		static fn ( $item ): bool => $item instanceof WP_Post && ! in_array( $item->ID, $shown, true )
@@ -86,8 +104,24 @@ if ( 'card' === $layout ) {
 
 $list_tag = 'numbered' === $layout ? 'ol' : 'ul';
 $position = 0;
+
+$pagination = '';
+
+if ( $paginate && $collection->max_num_pages > 1 ) {
+	$base = is_singular() && ! is_front_page() ? (string) get_permalink( get_queried_object_id() ) : home_url( '/' );
+
+	$pagination = (string) paginate_links(
+		[
+			'base'         => add_query_arg( 'feed-page', '%#%', $base ),
+			'format'       => '',
+			'current'      => $feed_page,
+			'total'        => $collection->max_num_pages,
+			'add_fragment' => '#pt-feed',
+		]
+	);
+}
 ?>
-<div <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
+<div <?php echo wp_kses_data( get_block_wrapper_attributes( $paginate ? [ 'id' => 'pt-feed' ] : [] ) ); ?>>
 	<<?php echo tag_escape( $list_tag ); ?> class="<?php echo esc_attr( $classes ); ?>">
 		<?php
 		while ( $collection->have_posts() ) :
@@ -100,6 +134,8 @@ $position = 0;
 			$has_media    = 'text' !== $layout && has_post_thumbnail();
 			$show_excerpt = in_array( $layout, [ 'card', 'list', 'feed' ], true ) || $is_lead;
 			$excerpt      = $show_excerpt ? get_the_excerpt() : '';
+			$code         = $is_lead && $attributes['showCode'] ? CodeSample::first( get_post()->post_content ?? '' ) : '';
+			$has_media    = $has_media && '' === $code;
 			$item_class   = 'pt-topics__item';
 			$topic        = null;
 
@@ -109,7 +145,7 @@ $position = 0;
 				$item_class .= ' pt-topics__item--row';
 			}
 
-			if ( $has_labels && ! $is_row ) {
+			if ( $has_labels ) {
 				$topics = get_the_terms( (int) get_the_ID(), 'topic' );
 
 				if ( is_array( $topics ) && $topics ) {
@@ -122,8 +158,24 @@ $position = 0;
 			<li class="<?php echo esc_attr( $item_class ); ?>">
 				<?php if ( $has_media ) : ?>
 					<div class="pt-topics__media">
-						<?php the_post_thumbnail( $is_row ? 'medium' : 'medium_large' ); ?>
+						<?php
+						// The main headline of a page is in the first view, so its image is not lazy.
+						if ( 'h1' === $title_tag ) {
+							the_post_thumbnail(
+								$is_row ? 'medium' : 'large',
+								$is_row ? [] : [
+									'loading'       => false,
+									'fetchpriority' => 'high',
+								]
+							);
+						} else {
+							the_post_thumbnail( $is_row ? 'medium' : 'medium_large' );
+						}
+						?>
 					</div>
+				<?php endif; ?>
+				<?php if ( '' !== $code ) : ?>
+					<pre class="pt-topics__code" tabindex="0"><code><?php echo esc_html( $code ); ?></code></pre>
 				<?php endif; ?>
 				<div class="pt-topics__body">
 					<?php
@@ -134,29 +186,59 @@ $position = 0;
 							<?php echo esc_html( $topic->name ); ?>
 						</span>
 					<?php endif; ?>
-					<h2 class="pt-topics__title">
+					<?php $item_tag = 'h1' === $title_tag && ! $is_lead ? 'h2' : $title_tag; ?>
+					<<?php echo tag_escape( $item_tag ); ?> class="pt-topics__title">
 						<a href="<?php echo esc_url( (string) get_permalink() ); ?>">
 							<?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
 						</a>
-					</h2>
+					</<?php echo tag_escape( $item_tag ); ?>>
 					<?php if ( '' !== $excerpt ) : ?>
 						<p class="pt-topics__excerpt"><?php echo esc_html( wp_strip_all_tags( $excerpt ) ); ?></p>
 					<?php endif; ?>
-					<?php if ( $has_labels && ! $is_row ) : ?>
+					<?php if ( $has_labels ) : ?>
 						<p class="pt-topics__meta">
 							<?php
-							$author = $is_lead || 'feed' === $layout ? (string) get_the_author() : '';
+							// An opinion is signed: its list names the author in place of the date.
+							$by_name = 'text' === $layout && 'opinion' === $flag;
+							$author  = $is_lead || 'feed' === $layout || $by_name ? (string) get_the_author() : '';
+
 							if ( '' !== $author ) :
 								?>
 								<span><?php echo esc_html( $author ); ?></span>
 							<?php endif; ?>
-							<time datetime="<?php echo esc_attr( (string) get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( (string) get_the_date() ); ?></time>
+							<?php if ( ! $by_name ) : ?>
+								<time datetime="<?php echo esc_attr( (string) get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( (string) get_the_date() ); ?></time>
+							<?php endif; ?>
+							<?php
+							// Core counts the words; its block is rendered for this article.
+							$reading_time = '';
+
+							if ( $attributes['showReadingTime'] ) {
+								$reading_block = new WP_Block(
+									[
+										'blockName' => 'core/post-time-to-read',
+										'attrs'     => [ 'displayAsRange' => false ],
+									],
+									[ 'postId' => (int) get_the_ID() ]
+								);
+								$reading_time  = trim( wp_strip_all_tags( $reading_block->render() ) );
+							}
+
+							if ( '' !== $reading_time ) :
+								?>
+								<span class="pt-topics__time"><?php echo esc_html( $reading_time ); ?></span>
+							<?php endif; ?>
 						</p>
 					<?php endif; ?>
 				</div>
 			</li>
 		<?php endwhile; ?>
 	</<?php echo tag_escape( $list_tag ); ?>>
+	<?php if ( '' !== $pagination ) : ?>
+		<nav class="pt-topics__pagination" aria-label="<?php esc_attr_e( 'Story pages', 'pulsetech-core' ); ?>">
+			<?php echo wp_kses_post( $pagination ); ?>
+		</nav>
+	<?php endif; ?>
 </div>
 <?php
 wp_reset_postdata();

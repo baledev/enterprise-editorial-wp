@@ -110,6 +110,7 @@ final class Flag extends AbstractTaxonomy {
 		$flags = [
 			'featured' => __( 'Featured', 'pulsetech-core' ),
 			'opinion'  => __( 'Opinion', 'pulsetech-core' ),
+			'tutorial' => __( 'Tutorial', 'pulsetech-core' ),
 		];
 
 		foreach ( $flags as $slug => $name ) {
