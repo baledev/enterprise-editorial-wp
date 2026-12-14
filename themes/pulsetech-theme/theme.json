@@ -130,6 +130,15 @@
 			},
 			"borderWidth": { "accent": "4px", "hairline": "1px", "strong": "2px" },
 			"card": { "minWidth": "18rem" },
+			"collection": {
+				"cardTitleSize": "1.25rem",
+				"feedAspectRatio": "16 / 10",
+				"feedMediaWidth": "240px",
+				"feedTitleSize": "1.1875rem",
+				"listTitleSize": "0.9375rem",
+				"rowAspectRatio": "4 / 3",
+				"rowMediaWidth": "104px"
+			},
 			"dark": {
 				"background": "#0B1020",
 				"frame": "#060914",

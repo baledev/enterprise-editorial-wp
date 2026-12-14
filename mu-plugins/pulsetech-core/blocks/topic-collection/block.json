@@ -18,8 +18,17 @@
 		},
 		"layout": {
 			"type": "string",
-			"enum": [ "card", "list" ],
+			"enum": [ "card", "list", "text", "lead", "numbered", "feed" ],
 			"default": "card"
+		},
+		"flag": {
+			"type": "string",
+			"enum": [ "", "featured", "opinion" ],
+			"default": ""
+		},
+		"excludeShown": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {

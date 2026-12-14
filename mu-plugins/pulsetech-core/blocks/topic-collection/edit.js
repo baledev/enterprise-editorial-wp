@@ -6,6 +6,7 @@ import {
 	Placeholder,
 	RangeControl,
 	SelectControl,
+	ToggleControl,
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
@@ -13,7 +14,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import { clampPerPage, MAX_PER_PAGE, MIN_PER_PAGE } from './utils';
+import { clampPerPage, getTermOptions, MAX_PER_PAGE, MIN_PER_PAGE } from './utils';
 
 // The default "edit" context is refused for users who cannot manage terms,
 // which would leave Authors with an empty list.
@@ -25,26 +26,17 @@ const TopicPicker = ({ topicId, onChange }) => {
 		[],
 	);
 
-	const options = [
-		{ value: 0, label: __('Semua topik', 'pulsetech-core') },
-		...(topics ?? []).map(({ id, name }) => ({
-			value: id,
-			label: decodeEntities(name),
-		})),
-	];
-
-	// Without its own option, a deleted topic (or one past the first 100) would
-	// look like "all topics" in the select.
-	if (topicId && !options.some(({ value }) => value === topicId)) {
-		options.push({
-			value: topicId,
-			label: sprintf(
+	const options = getTermOptions(
+		topics?.map(({ id, name }) => ({ id, name: decodeEntities(name) })),
+		topicId,
+		__('Semua topik', 'pulsetech-core'),
+		(id) =>
+			sprintf(
 				/* translators: %d: term ID. */
 				__('Topik #%d', 'pulsetech-core'),
-				topicId,
+				id,
 			),
-		});
-	}
+	);
 
 	return (
 		<SelectControl
@@ -71,7 +63,7 @@ const EmptyNotice = () => {
 };
 
 const Edit = ({ attributes, setAttributes }) => {
-	const { topicId, perPage, layout } = attributes;
+	const { topicId, perPage, layout, flag, excludeShown } = attributes;
 
 	return (
 		<>
@@ -97,16 +89,34 @@ const Edit = ({ attributes, setAttributes }) => {
 							label={__('Layout', 'pulsetech-core')}
 							value={layout}
 							options={[
-								{
-									value: 'card',
-									label: __('Card', 'pulsetech-core'),
-								},
-								{
-									value: 'list',
-									label: __('List', 'pulsetech-core'),
-								},
+								{ value: 'card', label: __('Card', 'pulsetech-core') },
+								{ value: 'list', label: __('List', 'pulsetech-core') },
+								{ value: 'text', label: __('Text list', 'pulsetech-core') },
+								{ value: 'lead', label: __('Lead and rows', 'pulsetech-core') },
+								{ value: 'numbered', label: __('Numbered', 'pulsetech-core') },
+								{ value: 'feed', label: __('Feed', 'pulsetech-core') },
 							]}
 							onChange={(value) => setAttributes({ layout: value })}
+						/>
+						<SelectControl
+							__next40pxDefaultSize
+							label={__('Flag', 'pulsetech-core')}
+							value={flag}
+							options={[
+								{ value: '', label: __('All articles', 'pulsetech-core') },
+								{ value: 'featured', label: __('Featured', 'pulsetech-core') },
+								{ value: 'opinion', label: __('Opinion', 'pulsetech-core') },
+							]}
+							onChange={(value) => setAttributes({ flag: value })}
+						/>
+						<ToggleControl
+							label={__('Skip articles shown above', 'pulsetech-core')}
+							help={__(
+								'Leaves out articles that an earlier Topic Collection on the page lists. The preview does not show this.',
+								'pulsetech-core',
+							)}
+							checked={excludeShown}
+							onChange={(value) => setAttributes({ excludeShown: value })}
 						/>
 					</Flex>
 				</PanelBody>
