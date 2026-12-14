@@ -92,10 +92,9 @@ The sections above describe the repo as it is today; update them in the PR that 
    or `project-scaffold` repos.
 2. Styling is **`theme.json` + plain CSS** laid out the way the scaffold lays out CSS.
    **No Tailwind**, no utility-class pipeline.
-3. **Figma is out of scope for now.** A production design will be made later and
-   its variables imported into `theme.json`. Until then: design values (colour,
-   font size, spacing) live ONLY in `theme.json`; CSS/PHP/JS must use
-   `--wp--preset--*` / `--wp--custom--*` variables. This is the seam for the import.
+3. The design source is [`docs/design/`](docs/design/) (specification, tasks, HTML
+   mockups), not Figma (ADR 0004). Design values (colour, font size, spacing) live ONLY
+   in `theme.json`; CSS/PHP/JS must use `--wp--preset--*` / `--wp--custom--*` variables.
 4. Everything newly written into the repo (docs, code comments, commits, PRs) is in
    **English**.
 5. Custom blocks **stay in the must-use plugin** (ADR-008).
@@ -133,8 +132,8 @@ difference in the audit, do not "fix" it silently.
 
 - Never commit to the default branch. Never force-push. Never rewrite published history.
 - Use `git mv` for moves so history is preserved.
-- No new features. No behaviour changes to PHP/JS logic unless a migration step
-  strictly requires it, and then state it explicitly in the PR.
+- Change only what the issue asks for, and state any change to PHP/JS behaviour
+  in the PR. Design work follows `docs/design/TASKS.md`.
 - Block names, attributes and saved markup must stay identical so existing posts stay valid.
 - No secrets, no `.env`, no global installs. Network use is limited to `npm`,
   `composer`, `gh`, and `git clone` of `10up/wp-scaffold`.
@@ -147,6 +146,10 @@ difference in the audit, do not "fix" it silently.
 - Conventional Commits (`chore:`, `refactor:`, `docs:`, `build:`). One logical change per PR.
 
 ## Reconciliation workflow
+
+The reconciliation (epic #64) is closed; this section is its record. Design work
+(epic #85) keeps the same protocol, with `docs/design/` read instead of
+`docs/reconciliation/`.
 
 - Work is tracked as GitHub issues under the epic labelled `reconcile`.
   One issue = one branch = one PR (`Closes #N`). One issue per session.
