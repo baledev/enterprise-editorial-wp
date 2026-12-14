@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/headline-ticker",
+	"title": "Headline Ticker",
+	"category": "pulsetech",
+	"icon": "megaphone",
+	"description": "The latest article titles in a scrolling line with a pause button.",
+	"textdomain": "pulsetech-core",
+	"attributes": {
+		"count": {
+			"type": "integer",
+			"default": 5
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"align": [ "wide", "full" ],
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"viewScript": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

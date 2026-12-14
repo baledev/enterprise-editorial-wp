@@ -158,7 +158,8 @@
 			"media": { "aspectRatio": "16 / 9" },
 			"radius": "6px",
 			"split": { "minWidth": "16rem" },
-			"thumbnail": { "basis": "30%", "maxWidth": "12rem" }
+			"thumbnail": { "basis": "30%", "maxWidth": "12rem" },
+			"ticker": { "duration": "45s", "height": "40px", "markerSize": "6px" }
 		}
 	},
 	"styles": {

@@ -70,6 +70,8 @@ Content width 720px, `wide` width 1200px. Corner radius 6px (`settings.custom.ra
 
 The header menu becomes a drawer at 1024px and below.
 
+The Headline Ticker block is one line of the latest titles, 45 seconds per loop (`settings.custom.ticker`). It pauses with its button or on hover, turns into a still, scrollable list while a link has keyboard focus, and does not move under `prefers-reduced-motion` or without JavaScript. No template places it yet; the front page template will.
+
 An article has a 720px text column and a 300px sticky sidebar with a 3rem gap (`settings.custom.article`, which also holds the title and body text sizes). The sidebar is empty until the table of contents and the ads exist, and is hidden at 1024px and below. Below the tags it shows the author box (only for authors with biographical info) and up to three related stories of the same topic.
 
 ```text
