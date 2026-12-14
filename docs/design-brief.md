@@ -6,31 +6,32 @@ A technology magazine that puts the readability of long articles first. The valu
 
 ## Colour
 
-Only light values are implemented; dark mode is task T02. `ink`, `paper`, `primary` and `accent` keep the same value in both modes.
+Dark values are stored in `settings.custom.dark` and mapped onto the presets by `assets/css/color-scheme.css`, for a system set to dark or for the header toggle (the visitor's choice wins and is kept in `localStorage`). The editor canvas stays light. `ink`, `paper`, `primary` and `accent` keep the same value in both modes.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| `background` | `#FFFFFF` | Page background |
-| `text` | `#0B1020` | Main text |
-| `link` | `#1F5BFF` | Links in content |
-| `line` | `#DFE3EC` | Dividers (not used yet) |
-| `surface` | `#F3F5F9` | Highlight blocks |
-| `muted` | `#5B6475` | Secondary text (excerpt) |
-| `ink` | `#0B1020` | Header, footer, dark blocks |
-| `paper` | `#FFFFFF` | Text on `ink` |
-| `primary` | `#1F5BFF` | Buttons, kickers |
-| `accent` | `#00C2A8` | Decoration only (quote rule) |
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `background` | `#FFFFFF` | `#0B1020` | Page background |
+| `text` | `#0B1020` | `#E8EBF2` | Main text |
+| `link` | `#1F5BFF` | `#7A9CFF` | Links in content |
+| `line` | `#DFE3EC` | `#27304A` | Dividers (not used yet) |
+| `surface` | `#F3F5F9` | `#151B2E` | Highlight blocks |
+| `muted` | `#5B6475` | `#A3ACC0` | Secondary text (excerpt) |
+| `frame` | `#0B1020` | `#060914` | Header, footer, mobile menu |
+| `ink` | `#0B1020` | same | Dark blocks |
+| `paper` | `#FFFFFF` | same | Text on `ink` |
+| `primary` | `#1F5BFF` | same | Buttons, kickers |
+| `accent` | `#00C2A8` | same | Decoration only (quote rule) |
 
 Topic colours, not used yet:
 
-| Token | Hex |
-| --- | --- |
-| `topic-ai` | `#6D3FD9` |
-| `topic-cloud` | `#0B7285` |
-| `topic-devops` | `#1E7B45` |
-| `topic-security` | `#C0262D` |
-| `topic-data` | `#8A5A00` |
-| `topic-startup` | `#B0306F` |
+| Token | Light | Dark |
+| --- | --- | --- |
+| `topic-ai` | `#6D3FD9` | `#B79CFF` |
+| `topic-cloud` | `#0B7285` | `#4FC3D9` |
+| `topic-devops` | `#1E7B45` | `#5FD08F` |
+| `topic-security` | `#C0262D` | `#FF8A8F` |
+| `topic-data` | `#8A5A00` | `#E0B04A` |
+| `topic-startup` | `#B0306F` | `#F08CC0` |
 
 ## Fonts
 

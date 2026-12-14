@@ -36,5 +36,27 @@ add_action(
 			[],
 			wp_get_theme()->get( 'Version' )
 		);
+
+		// Not an editor style: the editor canvas stays light.
+		wp_enqueue_style(
+			'pulsetech-theme-color-scheme',
+			get_theme_file_uri( 'dist/css/color-scheme.css' ),
+			[ 'pulsetech-theme' ],
+			wp_get_theme()->get( 'Version' )
+		);
 	}
+);
+
+// Inline and early in <head>, so a stored choice applies before the first paint.
+add_action(
+	'wp_head',
+	static function () {
+		$path = get_theme_file_path( 'dist/js/color-scheme-toggle.js' );
+
+		if ( is_readable( $path ) ) {
+			// phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Local build file.
+			wp_print_inline_script_tag( file_get_contents( $path ) );
+		}
+	},
+	1
 );

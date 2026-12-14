@@ -21,6 +21,7 @@
 			"defaultDuotone": false,
 			"palette": [
 				{ "slug": "ink", "name": "Ink", "color": "#0B1020" },
+				{ "slug": "frame", "name": "Header and footer", "color": "#0B1020" },
 				{ "slug": "paper", "name": "Paper", "color": "#FFFFFF" },
 				{ "slug": "surface", "name": "Surface", "color": "#F3F5F9" },
 				{ "slug": "primary", "name": "Primary", "color": "#1F5BFF" },
@@ -122,6 +123,21 @@
 		"custom": {
 			"borderWidth": { "accent": "4px", "hairline": "1px" },
 			"card": { "minWidth": "18rem" },
+			"dark": {
+				"background": "#0B1020",
+				"frame": "#060914",
+				"line": "#27304A",
+				"link": "#7A9CFF",
+				"muted": "#A3ACC0",
+				"surface": "#151B2E",
+				"text": "#E8EBF2",
+				"topic-ai": "#B79CFF",
+				"topic-cloud": "#4FC3D9",
+				"topic-data": "#E0B04A",
+				"topic-devops": "#5FD08F",
+				"topic-security": "#FF8A8F",
+				"topic-startup": "#F08CC0"
+			},
 			"hero": { "tintOpacity": "0.85" },
 			"media": { "aspectRatio": "16 / 9" },
 			"split": { "minWidth": "16rem" },

@@ -1,0 +1,64 @@
+/*
+ * Maps the dark values from theme.json onto the colour presets. `data-theme` is
+ * the choice of the visitor; without one the system preference applies. The two
+ * rules must list the same tokens.
+ */
+:root[data-theme="dark"] {
+	/* stylelint-disable-next-line scale-unlimited/declaration-strict-value --
+	 * A browser keyword, not a design value.
+	 */
+	color-scheme: dark;
+	--wp--preset--color--background: var(--wp--custom--dark--background);
+	--wp--preset--color--frame: var(--wp--custom--dark--frame);
+	--wp--preset--color--line: var(--wp--custom--dark--line);
+	--wp--preset--color--link: var(--wp--custom--dark--link);
+	--wp--preset--color--muted: var(--wp--custom--dark--muted);
+	--wp--preset--color--surface: var(--wp--custom--dark--surface);
+	--wp--preset--color--text: var(--wp--custom--dark--text);
+	--wp--preset--color--topic-ai: var(--wp--custom--dark--topic-ai);
+	--wp--preset--color--topic-cloud: var(--wp--custom--dark--topic-cloud);
+	--wp--preset--color--topic-data: var(--wp--custom--dark--topic-data);
+	--wp--preset--color--topic-devops: var(--wp--custom--dark--topic-devops);
+	--wp--preset--color--topic-security: var(--wp--custom--dark--topic-security);
+	--wp--preset--color--topic-startup: var(--wp--custom--dark--topic-startup);
+}
+
+@media (prefers-color-scheme: dark) {
+
+	:root:not([data-theme="light"]) {
+		/* stylelint-disable-next-line scale-unlimited/declaration-strict-value --
+		 * A browser keyword, not a design value.
+		 */
+		color-scheme: dark;
+		--wp--preset--color--background: var(--wp--custom--dark--background);
+		--wp--preset--color--frame: var(--wp--custom--dark--frame);
+		--wp--preset--color--line: var(--wp--custom--dark--line);
+		--wp--preset--color--link: var(--wp--custom--dark--link);
+		--wp--preset--color--muted: var(--wp--custom--dark--muted);
+		--wp--preset--color--surface: var(--wp--custom--dark--surface);
+		--wp--preset--color--text: var(--wp--custom--dark--text);
+		--wp--preset--color--topic-ai: var(--wp--custom--dark--topic-ai);
+		--wp--preset--color--topic-cloud: var(--wp--custom--dark--topic-cloud);
+		--wp--preset--color--topic-data: var(--wp--custom--dark--topic-data);
+		--wp--preset--color--topic-devops: var(--wp--custom--dark--topic-devops);
+		--wp--preset--color--topic-security: var(--wp--custom--dark--topic-security);
+		--wp--preset--color--topic-startup: var(--wp--custom--dark--topic-startup);
+	}
+}
+
+.pulsetech-color-scheme-toggle {
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	padding: var(--wp--preset--spacing--20);
+}
+
+.pulsetech-color-scheme-toggle[hidden] {
+	display: none;
+}
+
+.pulsetech-color-scheme-toggle:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent);
+}
