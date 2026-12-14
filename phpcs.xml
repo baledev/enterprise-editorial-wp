@@ -2,6 +2,7 @@
 <ruleset name="PulseTech">
   <file>./mu-plugins</file>
   <file>./themes</file>
+  <file>./demo</file>
   <exclude-pattern>*/vendor/*</exclude-pattern>
   <exclude-pattern>*/node_modules/*</exclude-pattern>
   <exclude-pattern>*/dist/*</exclude-pattern>

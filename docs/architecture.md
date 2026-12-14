@@ -38,6 +38,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │   ├── performance-report.md       # Measurements and how to repeat them
 │   ├── roadmap.md                  # Plan by week
 │   └── security-review.md          # REST and block attack tests
+├── demo/                           # Demo articles, photos, credits and the WP-CLI import script
 ├── mu-plugins/
 │   ├── pulsetech-core-loader.php   # Loader with the plugin header
 │   └── pulsetech-core/
