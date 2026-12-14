@@ -6,7 +6,8 @@
 	],
 	"templateParts": [
 		{ "name": "header", "title": "Header", "area": "header" },
-		{ "name": "footer", "title": "Footer", "area": "footer" }
+		{ "name": "footer", "title": "Footer", "area": "footer" },
+		{ "name": "newsletter", "title": "Newsletter", "area": "uncategorized" }
 	],
 	"settings": {
 		"appearanceTools": false,
@@ -161,6 +162,20 @@
 				"topic-startup": "#F08CC0"
 			},
 			"hero": { "tintOpacity": "0.85" },
+			"home": {
+				"leadTitleSize": "clamp(1.75rem, 3vw, 2.375rem)",
+				"railWidth": "272px",
+				"sidebarWidth": "300px",
+				"tutorialLead": "1.35fr"
+			},
+			"label": {
+				"topic-ai": "#6D3FD9",
+				"topic-cloud": "#0B7285",
+				"topic-data": "#8A5A00",
+				"topic-devops": "#1E7B45",
+				"topic-security": "#C0262D",
+				"topic-startup": "#B0306F"
+			},
 			"media": { "aspectRatio": "16 / 9" },
 			"radius": "6px",
 			"split": { "minWidth": "16rem" },

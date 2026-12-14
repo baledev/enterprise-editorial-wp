@@ -1,0 +1,300 @@
+/*
+ * The front page: where the collections sit and how they differ there. The
+ * layouts themselves are styled by the Topic Collection block.
+ */
+
+/* Spacing comes from the grids and the section margins, not the block gap. */
+.pulsetech-home > *,
+.pulsetech-home__top > *,
+.pulsetech-home__topics > *,
+.pulsetech-home__main > *,
+.pulsetech-home__sidebar > * {
+	margin-block: 0;
+	min-inline-size: 0;
+}
+
+.pulsetech-home > * + * {
+	margin-block-start: var(--wp--preset--spacing--50);
+}
+
+.pulsetech-home .pt-topics {
+	margin: 0;
+}
+
+.pulsetech-section {
+	--pulsetech-rule: var(--wp--preset--color--foreground);
+}
+
+.pulsetech-section--ai {
+	--pulsetech-rule: var(--wp--preset--color--topic-ai);
+}
+
+.pulsetech-section--cloud {
+	--pulsetech-rule: var(--wp--preset--color--topic-cloud);
+}
+
+.pulsetech-section__header {
+	align-items: baseline;
+	display: flex;
+	gap: var(--wp--preset--spacing--30);
+	justify-content: space-between;
+
+	& a {
+		font-size: var(--wp--preset--font-size--xs);
+		font-weight: 600;
+		text-decoration: none;
+	}
+}
+
+.pulsetech-section__header,
+:where(
+	.pulsetech-section,
+	.pulsetech-section > .pulsetech-container
+) > .pulsetech-section__title {
+	border-block-start: 3px solid var(--pulsetech-rule);
+	margin-block: 0 var(--wp--preset--spacing--30);
+	padding-block-start: var(--wp--preset--spacing--20);
+}
+
+.pulsetech-home .pulsetech-section__title {
+	font-size: var(--wp--custom--collection--card-title-size);
+}
+
+/* A section without articles would be a heading over nothing. */
+:where(.pulsetech-home) .pulsetech-section:not(:has(.pt-topics, .pulsetech-chips)) {
+	display: none;
+}
+
+/*
+ * The lead comes first in the document, so it claims its articles and leads
+ * on narrow screens. The grid puts it in the middle.
+ */
+.pulsetech-home__top {
+	align-items: start;
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	grid-template-areas: "latest lead opinion";
+	grid-template-columns: var(--wp--custom--home--rail-width) minmax(0, 1fr) var(--wp--custom--home--rail-width);
+	padding-block-start: var(--wp--preset--spacing--40);
+}
+
+.pulsetech-home__lead {
+	grid-area: lead;
+}
+
+.pulsetech-home__latest {
+	grid-area: latest;
+}
+
+.pulsetech-home__opinion {
+	grid-area: opinion;
+}
+
+:where(.pulsetech-home__lead, .pulsetech-home__topics) .pt-topics__item--lead,
+.pulsetech-home__picks .pt-topics__item {
+	position: relative;
+}
+
+/* Two small stories side by side under the headline. */
+:where(.pulsetech-home__lead) .pt-topics--lead {
+	column-gap: var(--wp--preset--spacing--40);
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pulsetech-home__lead .pt-topics__item--lead {
+	grid-column: 1 / -1;
+}
+
+.pulsetech-home__lead .pt-topics__item--row {
+	border-block-start: 0;
+}
+
+/* The element selectors only lift the rule above the one of the block. */
+.pulsetech-home__lead div > .pt-topics__title:where(h1) {
+	font-size: var(--wp--custom--home--lead-title-size);
+	letter-spacing: -0.02em;
+}
+
+/* The band is dark in both modes, so it uses the dark values. */
+.pulsetech-home__tutorials {
+	--wp--preset--color--foreground: var(--wp--preset--color--paper);
+	--wp--preset--color--hyperlink: var(--wp--custom--dark--hyperlink);
+	--wp--preset--color--line: var(--wp--custom--dark--line);
+	--wp--preset--color--muted: var(--wp--custom--dark--muted);
+	--wp--preset--color--surface: var(--wp--custom--dark--surface);
+	--wp--preset--color--topic-ai: var(--wp--custom--dark--topic-ai);
+	--wp--preset--color--topic-cloud: var(--wp--custom--dark--topic-cloud);
+	--wp--preset--color--topic-data: var(--wp--custom--dark--topic-data);
+	--wp--preset--color--topic-devops: var(--wp--custom--dark--topic-devops);
+	--wp--preset--color--topic-security: var(--wp--custom--dark--topic-security);
+	--wp--preset--color--topic-startup: var(--wp--custom--dark--topic-startup);
+	--pulsetech-rule: var(--wp--preset--color--accent);
+	background: var(--wp--preset--color--frame);
+	color: var(--wp--preset--color--paper);
+	padding-block: var(--wp--preset--spacing--50);
+
+	& :focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+	}
+}
+
+/* The lead on the left, the other tutorials as a plain list beside it. */
+:where(.pulsetech-home__tutorials) .pt-topics--lead {
+	column-gap: var(--wp--preset--spacing--40);
+	display: grid;
+	grid-template-columns: minmax(0, var(--wp--custom--home--tutorial-lead)) minmax(0, 1fr);
+	grid-template-rows: repeat(4, auto) 1fr;
+}
+
+.pulsetech-home__tutorials .pt-topics__item--lead {
+	grid-column: 1;
+	grid-row: 1 / -1;
+	min-inline-size: 0;
+}
+
+:where(.pulsetech-home__tutorials) .pt-topics__item--lead + .pt-topics__item--row {
+	border-block-start: 0;
+}
+
+:where(.pulsetech-home__tutorials .pt-topics__item--row) .pt-topics__media,
+:where(.pulsetech-home__tutorials .pt-topics__item--row) .pt-topics__topic,
+:where(.pulsetech-home__tutorials .pt-topics__item--row) .pt-topics__meta time {
+	display: none;
+}
+
+:where(.pulsetech-home__tutorials .pt-topics__item--row) .pt-topics__body {
+	align-items: baseline;
+	display: flex;
+	flex: 1;
+	gap: var(--wp--preset--spacing--30);
+	justify-content: space-between;
+}
+
+:where(.pulsetech-home__tutorials .pt-topics__item--row) .pt-topics__meta {
+	margin: 0;
+	white-space: nowrap;
+}
+
+:where(.pulsetech-home__lead .pt-topics__item--row) .pt-topics__time {
+	display: none;
+}
+
+/*
+ * Topic labels on images: white on the light colour in both modes. The presets
+ * are set back here, and the colour the block picked resolves against them.
+ */
+:where(
+.pulsetech-home__lead .pt-topics__item--lead,
+.pulsetech-home__topics .pt-topics__item--lead,
+.pulsetech-home__picks .pt-topics__item
+) .pt-topics__media + div > .pt-topics__topic {
+	--wp--preset--color--topic-ai: var(--wp--custom--label--topic-ai);
+	--wp--preset--color--topic-cloud: var(--wp--custom--label--topic-cloud);
+	--wp--preset--color--topic-data: var(--wp--custom--label--topic-data);
+	--wp--preset--color--topic-devops: var(--wp--custom--label--topic-devops);
+	--wp--preset--color--topic-security: var(--wp--custom--label--topic-security);
+	--wp--preset--color--topic-startup: var(--wp--custom--label--topic-startup);
+	background: var(--pt-topic, var(--wp--preset--color--primary));
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--paper);
+	inset-block-start: var(--wp--preset--spacing--30);
+	inset-inline-start: var(--wp--preset--spacing--30);
+	padding: 0 var(--wp--preset--spacing--20);
+	position: absolute;
+}
+
+.pulsetech-home__picks .pt-topics__meta {
+	display: none;
+}
+
+.pulsetech-home__billboard {
+	max-inline-size: var(--wp--style--global--wide-size);
+}
+
+.pulsetech-home__topics {
+	align-items: start;
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pulsetech-home__main {
+	align-items: start;
+	display: grid;
+	gap: var(--wp--preset--spacing--50);
+	grid-template-columns: minmax(0, 1fr) var(--wp--custom--home--sidebar-width);
+}
+
+.pulsetech-home__sidebar {
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.pulsetech-newsletter {
+	border-radius: var(--wp--custom--radius);
+	padding: var(--wp--preset--spacing--40);
+
+	& > * {
+		margin-block: 0 var(--wp--preset--spacing--20);
+	}
+}
+
+.pulsetech-chips {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--wp--preset--font-size--xs);
+	gap: var(--wp--preset--spacing--20);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	& a {
+		border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+		border-radius: 999px;
+		color: inherit;
+		display: block;
+		padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+		text-decoration: none;
+	}
+}
+
+@media (max-width: 1024px) {
+
+	.pulsetech-home__top {
+		grid-template-areas:
+			"lead lead"
+			"latest opinion";
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.pulsetech-home__main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:where(.pulsetech-home__tutorials) .pt-topics--lead {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+	}
+
+	.pulsetech-home__tutorials .pt-topics__item--lead {
+		grid-row: auto;
+	}
+}
+
+@media (max-width: 640px) {
+
+	.pulsetech-home__top {
+		grid-template-areas:
+			"lead"
+			"latest"
+			"opinion";
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pulsetech-home__topics,
+	:where(.pulsetech-home__lead) .pt-topics--lead {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

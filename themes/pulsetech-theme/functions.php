@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * A topic without a term is left out, so that the menu has no dead link.
  *
- * @return array<int, array{slug: string, name: string, url: string}>
+ * @return array<int, array{id: int, slug: string, name: string, url: string}>
  */
 function get_menu_topics(): array {
 	$slugs = [ 'ai', 'cloud', 'devops', 'security', 'data', 'startup' ];
@@ -39,6 +39,7 @@ function get_menu_topics(): array {
 
 		if ( is_string( $url ) ) {
 			$topics[] = [
+				'id'   => $by_slug[ $slug ]->term_id,
 				'slug' => $slug,
 				'name' => $by_slug[ $slug ]->name,
 				'url'  => $url,
