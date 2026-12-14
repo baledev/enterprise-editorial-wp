@@ -121,6 +121,7 @@ difference in the audit, do not "fix" it silently.
   palette/typography/spacing, `templates/` (front-page, index, single, archive,
   page, page-campaign), `parts/` (header, footer, newsletter), `patterns/` (hero-editorial, header, footer, home),
   `functions.php`, `assets/css/` (built to `dist/css/`), self-hosted fonts.
+- Demo content: `demo/` (`import.php`, fictional articles, CC0 photos, `CREDITS.md`), mapped to `wp-content/pulsetech-demo`.
 - Docs: `docs/architecture.md` (ADR-001 to 021), `adr/`, `roadmap.md`, `design-brief.md`, `design-system.md`,
   `block-deprecations.md`, `performance-report.md`, `security-review.md`;
   `mu-plugins/pulsetech-core/scripts/` (`seed-topics.php`, `compare-featured-flags.php`);

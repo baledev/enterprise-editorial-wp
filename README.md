@@ -38,9 +38,8 @@ npm run env:start
 npm run wp -- theme activate pulsetech-theme
 npm run wp -- option update posts_per_page 12        # archive queries inherit this setting
 
-# Seed sample content: 100 posts, 5 topics and a Topic Collection page
-npm run wp -- post generate --count=100 --post_type=post
-npm run wp -- eval-file wp-content/mu-plugins/pulsetech-core/scripts/seed-topics.php
+# Demo content: 42 fictional articles with images, authors, topics and footer pages
+npm run wp -- eval-file wp-content/pulsetech-demo/import.php
 
 # Set permalinks and flush the rewrite rules
 npm run wp -- rewrite structure '/index.php/%postname%/'
@@ -51,12 +50,19 @@ Then open:
 
 - Site: <http://localhost:8888>
 - Topic archive: <http://localhost:8888/index.php/topic/ai/>
-- Topic Collection page: <http://localhost:8888/index.php/topic-collection-baseline/>
 - Admin: <http://localhost:8888/wp-admin> (`admin` / `password`)
 
 **Permalinks.** The wp-env container has no `.htaccess`, so URLs without the `/index.php/` prefix answer 404, including `/wp-json/`. `npm run env:start` can reset the permalink structure when it reconfigures WordPress; if the URLs above answer 404, run the `rewrite structure` command again.
 
 `composer install` in the plugin is required: `vendor/` is not committed. Without it the site and wp-admin still load, but `pulsetech-core` does not start and administrators see a notice. Without `npm run build` the custom blocks are not registered and the theme has no stylesheet of its own.
+
+### Demo content
+
+[`demo/import.php`](demo/import.php) imports the articles in `demo/articles/` with the photos in `demo/images/` ([credits](demo/CREDITS.md)). Running it again adds nothing. All people, companies and figures in it are fictional. `.wp-env.json` maps `demo/` into the container; on another site, copy the folder there and run `wp eval-file <path>/import.php` with the plugin and theme installed. Do not import it into a production site.
+
+With the Redis drop-in enabled, the development and tests instances share one object cache. Run `wp cache flush` before importing into one after the other, or the import reads the other instance's users and terms.
+
+For performance measurements, seed bulk data instead (see [performance-report.md](docs/performance-report.md)). Do not run the seed script over the demo content: it gives the articles extra flags.
 
 Stop the environment with `npm run env:stop`.
 
