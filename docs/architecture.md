@@ -51,6 +51,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │       │   ├── article-spotlight/  # pulsetech/article-spotlight (dynamic)
 │       │   ├── author-bio/         # pulsetech/author-bio (dynamic)
 │       │   ├── callout/            # pulsetech/callout (static, InnerBlocks)
+│       │   ├── headline-ticker/    # pulsetech/headline-ticker (dynamic, view script)
 │       │   ├── hero-editorial/     # pulsetech/hero-editorial (static)
 │       │   ├── related-posts/      # pulsetech/related-posts (dynamic)
 │       │   ├── table-of-contents/  # pulsetech/table-of-contents (dynamic, view script)
@@ -172,7 +173,7 @@ The records below (ADR-001 to 021) were written before that folder existed. They
 | Question | Static | Dynamic |
 | --- | --- | --- |
 | Content written only by the editor, no outside data? | Hero, Callout | |
-| Depends on data that changes (posts, terms, users)? | | Spotlight, Topic Collection, Related Posts, Author Bio |
+| Depends on data that changes (posts, terms, users)? | | Spotlight, Topic Collection, Related Posts, Author Bio, Headline Ticker |
 | Needs a controlled query or cache on the server? | | Yes |
 | Markup structure changes often? | Deprecation risk | Safer |
 
