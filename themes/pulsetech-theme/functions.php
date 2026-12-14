@@ -131,3 +131,80 @@ add_action(
 	},
 	1
 );
+
+// The breadcrumb of an article goes through its topic, not through a category.
+add_filter(
+	'block_core_breadcrumbs_post_type_settings',
+	static function ( array $settings, string $post_type ): array {
+		if ( 'post' === $post_type ) {
+			$settings['taxonomy'] = 'topic';
+		}
+
+		return $settings;
+	},
+	10,
+	2
+);
+
+// The kicker takes the colour of the first topic of the article.
+add_filter(
+	'render_block_core/post-terms',
+	static function ( string $content, array $block, \WP_Block $instance ): string {
+		if ( ! str_contains( $block['attrs']['className'] ?? '', 'pulsetech-kicker' ) ) {
+			return $content;
+		}
+
+		$terms = get_the_terms( (int) ( $instance->context['postId'] ?? 0 ), 'topic' );
+		$tags  = new \WP_HTML_Tag_Processor( $content );
+
+		if ( is_array( $terms ) && $tags->next_tag() ) {
+			$tags->add_class( 'pulsetech-kicker--' . $terms[0]->slug );
+		}
+
+		return $tags->get_updated_html();
+	},
+	10,
+	3
+);
+
+// Core shows both dates alike, so the second one gets a label.
+add_filter(
+	'render_block_core/post-date',
+	static function ( string $content, array $block ): string {
+		if ( ! str_contains( $block['attrs']['className'] ?? '', 'pulsetech-article__updated' ) ) {
+			return $content;
+		}
+
+		return (string) preg_replace(
+			'/<time\b/',
+			'<span>' . esc_html__( 'Updated', 'pulsetech-theme' ) . '</span> <time',
+			$content,
+			1
+		);
+	},
+	10,
+	2
+);
+
+// The featured image block of core has no caption.
+add_filter(
+	'render_block_core/post-featured-image',
+	static function ( string $content, array $block, \WP_Block $instance ): string {
+		if ( ! str_contains( $block['attrs']['className'] ?? '', 'pulsetech-article__media' ) ) {
+			return $content;
+		}
+
+		$caption  = get_the_post_thumbnail_caption( (int) ( $instance->context['postId'] ?? 0 ) );
+		$position = strrpos( $content, '</figure>' );
+
+		if ( ! $caption || false === $position ) {
+			return $content;
+		}
+
+		$figcaption = '<figcaption class="wp-element-caption">' . wp_kses_post( $caption ) . '</figcaption>';
+
+		return substr_replace( $content, $figcaption, $position, 0 );
+	},
+	10,
+	3
+);

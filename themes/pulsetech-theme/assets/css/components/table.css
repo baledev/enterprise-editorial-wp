@@ -1,0 +1,18 @@
+/* Two type selectors, to win over the cell borders of the core block. */
+.wp-block-table table {
+	border-collapse: collapse;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.45;
+
+	& thead {
+		border-block-end: var(--wp--custom--border-width--strong) solid var(--wp--preset--color--foreground);
+	}
+
+	& th,
+	& td {
+		border: 0;
+		border-block-end: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+		padding: var(--wp--preset--spacing--20);
+		text-align: start;
+	}
+}

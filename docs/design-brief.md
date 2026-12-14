@@ -22,7 +22,7 @@ Dark values are stored in `settings.custom.dark` and mapped onto the presets by 
 | `primary` | `#1F5BFF` | same | Buttons, kickers |
 | `accent` | `#00C2A8` | same | Decoration only (quote rule, logo mark, focus outline) |
 
-Topic colours, not used yet:
+Topic colours, used by the header menu and the article kicker:
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Self-hosted variable `woff2`, latin subset, SIL Open Font License 1.1.
 | --- | --- | --- |
 | `heading` | Inter | Headings |
 | `body` | Inter | Body text |
-| `mono` | JetBrains Mono | Code and metadata (not used yet) |
+| `mono` | JetBrains Mono | Code and metadata (article dates and reading time) |
 
 ## Type scale
 
@@ -70,14 +70,16 @@ Content width 720px, `wide` width 1200px. Corner radius 6px (`settings.custom.ra
 
 The header menu becomes a drawer at 1024px and below.
 
+An article has a 720px text column and a 300px sticky sidebar with a 3rem gap (`settings.custom.article`, which also holds the title and body text sizes). The sidebar is empty until the table of contents and the ads exist, and is hidden at 1024px and below.
+
 ```text
 Article                    Archive                      Landing
 +----------------------+   +------------------------+   +----------------------+
 | header               |   | header                 |   | header               |
-|     topic            |   | archive title          |   |######## hero ########|
-|     title            |   | [card] [card] [card]   |   |#  kicker, title,    #|
-|  [ image (wide) ]    |   | [card] [card] [card]   |   |#  button            #|
-|     article body     |   | pagination             |   | next section         |
+| breadcrumb, topic    |   | archive title          |   |######## hero ########|
+| title, byline        |   | [card] [card] [card]   |   |#  kicker, title,    #|
+| [ image ]     side   |   | [card] [card] [card]   |   |#  button            #|
+| body, tags, comments |   | pagination             |   | next section         |
 | footer               |   | footer                 |   | footer               |
 +----------------------+   +------------------------+   +----------------------+
 ```
