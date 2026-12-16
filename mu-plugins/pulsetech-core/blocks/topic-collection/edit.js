@@ -29,11 +29,11 @@ const TopicPicker = ({ topicId, onChange }) => {
 	const options = getTermOptions(
 		topics?.map(({ id, name }) => ({ id, name: decodeEntities(name) })),
 		topicId,
-		__('Semua topik', 'pulsetech-core'),
+		__('All topics', 'pulsetech-core'),
 		(id) =>
 			sprintf(
 				/* translators: %d: term ID. */
-				__('Topik #%d', 'pulsetech-core'),
+				__('Topic #%d', 'pulsetech-core'),
 				id,
 			),
 	);
@@ -41,7 +41,7 @@ const TopicPicker = ({ topicId, onChange }) => {
 	return (
 		<SelectControl
 			__next40pxDefaultSize
-			label={__('Topik', 'pulsetech-core')}
+			label={__('Topic', 'pulsetech-core')}
 			value={topicId}
 			options={options}
 			onChange={(value) => onChange(Number(value))}
@@ -55,7 +55,7 @@ const EmptyNotice = () => {
 			icon="grid-view"
 			label={__('Topic Collection', 'pulsetech-core')}
 			instructions={__(
-				'Belum ada artikel terbit untuk pilihan ini, jadi block tidak tampil di situs.',
+				'No published article matches this selection, so the block is not shown on the site.',
 				'pulsetech-core',
 			)}
 		/>
@@ -79,7 +79,7 @@ const Edit = ({ attributes, setAttributes }) => {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={__('Koleksi topik', 'pulsetech-core')}>
+				<PanelBody title={__('Topic collection', 'pulsetech-core')}>
 					<Flex direction="column" gap={4}>
 						<ToggleControl
 							label={__('Articles of the current page', 'pulsetech-core')}
@@ -96,7 +96,7 @@ const Edit = ({ attributes, setAttributes }) => {
 						/>
 						<RangeControl
 							__next40pxDefaultSize
-							label={__('Jumlah artikel', 'pulsetech-core')}
+							label={__('Number of articles', 'pulsetech-core')}
 							min={MIN_PER_PAGE}
 							max={MAX_PER_PAGE}
 							// A value typed in the code editor may be out of

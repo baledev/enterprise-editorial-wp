@@ -5,7 +5,7 @@
 	"title": "Related Posts",
 	"category": "pulsetech",
 	"icon": "admin-links",
-	"description": "Artikel lain dengan topik yang sama.",
+	"description": "Other articles with the same topic.",
 	"textdomain": "pulsetech-core",
 	"usesContext": [ "postId" ],
 	"supports": {

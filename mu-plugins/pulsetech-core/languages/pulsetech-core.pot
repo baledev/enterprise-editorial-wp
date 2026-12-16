@@ -1,0 +1,497 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-16T16:54:36+00:00\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: pulsetech-core\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#: blocks/ad-slot/render.php:22
+#: blocks/ad-slot/render.php:28
+msgid "Advertisement"
+msgstr ""
+
+#. translators: %s: author name.
+#: blocks/author-bio/render.php:51
+#, php-format
+msgid "All articles by %s"
+msgstr ""
+
+#: blocks/headline-ticker/render.php:13
+#: blocks/headline-ticker/edit.js:33
+msgid "Just in"
+msgstr ""
+
+#: blocks/headline-ticker/render.php:45
+msgid "Latest headlines"
+msgstr ""
+
+#: blocks/headline-ticker/render.php:61
+msgid "Pause headlines"
+msgstr ""
+
+#: blocks/headline-ticker/render.php:61
+msgid "Play headlines"
+msgstr ""
+
+#: blocks/related-posts/render.php:58
+msgid "Related stories"
+msgstr ""
+
+#: blocks/table-of-contents/render.php:26
+msgid "In this article"
+msgstr ""
+
+#: blocks/topic-collection/render.php:261
+msgid "Story pages"
+msgstr ""
+
+#: plugin.php:24
+msgid "PulseTech Core is not running because its Composer dependencies are missing. In wp-content/mu-plugins/pulsetech-core, run:"
+msgstr ""
+
+#: src/Content/TopicColor.php:95
+#: src/Content/TopicColor.php:111
+msgid "Colour"
+msgstr ""
+
+#: src/Content/TopicColor.php:148
+msgid "AI"
+msgstr ""
+
+#: src/Content/TopicColor.php:149
+msgid "Cloud"
+msgstr ""
+
+#: src/Content/TopicColor.php:150
+msgid "DevOps"
+msgstr ""
+
+#: src/Content/TopicColor.php:151
+msgid "Security"
+msgstr ""
+
+#: src/Content/TopicColor.php:152
+msgid "Data"
+msgstr ""
+
+#: src/Content/TopicColor.php:153
+msgid "Startup"
+msgstr ""
+
+#: src/Content/TopicColor.php:167
+msgid "Based on the slug"
+msgstr ""
+
+#: src/PostTypes/GuestAuthor.php:31
+msgid "Guest Author"
+msgstr ""
+
+#: src/PostTypes/GuestAuthor.php:40
+msgid "Guest Authors"
+msgstr ""
+
+#: src/Rest/ArticlesController.php:111
+msgid "Topic not found."
+msgstr ""
+
+#: src/Rest/ArticlesController.php:149
+msgid "Article not found."
+msgstr ""
+
+#: src/Rest/ArticlesController.php:157
+msgid "Sorry, you are not allowed to pin this article."
+msgstr ""
+
+#: src/Taxonomies/Flag.php:36
+#: blocks/topic-collection/edit.js:123
+msgid "Flag"
+msgstr ""
+
+#: src/Taxonomies/Flag.php:45
+msgid "Flags"
+msgstr ""
+
+#: src/Taxonomies/Flag.php:111
+#: blocks/topic-collection/edit.js:127
+msgid "Featured"
+msgstr ""
+
+#: src/Taxonomies/Flag.php:112
+#: blocks/topic-collection/edit.js:128
+msgid "Opinion"
+msgstr ""
+
+#: src/Taxonomies/Flag.php:113
+#: blocks/topic-collection/edit.js:129
+msgid "Tutorial"
+msgstr ""
+
+#: src/Taxonomies/Topic.php:31
+#: blocks/topic-collection/edit.js:44
+msgid "Topic"
+msgstr ""
+
+#: src/Taxonomies/Topic.php:40
+msgid "Topics"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:9
+msgid "Billboard: 970×250, mobile 320×100"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:13
+msgid "Sidebar: 300×250, hidden on mobile"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:17
+msgid "Tall sidebar: 300×600, desktop only"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:21
+msgid "In article: 728×90, mobile 300×250"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:35
+#: blocks/headline-ticker/edit.js:23
+#: blocks/table-of-contents/edit.js:23
+msgid "Settings"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:37
+msgid "Size"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:43
+msgid "Ad code"
+msgstr ""
+
+#: blocks/ad-slot/edit.js:44
+msgid "Scripts are removed on save unless your account may post unfiltered HTML."
+msgstr ""
+
+#: blocks/ad-slot/edit.js:55
+msgid "Ad code added."
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:29
+msgid "(No title)"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:70
+msgid "Article"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:84
+#: blocks/article-spotlight/edit.js:143
+msgid "Article Spotlight"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:85
+msgid "This article is not shown on the site because it is unpublished, deleted or password protected."
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:102
+msgid "Selected article"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:107
+#: blocks/topic-collection/edit.js:109
+msgid "Layout"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:112
+#: blocks/topic-collection/edit.js:112
+msgid "Card"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:116
+msgid "Wide"
+msgstr ""
+
+#: blocks/article-spotlight/edit.js:122
+msgid "Show excerpt"
+msgstr ""
+
+#: blocks/author-bio/edit.js:10
+msgid "Author Bio"
+msgstr ""
+
+#: blocks/author-bio/edit.js:11
+msgid "Shows the author of the article. Nothing is shown when the author has no biographical info."
+msgstr ""
+
+#: blocks/headline-ticker/edit.js:10
+msgid "Headline Ticker"
+msgstr ""
+
+#: blocks/headline-ticker/edit.js:11
+msgid "Lists the latest published articles. Nothing is shown without one."
+msgstr ""
+
+#: blocks/headline-ticker/edit.js:25
+msgid "Number of headlines"
+msgstr ""
+
+#: blocks/headline-ticker/edit.js:32
+msgid "Label"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:24
+msgid "Background image"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:40
+msgid "Replace image"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:41
+msgid "Select image"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:57
+msgid "Remove image"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:70
+msgid "Kicker…"
+msgstr ""
+
+#: blocks/hero-editorial/edit.js:77
+msgid "Headline…"
+msgstr ""
+
+#: blocks/related-posts/edit.js:10
+msgid "Related Posts"
+msgstr ""
+
+#: blocks/related-posts/edit.js:11
+msgid "There are no related articles yet, so the block is not shown on the site. The preview uses the saved topics."
+msgstr ""
+
+#: blocks/table-of-contents/edit.js:10
+msgid "Table of Contents"
+msgstr ""
+
+#: blocks/table-of-contents/edit.js:11
+msgid "Lists the H2 headings of the saved article. Nothing is shown without one."
+msgstr ""
+
+#: blocks/table-of-contents/edit.js:25
+msgid "Collapsible"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:32
+msgid "All topics"
+msgstr ""
+
+#. translators: %d: term ID.
+#: blocks/topic-collection/edit.js:36
+#, js-format
+msgid "Topic #%d"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:56
+msgid "Topic Collection"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:57
+msgid "No published article matches this selection, so the block is not shown on the site."
+msgstr ""
+
+#: blocks/topic-collection/edit.js:82
+msgid "Topic collection"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:85
+msgid "Articles of the current page"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:86
+msgid "For archive and search templates. Topic, number of articles, flag, skipping and pagination settings are then ignored. The preview shows the newest articles."
+msgstr ""
+
+#: blocks/topic-collection/edit.js:99
+msgid "Number of articles"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:113
+msgid "List"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:114
+msgid "Text list"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:115
+msgid "Lead and rows"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:116
+msgid "Numbered"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:117
+msgid "Feed"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:126
+msgid "All articles"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:134
+msgid "Skip articles shown above"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:135
+msgid "Leaves out articles that an earlier Topic Collection on the page lists. The preview does not show this."
+msgstr ""
+
+#: blocks/topic-collection/edit.js:144
+msgid "Title heading level"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:150
+msgid "Pagination"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:151
+msgid "One paginated block per page."
+msgstr ""
+
+#: blocks/topic-collection/edit.js:156
+msgid "Reading time"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:157
+msgid "Not shown by the Card and List layouts."
+msgstr ""
+
+#: blocks/topic-collection/edit.js:162
+msgid "Code sample on the lead"
+msgstr ""
+
+#: blocks/topic-collection/edit.js:163
+msgid "Lead layout: the first code block replaces the lead image."
+msgstr ""
+
+#: blocks/ad-slot/block.json
+msgctxt "block title"
+msgid "Ad Slot"
+msgstr ""
+
+#: blocks/ad-slot/block.json
+msgctxt "block description"
+msgid "An advertisement space with a fixed size, so that filling it does not move the page."
+msgstr ""
+
+#: blocks/article-spotlight/block.json
+msgctxt "block title"
+msgid "Article Spotlight"
+msgstr ""
+
+#: blocks/article-spotlight/block.json
+msgctxt "block description"
+msgid "A highlight of one selected article."
+msgstr ""
+
+#: blocks/author-bio/block.json
+msgctxt "block title"
+msgid "Author Bio"
+msgstr ""
+
+#: blocks/author-bio/block.json
+msgctxt "block description"
+msgid "Name, description and archive link of the article author."
+msgstr ""
+
+#: blocks/callout/block.json
+msgctxt "block title"
+msgid "Callout"
+msgstr ""
+
+#: blocks/callout/block.json
+msgctxt "block description"
+msgid "A highlighted box with paragraphs and lists."
+msgstr ""
+
+#: blocks/callout/block.json
+msgctxt "block style label"
+msgid "Info"
+msgstr ""
+
+#: blocks/callout/block.json
+msgctxt "block style label"
+msgid "Warning"
+msgstr ""
+
+#: blocks/callout/block.json
+msgctxt "block style label"
+msgid "Pull quote"
+msgstr ""
+
+#: blocks/headline-ticker/block.json
+msgctxt "block title"
+msgid "Headline Ticker"
+msgstr ""
+
+#: blocks/headline-ticker/block.json
+msgctxt "block description"
+msgid "The latest article titles in a scrolling line with a pause button."
+msgstr ""
+
+#: blocks/hero-editorial/block.json
+msgctxt "block title"
+msgid "Hero Editorial"
+msgstr ""
+
+#: blocks/hero-editorial/block.json
+msgctxt "block description"
+msgid "A hero with a kicker, a headline and a background image."
+msgstr ""
+
+#: blocks/related-posts/block.json
+msgctxt "block title"
+msgid "Related Posts"
+msgstr ""
+
+#: blocks/related-posts/block.json
+msgctxt "block description"
+msgid "Other articles with the same topic."
+msgstr ""
+
+#: blocks/table-of-contents/block.json
+msgctxt "block title"
+msgid "Table of Contents"
+msgstr ""
+
+#: blocks/table-of-contents/block.json
+msgctxt "block description"
+msgid "Links to the H2 headings of the article."
+msgstr ""
+
+#: blocks/tldr/block.json
+msgctxt "block title"
+msgid "TL;DR"
+msgstr ""
+
+#: blocks/tldr/block.json
+msgctxt "block description"
+msgid "The key points of an article as a short list."
+msgstr ""
+
+#: blocks/topic-collection/block.json
+msgctxt "block title"
+msgid "Topic Collection"
+msgstr ""
+
+#: blocks/topic-collection/block.json
+msgctxt "block description"
+msgid "The latest articles of a topic."
+msgstr ""

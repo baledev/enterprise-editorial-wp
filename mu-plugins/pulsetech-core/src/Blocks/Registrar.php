@@ -60,7 +60,16 @@ final class Registrar implements ModuleInterface {
 		}
 
 		foreach ( $metadata_files as $metadata_file ) {
-			register_block_type( $metadata_file );
+			$block = register_block_type( $metadata_file );
+
+			if ( false === $block ) {
+				continue;
+			}
+
+			// Core looks for script translations in wp-content/languages only.
+			foreach ( $block->editor_script_handles as $handle ) {
+				wp_set_script_translations( $handle, 'pulsetech-core', dirname( __DIR__, 2 ) . '/languages' );
+			}
 		}
 	}
 

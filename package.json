@@ -10,6 +10,7 @@
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
     "wp": "wp-env run cli wp",
+    "i18n": "sh scripts/i18n.sh",
     "build": "npm run build --workspaces --if-present",
     "start": "npm run start --workspaces --if-present",
     "lint:js": "10up-toolkit lint-js .",

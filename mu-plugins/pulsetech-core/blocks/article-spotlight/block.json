@@ -5,7 +5,7 @@
 	"title": "Article Spotlight",
 	"category": "pulsetech",
 	"icon": "star-filled",
-	"description": "Sorotan satu artikel pilihan.",
+	"description": "A highlight of one selected article.",
 	"textdomain": "pulsetech-core",
 	"attributes": {
 		"postId": {

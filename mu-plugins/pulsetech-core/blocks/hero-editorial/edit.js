@@ -21,7 +21,7 @@ const Edit = ({ attributes, setAttributes }) => {
 		<>
 			<InspectorControls>
 				<PanelBody
-					title={__('Gambar latar', 'pulsetech-core')}
+					title={__('Background image', 'pulsetech-core')}
 					className="pulsetech-hero-editorial-panel"
 				>
 					<MediaUploadCheck>
@@ -37,8 +37,8 @@ const Edit = ({ attributes, setAttributes }) => {
 							render={({ open }) => (
 								<Button __next40pxDefaultSize variant="secondary" onClick={open}>
 									{imageUrl
-										? __('Ganti gambar', 'pulsetech-core')
-										: __('Pilih gambar', 'pulsetech-core')}
+										? __('Replace image', 'pulsetech-core')
+										: __('Select image', 'pulsetech-core')}
 								</Button>
 							)}
 						/>
@@ -54,7 +54,7 @@ const Edit = ({ attributes, setAttributes }) => {
 								})
 							}
 						>
-							{__('Hapus gambar', 'pulsetech-core')}
+							{__('Remove image', 'pulsetech-core')}
 						</Button>
 					)}
 				</PanelBody>

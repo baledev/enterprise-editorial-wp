@@ -1,0 +1,469 @@
+# Copyright (C) 2026 PulseTech
+# This file is distributed under the same license as the PulseTech theme.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-16T16:54:34+00:00\n"
+"Project-Id-Version: PulseTech 0.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/pulsetech-theme\n"
+"X-Domain: pulsetech-theme\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Theme Name of the theme
+#. Author of the theme
+#: style.css:2
+#: style.css:3
+#: functions.php:76
+msgid "PulseTech"
+msgstr ""
+
+#. Description of the theme
+#: style.css:4
+msgid "Block theme for PulseTech Magazine"
+msgstr ""
+
+#: functions.php:155
+msgid "Copy"
+msgstr ""
+
+#: functions.php:156
+#: patterns/copy-link.php:14
+msgid "Copied"
+msgstr ""
+
+#: functions.php:157
+#: patterns/copy-link.php:14
+msgid "Copy blocked"
+msgstr ""
+
+#: functions.php:223
+msgid "Updated"
+msgstr ""
+
+#: patterns/color-scheme-toggle.php:3
+msgctxt "Pattern title"
+msgid "Dark mode toggle"
+msgstr ""
+
+#: patterns/color-scheme-toggle.php:14
+msgid "Dark mode"
+msgstr ""
+
+#: patterns/copy-link.php:3
+msgctxt "Pattern title"
+msgid "Copy link button"
+msgstr ""
+
+#: patterns/copy-link.php:14
+msgid "Copy link"
+msgstr ""
+
+#: patterns/footer.php:3
+msgctxt "Pattern title"
+msgid "Site footer"
+msgstr ""
+
+#: patterns/footer.php:26
+#: patterns/header.php:30
+#: patterns/header.php:49
+msgid "Topics"
+msgstr ""
+
+#: patterns/footer.php:37
+msgid "Publication"
+msgstr ""
+
+#: patterns/footer.php:47
+msgid "Follow"
+msgstr ""
+
+#: patterns/footer.php:49
+msgid "RSS feed"
+msgstr ""
+
+#: patterns/header.php:3
+msgctxt "Pattern title"
+msgid "Site header"
+msgstr ""
+
+#: patterns/header.php:19
+msgid "Topics menu"
+msgstr ""
+
+#: patterns/header.php:38
+#: patterns/header.php:61
+msgid "Search"
+msgstr ""
+
+#: patterns/header.php:44
+msgid "Subscribe"
+msgstr ""
+
+#: patterns/header.php:60
+#: patterns/search-form.php:13
+msgid "Search articles"
+msgstr ""
+
+#: patterns/hero-editorial.php:3
+msgctxt "Pattern title"
+msgid "Editorial Hero"
+msgstr ""
+
+#: patterns/hero-editorial.php:6
+msgctxt "Pattern description"
+msgid "Full-width hero with kicker, headline, and CTA."
+msgstr ""
+
+#: patterns/hero-editorial.php:14
+msgid "TECHNOLOGY"
+msgstr ""
+
+#: patterns/hero-editorial.php:18
+msgid "Headline goes here"
+msgstr ""
+
+#: patterns/hero-editorial.php:23
+msgid "Read more"
+msgstr ""
+
+#: patterns/home.php:3
+msgctxt "Pattern title"
+msgid "Home page"
+msgstr ""
+
+#: patterns/home.php:49
+#: patterns/latest-heading.php:14
+msgid "Latest"
+msgstr ""
+
+#: patterns/home.php:67
+msgid "Opinion"
+msgstr ""
+
+#. translators: %s: topic name.
+#: patterns/home.php:102
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: patterns/home.php:125
+msgid "Editor's picks"
+msgstr ""
+
+#: patterns/home.php:145
+msgid "Tutorials"
+msgstr ""
+
+#: patterns/home.php:168
+msgid "More stories"
+msgstr ""
+
+#: patterns/latest-articles-title.php:3
+msgctxt "Pattern title"
+msgid "Latest articles title"
+msgstr ""
+
+#: patterns/latest-articles-title.php:14
+msgid "Latest articles"
+msgstr ""
+
+#: patterns/latest-heading.php:3
+msgctxt "Pattern title"
+msgid "Latest heading"
+msgstr ""
+
+#: patterns/newsletter.php:3
+msgctxt "Pattern title"
+msgid "Newsletter"
+msgstr ""
+
+#: patterns/newsletter.php:15
+msgid "Weekly briefing"
+msgstr ""
+
+#: patterns/newsletter.php:19
+msgid "The AI and cloud stories that change how you build."
+msgstr ""
+
+#: patterns/newsletter.php:23
+msgid "Follow the RSS feed"
+msgstr ""
+
+#: patterns/no-articles.php:3
+msgctxt "Pattern title"
+msgid "No articles"
+msgstr ""
+
+#: patterns/no-articles.php:14
+msgid "No articles found."
+msgstr ""
+
+#: patterns/no-results.php:3
+msgctxt "Pattern title"
+msgid "No search results"
+msgstr ""
+
+#: patterns/no-results.php:17
+msgid "No articles match your search. Try other words, or browse a topic."
+msgstr ""
+
+#: patterns/not-found.php:3
+msgctxt "Pattern title"
+msgid "Page not found"
+msgstr ""
+
+#: patterns/not-found.php:14
+msgid "Page not found"
+msgstr ""
+
+#: patterns/not-found.php:18
+msgid "The page may have moved or no longer exists. Search for it, or read one of the latest stories."
+msgstr ""
+
+#: patterns/search-form.php:3
+msgctxt "Pattern title"
+msgid "Search form"
+msgstr ""
+
+#: patterns/search-form.php:13
+msgctxt "form label"
+msgid "Search"
+msgstr ""
+
+#: patterns/search-form.php:13
+msgctxt "button"
+msgid "Search"
+msgstr ""
+
+#: patterns/sidebar.php:3
+msgctxt "Pattern title"
+msgid "Sidebar"
+msgstr ""
+
+#: patterns/sidebar.php:28
+msgid "Popular tags"
+msgstr ""
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Campaign Landing"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Footer"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Newsletter"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Ink"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Header and footer"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Paper"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Surface"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Primary"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Accent"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Muted"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Background"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Foreground"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Hyperlink"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Line"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: AI"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Cloud"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: DevOps"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Security"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Data"
+msgstr ""
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Startup"
+msgstr ""
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Heading"
+msgstr ""
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Body"
+msgstr ""
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Mono"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XS"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Small"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Base"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Large"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XL"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XXL"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "XS"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "S"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "M"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "L"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "XL"
+msgstr ""
+
+#: styles/ember.json
+msgctxt "Style variation name"
+msgid "Ember"
+msgstr ""
+
+#: styles/violet.json
+msgctxt "Style variation name"
+msgid "Violet"
+msgstr ""

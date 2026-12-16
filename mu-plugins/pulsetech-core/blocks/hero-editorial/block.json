@@ -5,7 +5,7 @@
 	"title": "Hero Editorial",
 	"category": "pulsetech",
 	"icon": "cover-image",
-	"description": "Hero dengan kicker, headline, dan gambar latar.",
+	"description": "A hero with a kicker, a headline and a background image.",
 	"textdomain": "pulsetech-core",
 	"attributes": {
 		"kicker": {

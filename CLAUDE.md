@@ -29,6 +29,7 @@ npm run build
 npm run lint:js
 npm run lint:style
 npm run test:unit     # Vitest
+npm run i18n          # rebuild .pot, .mo and .json after changing a string
 npm run test:unit -- path/to/file.test.js -t "test name"   # single test
 npm run wp -- <command>                           # WP-CLI inside the container
 
@@ -63,6 +64,10 @@ CI (`.github/workflows/ci.yml`) has three required checks: `PHP lint` (`composer
 - Do not set `"type": "commonjs"` in the root `package.json`: webpack then rejects `import` in block sources.
 
 **Design tokens.** `themes/pulsetech-theme/theme.json` is the source of truth. Custom colors, font sizes, spacing and most typography controls are disabled on purpose, and core and remote block patterns are removed, so editors can only use tokens. Style through `--wp--preset--*` variables; prefer `theme.json`, and use the theme CSS only for what it cannot express (grid, hover). Its source is `assets/css/` (`frontend.css` imports `base/` and `components/`), built by 10up Toolkit to `dist/css/frontend.css` for the front end and the editor. Block styles read non-preset values (border widths, aspect ratio, split and thumbnail sizes) from `settings.custom`, with no literal fallbacks, so they need this theme. Read `docs/design-system.md` before changing colors: several palette pairs fail WCAG contrast (`accent` on `paper`, `primary` and `muted` on `ink`).
+
+**Translation.** Source strings are English. Text in a template or part cannot be translated, so put it in a pattern. After changing a string, run `npm run i18n` (needs the root `composer install`, no WordPress), translate the new entries in the `id_ID` `.po` files, run it again and commit the results. Editor script translations are loaded in `Blocks\Registrar`.
+
+**Style variations** in `themes/pulsetech-theme/styles/` replace the whole palette, so a new colour slug in `theme.json` must be added to each, and they override `settings.custom.dark` for dark mode.
 
 **Decisions** are recorded as ADRs, one file each in `docs/adr/` (`NNNN-<slug>.md`, stating at least one downside). Add one when changing an architectural rule. ADR-001 to 021 are history in `docs/architecture.md`; keep its directory tree and class table current.
 

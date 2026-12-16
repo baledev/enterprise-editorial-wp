@@ -5,7 +5,7 @@
 	"title": "Callout",
 	"category": "pulsetech",
 	"icon": "megaphone",
-	"description": "Kotak sorotan berisi paragraf dan list.",
+	"description": "A highlighted box with paragraphs and lists.",
 	"textdomain": "pulsetech-core",
 	"supports": {
 		"html": false

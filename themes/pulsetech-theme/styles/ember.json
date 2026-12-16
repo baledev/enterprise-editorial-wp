@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Ember",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "ink", "name": "Ink", "color": "#1C1410" },
+				{ "slug": "frame", "name": "Header and footer", "color": "#1C1410" },
+				{ "slug": "paper", "name": "Paper", "color": "#FFFFFF" },
+				{ "slug": "surface", "name": "Surface", "color": "#F8F4EF" },
+				{ "slug": "primary", "name": "Primary", "color": "#B4400E" },
+				{ "slug": "accent", "name": "Accent", "color": "#F2A900" },
+				{ "slug": "muted", "name": "Muted", "color": "#6B5F55" },
+				{ "slug": "background", "name": "Background", "color": "#FFFFFF" },
+				{ "slug": "foreground", "name": "Foreground", "color": "#1C1410" },
+				{ "slug": "hyperlink", "name": "Hyperlink", "color": "#A93A0B" },
+				{ "slug": "line", "name": "Line", "color": "#E8DFD4" },
+				{ "slug": "topic-ai", "name": "Topic: AI", "color": "#6D3FD9" },
+				{ "slug": "topic-cloud", "name": "Topic: Cloud", "color": "#0B7285" },
+				{ "slug": "topic-devops", "name": "Topic: DevOps", "color": "#1E7B45" },
+				{ "slug": "topic-security", "name": "Topic: Security", "color": "#C0262D" },
+				{ "slug": "topic-data", "name": "Topic: Data", "color": "#8A5A00" },
+				{ "slug": "topic-startup", "name": "Topic: Startup", "color": "#B0306F" }
+			]
+		},
+		"custom": {
+			"dark": {
+				"background": "#1C1410",
+				"frame": "#120C09",
+				"surface": "#2A1F19",
+				"line": "#43342A",
+				"hyperlink": "#FF9E6B",
+				"muted": "#BCAEA2",
+				"foreground": "#F2EBE4"
+			}
+		}
+	}
+}
