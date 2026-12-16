@@ -26,7 +26,7 @@ const toOption = (post) => ({
 	// quotes WordPress puts in rendered titles are turned back into plain ones.
 	label:
 		decodeEntities(post.title.rendered).replace(/[‘’]/g, "'").replace(/[“”]/g, '"') ||
-		__('(Tanpa judul)', 'pulsetech-core'),
+		__('(No title)', 'pulsetech-core'),
 });
 
 const PostPicker = ({ postId, onChange }) => {
@@ -67,7 +67,7 @@ const PostPicker = ({ postId, onChange }) => {
 	return (
 		<ComboboxControl
 			__next40pxDefaultSize
-			label={__('Artikel', 'pulsetech-core')}
+			label={__('Article', 'pulsetech-core')}
 			value={postId || null}
 			options={options}
 			isLoading={isLoading}
@@ -83,7 +83,7 @@ const UnavailableNotice = () => {
 			icon="star-filled"
 			label={__('Article Spotlight', 'pulsetech-core')}
 			instructions={__(
-				'Artikel ini tidak tampil di situs karena belum terbit, sudah dihapus, atau berpassword.',
+				'This article is not shown on the site because it is unpublished, deleted or password protected.',
 				'pulsetech-core',
 			)}
 		/>
@@ -99,7 +99,7 @@ const Edit = ({ attributes, setAttributes }) => {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={__('Artikel pilihan', 'pulsetech-core')}>
+				<PanelBody title={__('Selected article', 'pulsetech-core')}>
 					<Flex direction="column" gap={4}>
 						{!!postId && picker}
 						<SelectControl
@@ -119,7 +119,7 @@ const Edit = ({ attributes, setAttributes }) => {
 							onChange={(value) => setAttributes({ layout: value })}
 						/>
 						<ToggleControl
-							label={__('Tampilkan excerpt', 'pulsetech-core')}
+							label={__('Show excerpt', 'pulsetech-core')}
 							checked={showExcerpt}
 							onChange={(value) => setAttributes({ showExcerpt: value })}
 						/>

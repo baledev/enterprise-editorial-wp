@@ -5,7 +5,7 @@
 	"title": "Topic Collection",
 	"category": "pulsetech",
 	"icon": "grid-view",
-	"description": "Kumpulan artikel terbaru per topik.",
+	"description": "The latest articles of a topic.",
 	"textdomain": "pulsetech-core",
 	"attributes": {
 		"topicId": {

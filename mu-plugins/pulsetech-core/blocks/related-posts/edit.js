@@ -9,7 +9,7 @@ const EmptyNotice = () => {
 			icon="admin-links"
 			label={__('Related Posts', 'pulsetech-core')}
 			instructions={__(
-				'Belum ada artikel terkait, jadi block tidak tampil di situs. Pratinjau memakai topik yang sudah disimpan.',
+				'There are no related articles yet, so the block is not shown on the site. The preview uses the saved topics.',
 				'pulsetech-core',
 			)}
 		/>
