@@ -7,7 +7,7 @@
  * Core validates attributes against block.json and fills the defaults, but it does
  * not cast them: a number can arrive as a numeric string.
  *
- * @var array{topicId: int|float|string, perPage: int|float|string, layout: string, flag: string, excludeShown: bool, headingLevel: int|float|string, paginate: bool, showReadingTime: bool, showCode: bool} $attributes Block attributes.
+ * @var array{topicId: int|float|string, perPage: int|float|string, layout: string, flag: string, excludeShown: bool, headingLevel: int|float|string, paginate: bool, showReadingTime: bool, showCode: bool, inherit: bool} $attributes Block attributes.
  */
 
 use PulseTech\Core\Content\CodeSample;
@@ -20,73 +20,88 @@ $per_page = max( 1, min( 12, (int) $attributes['perPage'] ) );
 $layout   = in_array( $attributes['layout'], [ 'card', 'list', 'text', 'lead', 'numbered', 'feed' ], true ) ? $attributes['layout'] : 'card';
 $flag     = in_array( $attributes['flag'], [ 'featured', 'opinion', 'tutorial' ], true ) ? $attributes['flag'] : '';
 
+// An archive or search template lists what the request asked for. The editor
+// preview has no such query, so it shows the newest articles.
+$inherit = $attributes['inherit'] && ! wp_is_serving_rest_request();
+
+if ( $inherit ) {
+	$topic_id = 0;
+	$flag     = '';
+}
+
 // The first two layouts predate the topic label and keep their markup.
 $has_labels = ! in_array( $layout, [ 'card', 'list' ], true );
-$shown      = $attributes['excludeShown'] ? ShownPosts::ids() : [];
+$shown      = $attributes['excludeShown'] && ! $inherit ? ShownPosts::ids() : [];
 $title_tag  = 'h' . max( 1, min( 4, (int) $attributes['headingLevel'] ) );
-$paginate   = (bool) $attributes['paginate'];
+$paginate   = $attributes['paginate'] && ! $inherit;
 
 // An own query variable: /page/N/ belongs to the main query and would give a 404.
 $feed_page = $paginate ? max( 1, (int) filter_input( INPUT_GET, 'feed-page', FILTER_SANITIZE_NUMBER_INT ) ) : 1;
 
-$permalinks = get_option( 'permalink_structure' );
+if ( $inherit ) {
+	// A copy, so that the loop of the main query stays where it is.
+	$collection = clone $GLOBALS['wp_query'];
+	$collection->rewind_posts();
+} else {
+	$permalinks = get_option( 'permalink_structure' );
 
-$query_args = [
-	'post_type'              => 'post',
-	'post_status'            => 'publish',
-	'has_password'           => false,
-	'no_found_rows'          => true,
-	'ignore_sticky_posts'    => true,
-	// Extra posts replace the skipped ones; filtering here avoids post__not_in.
-	'posts_per_page'         => $per_page + count( $shown ),
-	// Terms are needed for the topic labels and for a %category% permalink.
-	'update_post_term_cache' => $has_labels || ( is_string( $permalinks ) && str_contains( $permalinks, '%category%' ) ),
-];
-
-$tax_query = [];
-
-if ( $topic_id > 0 ) {
-	$tax_query[] = [
-		'taxonomy' => 'topic',
-		'terms'    => $topic_id,
+	$query_args = [
+		'post_type'              => 'post',
+		'post_status'            => 'publish',
+		'has_password'           => false,
+		'no_found_rows'          => true,
+		'ignore_sticky_posts'    => true,
+		// Extra posts replace the skipped ones; filtering here avoids post__not_in.
+		'posts_per_page'         => $per_page + count( $shown ),
+		// Terms are needed for the topic labels and for a %category% permalink.
+		'update_post_term_cache' => $has_labels || ( is_string( $permalinks ) && str_contains( $permalinks, '%category%' ) ),
 	];
-}
 
-if ( '' !== $flag ) {
-	$tax_query[] = [
-		'taxonomy' => Flag::NAME,
-		'field'    => 'slug',
-		'terms'    => $flag,
-	];
-}
+	$tax_query = [];
 
-if ( $tax_query ) {
-	// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and core caches the query result.
-	$query_args['tax_query'] = $tax_query;
-}
-
-// Pages have to be cut after the exclusion, so the database does it here.
-if ( $paginate ) {
-	$query_args['no_found_rows']  = false;
-	$query_args['posts_per_page'] = $per_page;
-	$query_args['paged']          = $feed_page;
-
-	if ( $shown ) {
-		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Only the articles printed above on this page, a few dozen at most.
-		$query_args['post__not_in'] = $shown;
+	if ( $topic_id > 0 ) {
+		$tax_query[] = [
+			'taxonomy' => 'topic',
+			'terms'    => $topic_id,
+		];
 	}
-}
 
-$collection = new WP_Query( $query_args );
+	if ( '' !== $flag ) {
+		$tax_query[] = [
+			'taxonomy' => Flag::NAME,
+			'field'    => 'slug',
+			'terms'    => $flag,
+		];
+	}
 
-if ( $shown && ! $paginate ) {
-	$unseen = array_filter(
-		$collection->posts,
-		static fn ( $item ): bool => $item instanceof WP_Post && ! in_array( $item->ID, $shown, true )
-	);
+	if ( $tax_query ) {
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Term tables are indexed and core caches the query result.
+		$query_args['tax_query'] = $tax_query;
+	}
 
-	$collection->posts      = array_slice( array_values( $unseen ), 0, $per_page );
-	$collection->post_count = count( $collection->posts );
+	// Pages have to be cut after the exclusion, so the database does it here.
+	if ( $paginate ) {
+		$query_args['no_found_rows']  = false;
+		$query_args['posts_per_page'] = $per_page;
+		$query_args['paged']          = $feed_page;
+
+		if ( $shown ) {
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Only the articles printed above on this page, a few dozen at most.
+			$query_args['post__not_in'] = $shown;
+		}
+	}
+
+	$collection = new WP_Query( $query_args );
+
+	if ( $shown && ! $paginate ) {
+		$unseen = array_filter(
+			$collection->posts,
+			static fn ( $item ): bool => $item instanceof WP_Post && ! in_array( $item->ID, $shown, true )
+		);
+
+		$collection->posts      = array_slice( array_values( $unseen ), 0, $per_page );
+		$collection->post_count = count( $collection->posts );
+	}
 }
 
 if ( ! $collection->have_posts() ) {
@@ -107,7 +122,15 @@ $position = 0;
 
 $pagination = '';
 
-if ( $paginate && $collection->max_num_pages > 1 ) {
+if ( $inherit && $collection->max_num_pages > 1 ) {
+	// The pages of the main query have their own URLs, which core builds.
+	$pagination = (string) paginate_links(
+		[
+			'current' => max( 1, (int) filter_var( get_query_var( 'paged' ), FILTER_SANITIZE_NUMBER_INT ) ),
+			'total'   => $collection->max_num_pages,
+		]
+	);
+} elseif ( $paginate && $collection->max_num_pages > 1 ) {
 	$base = is_singular() && ! is_front_page() ? (string) get_permalink( get_queried_object_id() ) : home_url( '/' );
 
 	$pagination = (string) paginate_links(

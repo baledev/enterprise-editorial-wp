@@ -73,6 +73,7 @@ const Edit = ({ attributes, setAttributes }) => {
 		paginate,
 		showReadingTime,
 		showCode,
+		inherit,
 	} = attributes;
 
 	return (
@@ -80,6 +81,15 @@ const Edit = ({ attributes, setAttributes }) => {
 			<InspectorControls>
 				<PanelBody title={__('Koleksi topik', 'pulsetech-core')}>
 					<Flex direction="column" gap={4}>
+						<ToggleControl
+							label={__('Articles of the current page', 'pulsetech-core')}
+							help={__(
+								'For archive and search templates. Topic, number of articles, flag, skipping and pagination settings are then ignored. The preview shows the newest articles.',
+								'pulsetech-core',
+							)}
+							checked={inherit}
+							onChange={(value) => setAttributes({ inherit: value })}
+						/>
 						<TopicPicker
 							topicId={topicId}
 							onChange={(value) => setAttributes({ topicId: value })}

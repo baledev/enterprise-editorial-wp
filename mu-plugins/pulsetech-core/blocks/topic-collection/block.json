@@ -42,6 +42,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"inherit": {
+			"type": "boolean",
+			"default": false
+		},
 		"showCode": {
 			"type": "boolean",
 			"default": false
