@@ -36,6 +36,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │   ├── design-brief.md             # Design token values
 │   ├── design-system.md            # Design decisions
 │   ├── performance-report.md       # Measurements and how to repeat them
+│   ├── qa-report.md                # Contrast, keyboard and Core Web Vitals of the design
 │   ├── roadmap.md                  # Plan by week
 │   └── security-review.md          # REST and block attack tests
 ├── scripts/i18n.sh                 # `npm run i18n`: translation files of theme and plugin

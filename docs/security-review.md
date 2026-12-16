@@ -95,3 +95,30 @@ Hero dengan gambar latar yang sah, disimpan contributor, tetap valid saat dibuka
 - **Penulis bisa pin post sendiri** karena syaratnya `edit_post`. `_pt_pinned` belum dibaca query mana pun; tinjau lagi syaratnya sebelum dipakai untuk menaikkan artikel.
 - **`imageUrl` Hero tidak dibatasi** ke Media Library, sehingga penulis bisa memakai gambar dari host lain. Editor perlu memeriksanya saat review.
 - **Belum dicakup:** rate limiting, Content-Security-Policy, plugin pihak ketiga, dan konfigurasi server produksi.
+
+## New blocks of the design (Issue #100)
+
+Reviewed on 2026-12-17 on the wp-env `tests` instance, with a temporary contributor, author and administrator (application passwords). The accounts and posts were deleted afterwards. Covers what epic #85 added: Ad Slot, Author Bio, Headline Ticker, Table of Contents, TL;DR, the new Topic Collection layouts and attributes, the flag taxonomy and the topic colour.
+
+No script from a contributor or author ran, and no permission check could be bypassed.
+
+| Tested | Result |
+| --- | --- |
+| Ad code from a contributor and an author: `<script>`, `<img onerror>`, `<svg onload>`, `javascript:` in `iframe` and link, `onmouseover` | Removed by KSES on save; nothing dangerous on the anonymous page |
+| Control: `<script>` ad code saved by an administrator | Runs, as intended ([ADR 0005](adr/0005-ad-code-is-a-filtered-block-attribute.md)) |
+| Ad code and slot of a wrong type or value | Replaced by the defaults |
+| Block renderer route for Ad Slot | 401 anonymous; a contributor gets the markup back as JSON, which does not execute |
+| Payloads in title, excerpt, H2 text and anchor, TL;DR, code block, ticker label, author name and bio | Escaped or removed |
+| Chromium on those pages, Home and search, with `mouseover` sent to every element | 0 dialogs, 0 `on*` attributes, 0 `javascript:` links; the control page opened a dialog |
+| Ticker `count=9999`, collection `perPage=9999`, `headingLevel=99`, unknown `layout`, `flag`, `topicId` | Clamped to 10 and 12 items, or the default |
+| `?feed-page=` negative, text, very large, array, SQL | 200, no PHP or database error |
+| Draft and password posts in ticker, collections, related articles, table of contents | No content shown. Topic archives list a password post as "Protected: title", which is core behaviour |
+| Author Bio | No email address in the output |
+| Contributor and author: create or delete a flag, set a topic colour | 403 |
+| Invalid topic colour from an administrator | Stored as empty |
+| REST pin route again | Anonymous 401, another user's post 403, `per_page=9999` 400, non-numeric topic 404 `rest_no_route` |
+| `Cache-Control` | Public for anonymous visitors, `no-store` when logged in |
+
+**Accepted:** anyone who can publish can flag their own article `featured`, `opinion` or `tutorial`, and a featured one reaches the front page. A contributor's flag waits for an editor's review. Restrict `assign_terms` in `Taxonomies\Flag` if only editors should choose.
+
+Not covered: multisite, rate limiting, Content-Security-Policy, third-party ad or newsletter scripts, and the production server.
