@@ -33,6 +33,12 @@ Topic colours, used by the header menu and the article kicker:
 | `topic-data` | `#8A5A00` | `#E0B04A` |
 | `topic-startup` | `#B0306F` | `#F08CC0` |
 
+## Style variations
+
+**Appearance → Editor → Styles → Browse styles** changes the colours without code. `themes/pulsetech-theme/styles/` holds `violet.json` and `ember.json`; each one carries a full light palette and its own `settings.custom.dark`. Topic colours are the same in all of them. Text pairs (foreground, muted, hyperlink and topic colours on background and surface; paper on primary, ink and frame) reach 4.5:1 in both modes.
+
+A variation chosen in the Site Editor is stored in the database, so a later change to its file does not reach that site until it is chosen again.
+
 ## Fonts
 
 Self-hosted variable `woff2`, latin subset, SIL Open Font License 1.1.
