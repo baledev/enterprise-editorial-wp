@@ -29,6 +29,9 @@ final class Plugin {
 	 * @return void
 	 */
 	public function init_modules(): void {
+		// Before the modules, which translate their labels while registering.
+		load_muplugin_textdomain( 'pulsetech-core', basename( dirname( __DIR__ ) ) . '/languages' );
+
 		ModuleInitialization::instance()->init_classes( __DIR__ );
 	}
 }

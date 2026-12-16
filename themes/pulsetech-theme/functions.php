@@ -80,6 +80,7 @@ add_action(
 add_action(
 	'after_setup_theme',
 	static function () {
+		load_theme_textdomain( 'pulsetech-theme', get_theme_file_path( 'languages' ) );
 		remove_theme_support( 'core-block-patterns' );
 		add_editor_style( 'dist/css/frontend.css' );
 	}

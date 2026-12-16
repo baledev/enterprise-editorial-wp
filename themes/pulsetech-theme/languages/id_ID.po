@@ -1,0 +1,467 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: id_ID\n"
+"Language-Team: Indonesian\n"
+"Last-Translator: \n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-16T16:54:38+00:00\n"
+"POT-Creation-Date: 2026-12-16T16:47:29+00:00\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+
+#. Theme Name of the theme
+#. Author of the theme
+#: style.css:2
+#: style.css:3
+#: functions.php:76
+msgid "PulseTech"
+msgstr "PulseTech"
+
+#. Description of the theme
+#: style.css:4
+msgid "Block theme for PulseTech Magazine"
+msgstr "Tema blok untuk Majalah PulseTech"
+
+#: functions.php:155
+msgid "Copy"
+msgstr "Salin"
+
+#: functions.php:156
+#: patterns/copy-link.php:14
+msgid "Copied"
+msgstr "Tersalin"
+
+#: functions.php:157
+#: patterns/copy-link.php:14
+msgid "Copy blocked"
+msgstr "Penyalinan diblokir"
+
+#: functions.php:223
+msgid "Updated"
+msgstr "Diperbarui"
+
+#: patterns/color-scheme-toggle.php:3
+msgctxt "Pattern title"
+msgid "Dark mode toggle"
+msgstr "Tombol mode gelap"
+
+#: patterns/color-scheme-toggle.php:14
+msgid "Dark mode"
+msgstr "Mode gelap"
+
+#: patterns/copy-link.php:3
+msgctxt "Pattern title"
+msgid "Copy link button"
+msgstr "Tombol salin tautan"
+
+#: patterns/copy-link.php:14
+msgid "Copy link"
+msgstr "Salin tautan"
+
+#: patterns/footer.php:3
+msgctxt "Pattern title"
+msgid "Site footer"
+msgstr "Footer situs"
+
+#: patterns/footer.php:26
+#: patterns/header.php:30
+#: patterns/header.php:49
+msgid "Topics"
+msgstr "Topik"
+
+#: patterns/footer.php:37
+msgid "Publication"
+msgstr "Publikasi"
+
+#: patterns/footer.php:47
+msgid "Follow"
+msgstr "Ikuti"
+
+#: patterns/footer.php:49
+msgid "RSS feed"
+msgstr "Umpan RSS"
+
+#: patterns/header.php:3
+msgctxt "Pattern title"
+msgid "Site header"
+msgstr "Header situs"
+
+#: patterns/header.php:19
+msgid "Topics menu"
+msgstr "Menu topik"
+
+#: patterns/header.php:38
+#: patterns/header.php:61
+msgid "Search"
+msgstr "Cari"
+
+#: patterns/header.php:44
+msgid "Subscribe"
+msgstr "Berlangganan"
+
+#: patterns/header.php:60
+#: patterns/search-form.php:13
+msgid "Search articles"
+msgstr "Cari artikel"
+
+#: patterns/hero-editorial.php:3
+msgctxt "Pattern title"
+msgid "Editorial Hero"
+msgstr "Hero editorial"
+
+#: patterns/hero-editorial.php:6
+msgctxt "Pattern description"
+msgid "Full-width hero with kicker, headline, and CTA."
+msgstr "Hero selebar layar dengan kicker, judul, dan tombol ajakan."
+
+#: patterns/hero-editorial.php:14
+msgid "TECHNOLOGY"
+msgstr "TEKNOLOGI"
+
+#: patterns/hero-editorial.php:18
+msgid "Headline goes here"
+msgstr "Tulis judul di sini"
+
+#: patterns/hero-editorial.php:23
+msgid "Read more"
+msgstr "Baca selengkapnya"
+
+#: patterns/home.php:3
+msgctxt "Pattern title"
+msgid "Home page"
+msgstr "Halaman beranda"
+
+#: patterns/home.php:49
+#: patterns/latest-heading.php:14
+msgid "Latest"
+msgstr "Terbaru"
+
+#: patterns/home.php:67
+msgid "Opinion"
+msgstr "Opini"
+
+#. translators: %s: topic name.
+#: patterns/home.php:102
+#, php-format
+msgid "All %s"
+msgstr "Semua %s"
+
+#: patterns/home.php:125
+msgid "Editor's picks"
+msgstr "Pilihan editor"
+
+#: patterns/home.php:145
+msgid "Tutorials"
+msgstr "Tutorial"
+
+#: patterns/home.php:168
+msgid "More stories"
+msgstr "Artikel lainnya"
+
+#: patterns/latest-articles-title.php:3
+msgctxt "Pattern title"
+msgid "Latest articles title"
+msgstr "Judul artikel terbaru"
+
+#: patterns/latest-articles-title.php:14
+msgid "Latest articles"
+msgstr "Artikel terbaru"
+
+#: patterns/latest-heading.php:3
+msgctxt "Pattern title"
+msgid "Latest heading"
+msgstr "Judul Terbaru"
+
+#: patterns/newsletter.php:3
+msgctxt "Pattern title"
+msgid "Newsletter"
+msgstr "Buletin"
+
+#: patterns/newsletter.php:15
+msgid "Weekly briefing"
+msgstr "Ringkasan mingguan"
+
+#: patterns/newsletter.php:19
+msgid "The AI and cloud stories that change how you build."
+msgstr "Berita AI dan cloud yang mengubah cara Anda membangun."
+
+#: patterns/newsletter.php:23
+msgid "Follow the RSS feed"
+msgstr "Ikuti umpan RSS"
+
+#: patterns/no-articles.php:3
+msgctxt "Pattern title"
+msgid "No articles"
+msgstr "Tidak ada artikel"
+
+#: patterns/no-articles.php:14
+msgid "No articles found."
+msgstr "Tidak ada artikel."
+
+#: patterns/no-results.php:3
+msgctxt "Pattern title"
+msgid "No search results"
+msgstr "Tidak ada hasil pencarian"
+
+#: patterns/no-results.php:17
+msgid "No articles match your search. Try other words, or browse a topic."
+msgstr "Tidak ada artikel yang cocok dengan pencarian Anda. Coba kata lain, atau jelajahi salah satu topik."
+
+#: patterns/not-found.php:3
+msgctxt "Pattern title"
+msgid "Page not found"
+msgstr "Halaman tidak ditemukan"
+
+#: patterns/not-found.php:14
+msgid "Page not found"
+msgstr "Halaman tidak ditemukan"
+
+#: patterns/not-found.php:18
+msgid "The page may have moved or no longer exists. Search for it, or read one of the latest stories."
+msgstr "Halaman ini mungkin sudah dipindahkan atau tidak ada lagi. Cari halamannya, atau baca salah satu artikel terbaru."
+
+#: patterns/search-form.php:3
+msgctxt "Pattern title"
+msgid "Search form"
+msgstr "Formulir pencarian"
+
+#: patterns/search-form.php:13
+msgctxt "form label"
+msgid "Search"
+msgstr "Cari"
+
+#: patterns/search-form.php:13
+msgctxt "button"
+msgid "Search"
+msgstr "Cari"
+
+#: patterns/sidebar.php:3
+msgctxt "Pattern title"
+msgid "Sidebar"
+msgstr "Bilah samping"
+
+#: patterns/sidebar.php:28
+msgid "Popular tags"
+msgstr "Tag populer"
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Campaign Landing"
+msgstr "Halaman kampanye"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header"
+msgstr "Header"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Footer"
+msgstr "Footer"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Newsletter"
+msgstr "Buletin"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Ink"
+msgstr "Tinta"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Header and footer"
+msgstr "Header dan footer"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Paper"
+msgstr "Kertas"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Surface"
+msgstr "Permukaan"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Primary"
+msgstr "Utama"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Accent"
+msgstr "Aksen"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Muted"
+msgstr "Redup"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Background"
+msgstr "Latar belakang"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Foreground"
+msgstr "Teks"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Hyperlink"
+msgstr "Tautan"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Line"
+msgstr "Garis"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: AI"
+msgstr "Topik: AI"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Cloud"
+msgstr "Topik: Cloud"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: DevOps"
+msgstr "Topik: DevOps"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Security"
+msgstr "Topik: Keamanan"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Data"
+msgstr "Topik: Data"
+
+#: theme.json
+#: styles/ember.json
+#: styles/violet.json
+msgctxt "Color name"
+msgid "Topic: Startup"
+msgstr "Topik: Startup"
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Heading"
+msgstr "Judul"
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Body"
+msgstr "Isi"
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Mono"
+msgstr "Mono"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XS"
+msgstr "XS"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Small"
+msgstr "Kecil"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Base"
+msgstr "Dasar"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Large"
+msgstr "Besar"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XL"
+msgstr "XL"
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XXL"
+msgstr "XXL"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "XS"
+msgstr "XS"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "S"
+msgstr "S"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "M"
+msgstr "M"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "L"
+msgstr "L"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "XL"
+msgstr "XL"
+
+#: styles/ember.json
+msgctxt "Style variation name"
+msgid "Ember"
+msgstr "Bara"
+
+#: styles/violet.json
+msgctxt "Style variation name"
+msgid "Violet"
+msgstr "Ungu"
