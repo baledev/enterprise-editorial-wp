@@ -11,6 +11,12 @@
 	overflow-x: auto;
 	padding: var(--wp--preset--spacing--30);
 
+	/* Inside, because the wrapper of the Copy button clips overflow. */
+	&:focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+		outline-offset: -3px;
+	}
+
 	/* Long lines scroll inside the block instead of wrapping. */
 	& code {
 		font-family: inherit;
