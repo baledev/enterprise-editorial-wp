@@ -30,6 +30,13 @@
 	color: var(--wp--preset--color--foreground);
 }
 
+/* The browser default is below 4.5:1 on the dark background. */
+.pulsetech-listing-header__search .wp-block-search__input::placeholder,
+.pulsetech-header__search input::placeholder {
+	color: var(--wp--preset--color--muted);
+	opacity: 1;
+}
+
 .pulsetech-listing-header__search .wp-block-search__button {
 	border-radius: var(--wp--custom--radius);
 }
