@@ -18,13 +18,6 @@ $pulsetech_flags  = get_terms(
 		'fields'   => 'id=>slug',
 	]
 );
-$pulsetech_tags   = get_tags(
-	[
-		'orderby' => 'count',
-		'order'   => 'DESC',
-		'number'  => 8,
-	]
-);
 
 // Without a featured article the newest one leads, so the page keeps its headline.
 $pulsetech_lead_flag = is_array( $pulsetech_flags ) && in_array( 'featured', $pulsetech_flags, true ) ? 'featured' : '';
@@ -169,9 +162,9 @@ $pulsetech_collection(
 <!-- /wp:group --></section>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"pulsetech-home__main pulsetech-container"} -->
-<div class="wp-block-group pulsetech-home__main pulsetech-container"><!-- wp:group {"tagName":"section","className":"pulsetech-home__feed pulsetech-section"} -->
-<section class="wp-block-group pulsetech-home__feed pulsetech-section"><!-- wp:heading {"className":"pulsetech-section__title"} -->
+<!-- wp:group {"className":"pulsetech-listing pulsetech-container"} -->
+<div class="wp-block-group pulsetech-listing pulsetech-container"><!-- wp:group {"tagName":"section","className":"pulsetech-listing__feed pulsetech-section"} -->
+<section class="wp-block-group pulsetech-listing__feed pulsetech-section"><!-- wp:heading {"className":"pulsetech-section__title"} -->
 <h2 class="wp-block-heading pulsetech-section__title"><?php esc_html_e( 'More stories', 'pulsetech-theme' ); ?></h2>
 <!-- /wp:heading -->
 
@@ -189,30 +182,5 @@ $pulsetech_collection(
 </section>
 <!-- /wp:group -->
 
-<!-- wp:group {"tagName":"aside","className":"pulsetech-home__sidebar"} -->
-<aside class="wp-block-group pulsetech-home__sidebar"><!-- wp:pulsetech/ad-slot {"slot":"sidebar"} /-->
-
-<!-- wp:template-part {"slug":"newsletter"} /-->
-
-<?php if ( is_array( $pulsetech_tags ) && $pulsetech_tags ) : ?>
-<!-- wp:html -->
-<div class="pulsetech-section">
-	<h2 class="pulsetech-section__title"><?php esc_html_e( 'Popular tags', 'pulsetech-theme' ); ?></h2>
-	<ul class="pulsetech-chips">
-		<?php foreach ( $pulsetech_tags as $pulsetech_tag ) : ?>
-			<?php
-			$pulsetech_url = get_term_link( $pulsetech_tag );
-
-			if ( is_string( $pulsetech_url ) ) :
-				?>
-				<li><a href="<?php echo esc_url( $pulsetech_url ); ?>"><?php echo esc_html( $pulsetech_tag->name ); ?></a></li>
-			<?php endif; ?>
-		<?php endforeach; ?>
-	</ul>
-</div>
-<!-- /wp:html -->
-<?php endif; ?>
-
-<!-- wp:pulsetech/ad-slot {"slot":"sidebar-tall"} /--></aside>
-<!-- /wp:group --></div>
+<!-- wp:pattern {"slug":"pulsetech/sidebar"} /--></div>
 <!-- /wp:group -->

@@ -76,6 +76,8 @@ The Ad Slot block reserves a fixed box (`settings.custom.ad`), filled or empty: 
 
 The front page (`templates/front-page.html` and the `pulsetech/home` pattern) has, in order: ticker; lead, Latest and Opinion (`272px | 1fr | 272px`; the lead comes first below 1025px); billboard; AI and Cloud; Editor's picks; a dark tutorials band; and the paginated feed beside a 300px sidebar with the newsletter area (`parts/newsletter.html`) and the eight most used tags. The sizes are in `settings.custom.home`. The lead shows the newest `featured` articles (the newest of all without any), Opinion and Tutorials their flags, and no article is listed twice: a section skips what the sections before it in the document show, so a new opinion piece or tutorial can appear in Latest only. A section without articles is hidden. Topic labels on images are white on the light topic colour in both modes (`settings.custom.label`, a copy of the palette values).
 
+Archive, search, author and 404 pages (`templates/{archive,author,search,404}.html`) use the feed and the sidebar of the front page. The first three list their own articles with the Topic Collection `inherit` setting, paginated by `posts_per_page`; the 404 page lists the five newest. The author page is headed by the Author Bio box, and a search without results suggests the topics.
+
 An article has a 720px text column and a 300px sticky sidebar with a 3rem gap (`settings.custom.article`, which also holds the title and body text sizes). The sidebar is empty until the table of contents and the ads exist, and is hidden at 1024px and below. Below the tags it shows the author box (only for authors with biographical info) and up to three related stories of the same topic.
 
 ```text

@@ -1,0 +1,127 @@
+/*
+ * The feed beside the sidebar, shared by the front page and the listing
+ * templates, and the section parts both use.
+ */
+
+/* Spacing comes from the grids and the section margins, not the block gap. */
+.pulsetech-listing > *,
+.pulsetech-sidebar > * {
+	margin-block: 0;
+	min-inline-size: 0;
+}
+
+:is(.pulsetech-home, .pulsetech-listing) .pt-topics {
+	margin: 0;
+}
+
+.pulsetech-listing-page {
+	padding-block-start: var(--wp--preset--spacing--40);
+}
+
+.pulsetech-listing-header {
+	margin-block-end: var(--wp--preset--spacing--40);
+}
+
+/* The browser default input ignores the palette, most visibly in dark mode. */
+.pulsetech-listing-header__search .wp-block-search__input {
+	background: var(--wp--preset--color--background);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--foreground);
+}
+
+.pulsetech-listing-header__search .wp-block-search__button {
+	border-radius: var(--wp--custom--radius);
+}
+
+.pulsetech-section {
+	--pulsetech-rule: var(--wp--preset--color--foreground);
+}
+
+.pulsetech-section--ai {
+	--pulsetech-rule: var(--wp--preset--color--topic-ai);
+}
+
+.pulsetech-section--cloud {
+	--pulsetech-rule: var(--wp--preset--color--topic-cloud);
+}
+
+.pulsetech-section__header {
+	align-items: baseline;
+	display: flex;
+	gap: var(--wp--preset--spacing--30);
+	justify-content: space-between;
+
+	& a {
+		font-size: var(--wp--preset--font-size--xs);
+		font-weight: 600;
+		text-decoration: none;
+	}
+}
+
+.pulsetech-section__header,
+:where(
+	.pulsetech-section,
+	.pulsetech-section > .pulsetech-container
+) > .pulsetech-section__title {
+	border-block-start: 3px solid var(--pulsetech-rule);
+	margin-block: 0 var(--wp--preset--spacing--30);
+	padding-block-start: var(--wp--preset--spacing--20);
+}
+
+:is(.pulsetech-home, .pulsetech-listing) .pulsetech-section__title {
+	font-size: var(--wp--custom--collection--card-title-size);
+}
+
+/* A section without articles would be a heading over nothing. */
+:where(.pulsetech-home) .pulsetech-section:not(:has(.pt-topics, .pulsetech-chips)) {
+	display: none;
+}
+
+.pulsetech-listing {
+	align-items: start;
+	display: grid;
+	gap: var(--wp--preset--spacing--50);
+	grid-template-columns: minmax(0, 1fr) var(--wp--custom--home--sidebar-width);
+}
+
+.pulsetech-sidebar {
+	display: grid;
+	gap: var(--wp--preset--spacing--40);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.pulsetech-newsletter {
+	border-radius: var(--wp--custom--radius);
+	padding: var(--wp--preset--spacing--40);
+
+	& > * {
+		margin-block: 0 var(--wp--preset--spacing--20);
+	}
+}
+
+.pulsetech-chips {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--wp--preset--font-size--xs);
+	gap: var(--wp--preset--spacing--20);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	& a {
+		border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+		border-radius: 999px;
+		color: inherit;
+		display: block;
+		padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+		text-decoration: none;
+	}
+}
+
+@media (max-width: 1024px) {
+
+	.pulsetech-listing {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

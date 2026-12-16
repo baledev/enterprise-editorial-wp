@@ -21,6 +21,11 @@
 		margin: 0;
 	}
 
+	/* On the author archive the name is the page title. */
+	& .pt-author-bio__name:is(h1) {
+		font-size: var(--wp--preset--font-size--xl);
+	}
+
 	& .pt-author-bio__description {
 		color: var(--wp--preset--color--muted);
 
