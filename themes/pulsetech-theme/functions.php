@@ -70,6 +70,51 @@ function get_publication_pages(): array {
 	return $query->posts;
 }
 
+/**
+ * Share links of an article: plain intent URLs, with no script or SDK.
+ *
+ * The URL and the title are percent-encoded, so that `mailto:` and the
+ * query strings stay valid. No tracking parameters are added.
+ *
+ * @param string $url   Permalink of the article.
+ * @param string $title Plain-text title of the article.
+ * @return array<int, array{id: string, name: string, label: string, url: string, external: bool}>
+ */
+function get_share_links( string $url, string $title ): array {
+	$u = rawurlencode( $url );
+	$t = rawurlencode( $title );
+
+	$channels = [
+		'x'        => [ 'X', "https://x.com/intent/post?text={$t}&url={$u}" ],
+		'facebook' => [ 'Facebook', "https://www.facebook.com/sharer/sharer.php?u={$u}" ],
+		'linkedin' => [ 'LinkedIn', "https://www.linkedin.com/sharing/share-offsite/?url={$u}" ],
+		'whatsapp' => [ 'WhatsApp', 'https://wa.me/?text=' . rawurlencode( "{$title} {$url}" ) ],
+		'telegram' => [ 'Telegram', "https://t.me/share/url?url={$u}&text={$t}" ],
+		'email'    => [ __( 'Email', 'pulsetech-theme' ), "mailto:?subject={$t}&body={$u}" ],
+	];
+
+	$links = [];
+
+	foreach ( $channels as $id => [ $name, $href ] ) {
+		if ( 'email' === $id ) {
+			$label = __( 'Share by email', 'pulsetech-theme' );
+		} else {
+			/* translators: %s: name of a sharing channel, for example Facebook. */
+			$label = sprintf( __( 'Share on %s (opens in a new tab)', 'pulsetech-theme' ), $name );
+		}
+
+		$links[] = [
+			'id'       => $id,
+			'name'     => $name,
+			'label'    => $label,
+			'url'      => $href,
+			'external' => 'email' !== $id,
+		];
+	}
+
+	return $links;
+}
+
 add_action(
 	'init',
 	static function () {

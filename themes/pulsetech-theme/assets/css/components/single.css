@@ -39,7 +39,15 @@
 	z-index: 10;
 }
 
-.pulsetech-copy-link {
+.pulsetech-share {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	margin-inline-start: auto;
+}
+
+.pulsetech-share__link,
+.pulsetech-share__button {
 	background: none;
 	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
 	border-radius: var(--wp--custom--radius);
@@ -48,11 +56,15 @@
 	font: inherit;
 	font-size: var(--wp--preset--font-size--xs);
 	font-weight: 600;
-	margin-inline-start: auto;
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+	text-decoration: none;
 
 	&[hidden] {
 		display: none;
+	}
+
+	&:hover {
+		border-color: currentcolor;
 	}
 
 	&:focus-visible {
