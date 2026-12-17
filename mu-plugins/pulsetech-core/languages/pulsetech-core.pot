@@ -6,7 +6,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T16:54:36+00:00\n"
+"POT-Creation-Date: 2026-12-17T03:57:51+00:00\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: pulsetech-core\n"
@@ -17,8 +17,14 @@ msgstr ""
 msgid "Advertisement"
 msgstr ""
 
+#. translators: %s: guest author name.
+#: blocks/author-bio/render.php:57
+#, php-format
+msgid "About %s"
+msgstr ""
+
 #. translators: %s: author name.
-#: blocks/author-bio/render.php:51
+#: blocks/author-bio/render.php:69
 #, php-format
 msgid "All articles by %s"
 msgstr ""
@@ -54,6 +60,19 @@ msgstr ""
 
 #: plugin.php:24
 msgid "PulseTech Core is not running because its Composer dependencies are missing. In wp-content/mu-plugins/pulsetech-core, run:"
+msgstr ""
+
+#: src/Content/GuestAuthors.php:160
+#: src/Content/GuestAuthors.php:196
+msgid "Guest authors"
+msgstr ""
+
+#: src/Content/GuestAuthors.php:191
+msgid "No published guest authors yet."
+msgstr ""
+
+#: src/Content/GuestAuthors.php:195
+msgid "Credited in the byline before the post author. The post author still owns the article."
 msgstr ""
 
 #: src/Content/TopicColor.php:95

@@ -7,6 +7,7 @@
 
 namespace PulseTech\Core\Seo;
 
+use PulseTech\Core\Content\GuestAuthors;
 use TenupFramework\Module;
 use TenupFramework\ModuleInterface;
 use WP_Post;
@@ -111,6 +112,32 @@ final class ArticleMeta implements ModuleInterface {
 		 * @param bool $active Whether to skip the output.
 		 */
 		return (bool) apply_filters( 'pulsetech_core_seo_plugin_active', $active );
+	}
+
+	/**
+	 * Credited authors: the guest authors when there are any, else the post author.
+	 *
+	 * @param WP_Post $post The article.
+	 * @return array<string, string>|array<int, array<string, string>>
+	 */
+	private function authors( WP_Post $post ): array {
+		$guests = GuestAuthors::for_post( $post->ID );
+
+		if ( [] === $guests ) {
+			return [
+				'@type' => 'Person',
+				'name'  => get_the_author_meta( 'display_name', (int) $post->post_author ),
+			];
+		}
+
+		return array_map(
+			static fn( WP_Post $guest ): array => [
+				'@type' => 'Person',
+				'name'  => wp_strip_all_tags( get_the_title( $guest ) ),
+				'url'   => (string) get_permalink( $guest ),
+			],
+			$guests
+		);
 	}
 
 	/**
@@ -237,10 +264,7 @@ final class ArticleMeta implements ModuleInterface {
 			],
 			'datePublished'    => (string) get_post_time( 'c', true, $post ),
 			'dateModified'     => (string) get_post_modified_time( 'c', true, $post ),
-			'author'           => [
-				'@type' => 'Person',
-				'name'  => get_the_author_meta( 'display_name', (int) $post->post_author ),
-			],
+			'author'           => $this->authors( $post ),
 			'publisher'        => $publisher,
 		];
 

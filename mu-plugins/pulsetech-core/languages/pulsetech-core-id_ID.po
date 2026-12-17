@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Indonesian\n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-16T16:54:38+00:00\n"
+"PO-Revision-Date: 2026-12-17T03:57:53+00:00\n"
 "POT-Creation-Date: 2026-12-16T16:47:29+00:00\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Project-Id-Version: \n"
@@ -17,8 +17,14 @@ msgstr ""
 msgid "Advertisement"
 msgstr "Iklan"
 
+#. translators: %s: guest author name.
+#: blocks/author-bio/render.php:57
+#, php-format
+msgid "About %s"
+msgstr "Tentang %s"
+
 #. translators: %s: author name.
-#: blocks/author-bio/render.php:51
+#: blocks/author-bio/render.php:69
 #, php-format
 msgid "All articles by %s"
 msgstr "Semua artikel oleh %s"
@@ -55,6 +61,19 @@ msgstr "Halaman artikel"
 #: plugin.php:24
 msgid "PulseTech Core is not running because its Composer dependencies are missing. In wp-content/mu-plugins/pulsetech-core, run:"
 msgstr "PulseTech Core tidak berjalan karena dependensi Composer belum terpasang. Di wp-content/mu-plugins/pulsetech-core, jalankan:"
+
+#: src/Content/GuestAuthors.php:160
+#: src/Content/GuestAuthors.php:196
+msgid "Guest authors"
+msgstr "Penulis tamu"
+
+#: src/Content/GuestAuthors.php:191
+msgid "No published guest authors yet."
+msgstr "Belum ada penulis tamu yang terbit."
+
+#: src/Content/GuestAuthors.php:195
+msgid "Credited in the byline before the post author. The post author still owns the article."
+msgstr "Dicantumkan di byline sebelum penulis pos. Penulis pos tetap pemilik artikel."
 
 #: src/Content/TopicColor.php:95
 #: src/Content/TopicColor.php:111
