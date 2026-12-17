@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T04:17:45+00:00\n"
+"POT-Creation-Date: 2026-12-17T04:28:03+00:00\n"
 "Project-Id-Version: PulseTech 0.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/pulsetech-theme\n"
 "X-Domain: pulsetech-theme\n"
@@ -18,7 +18,7 @@ msgstr ""
 #. Author of the theme
 #: style.css:2
 #: style.css:3
-#: functions.php:121
+#: functions.php:148
 msgid "PulseTech"
 msgstr ""
 
@@ -27,35 +27,35 @@ msgstr ""
 msgid "Block theme for PulseTech Magazine"
 msgstr ""
 
-#: functions.php:93
+#: functions.php:115
 msgid "Email"
 msgstr ""
 
-#: functions.php:100
+#: functions.php:125
 msgid "Share by email"
 msgstr ""
 
 #. translators: %s: name of a sharing channel, for example Facebook.
-#: functions.php:103
+#: functions.php:128
 #, php-format
 msgid "Share on %s (opens in a new tab)"
 msgstr ""
 
-#: functions.php:202
+#: functions.php:229
 msgid "Copy"
 msgstr ""
 
-#: functions.php:203
-#: patterns/share-links.php:27
+#: functions.php:230
+#: patterns/share-links.php:45
 msgid "Copied"
 msgstr ""
 
-#: functions.php:204
-#: patterns/share-links.php:27
+#: functions.php:231
+#: patterns/share-links.php:45
 msgid "Copy blocked"
 msgstr ""
 
-#: functions.php:270
+#: functions.php:297
 msgid "Updated"
 msgstr ""
 
@@ -250,15 +250,23 @@ msgctxt "Pattern title"
 msgid "Share links"
 msgstr ""
 
-#: patterns/share-links.php:22
-msgid "Share this article"
-msgstr ""
-
-#: patterns/share-links.php:26
+#: patterns/share-links.php:27
 msgid "Share"
 msgstr ""
 
-#: patterns/share-links.php:27
+#: patterns/share-links.php:31
+msgid "Share this article"
+msgstr ""
+
+#: patterns/share-links.php:32
+msgid "Close"
+msgstr ""
+
+#: patterns/share-links.php:44
+msgid "More options"
+msgstr ""
+
+#: patterns/share-links.php:45
 msgid "Copy link"
 msgstr ""
 
