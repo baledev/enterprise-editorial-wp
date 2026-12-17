@@ -8,6 +8,7 @@
 namespace PulseTech\Core\Seo;
 
 use PulseTech\Core\Content\GuestAuthors;
+use PulseTech\Core\Content\Sponsored;
 use TenupFramework\Module;
 use TenupFramework\ModuleInterface;
 use WP_Post;
@@ -274,6 +275,11 @@ final class ArticleMeta implements ModuleInterface {
 
 		if ( $topic instanceof WP_Term ) {
 			$data['articleSection'] = $topic->name;
+		}
+
+		// Paid content is marked for crawlers too (schema.org genre is free text).
+		if ( Sponsored::is_sponsored( $post->ID ) ) {
+			$data['genre'] = Sponsored::SLUG;
 		}
 
 		/**
