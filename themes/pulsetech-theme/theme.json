@@ -136,6 +136,13 @@
 				"titleSize": "clamp(1.875rem, 4vw, 2.625rem)"
 			},
 			"borderWidth": { "accent": "4px", "hairline": "1px", "strong": "2px" },
+			"brand": {
+				"email": "#5B6475",
+				"facebook": "#1877F2",
+				"linkedin": "#0A66C2",
+				"telegram": "#1C8EC6",
+				"whatsapp": "#25D366"
+			},
 			"card": { "minWidth": "18rem" },
 			"collection": {
 				"cardTitleSize": "1.25rem",
@@ -177,6 +184,7 @@
 				"topic-startup": "#B0306F"
 			},
 			"media": { "aspectRatio": "16 / 9" },
+			"overlay": "rgb(11 16 32 / 0.6)",
 			"radius": "6px",
 			"split": { "minWidth": "16rem" },
 			"thumbnail": { "basis": "30%", "maxWidth": "12rem" },

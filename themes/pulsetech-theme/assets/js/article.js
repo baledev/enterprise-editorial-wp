@@ -37,6 +37,38 @@ if (window.navigator.clipboard) {
 	});
 }
 
+// Browsers without the declarative `command` attribute open and close the
+// dialog from script. A click on the backdrop closes it in every browser.
+const dialog = document.getElementById('pulsetech-share-dialog');
+
+if (dialog) {
+	if (!('command' in window.HTMLButtonElement.prototype)) {
+		document.querySelectorAll('[commandfor="pulsetech-share-dialog"]').forEach((button) => {
+			button.addEventListener('click', () => {
+				if (button.getAttribute('command') === 'close') {
+					dialog.close();
+				} else {
+					dialog.showModal();
+				}
+			});
+		});
+	}
+
+	// The padding belongs to the dialog, so test the pointer against its box.
+	dialog.addEventListener('click', ({ clientX, clientY }) => {
+		const box = dialog.getBoundingClientRect();
+		const inside =
+			clientX >= box.left &&
+			clientX <= box.right &&
+			clientY >= box.top &&
+			clientY <= box.bottom;
+
+		if (!inside) {
+			dialog.close();
+		}
+	});
+}
+
 // The links stay as the fallback where the browser cannot share.
 if (window.navigator.share) {
 	document.querySelectorAll('.pulsetech-share__native').forEach((button) => {

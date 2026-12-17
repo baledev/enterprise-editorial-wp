@@ -39,25 +39,20 @@
 	z-index: 10;
 }
 
-.pulsetech-share {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--wp--preset--spacing--20);
-	margin-inline-start: auto;
-}
-
-.pulsetech-share__link,
+.pulsetech-share__trigger,
 .pulsetech-share__button {
+	align-items: center;
 	background: none;
 	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
 	border-radius: var(--wp--custom--radius);
 	color: inherit;
 	cursor: pointer;
+	display: inline-flex;
 	font: inherit;
 	font-size: var(--wp--preset--font-size--xs);
 	font-weight: 600;
+	gap: var(--wp--preset--spacing--20);
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
-	text-decoration: none;
 
 	&[hidden] {
 		display: none;
@@ -70,6 +65,111 @@
 	&:focus-visible {
 		outline: 3px solid var(--wp--preset--color--accent);
 	}
+}
+
+.pulsetech-share__dialog {
+	background: var(--wp--preset--color--background);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--foreground);
+	inline-size: min(24rem, calc(100% - 2 * var(--wp--preset--spacing--30)));
+	padding: var(--wp--preset--spacing--40);
+
+	&::backdrop {
+		background: var(--wp--custom--overlay);
+	}
+}
+
+.pulsetech-share__head {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-block-end: var(--wp--preset--spacing--40);
+}
+
+.pulsetech-share__title {
+	font-size: var(--wp--preset--font-size--large);
+	margin: 0;
+}
+
+.pulsetech-share__close {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	padding: var(--wp--preset--spacing--20);
+
+	&:focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+	}
+}
+
+.pulsetech-share__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--30);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Brand colours are fixed; only X follows the colour scheme. */
+.pulsetech-share__link {
+	--pulsetech-brand: var(--wp--preset--color--foreground);
+	--pulsetech-brand-ink: var(--wp--preset--color--background);
+
+	align-items: center;
+	background: var(--pulsetech-brand);
+	border-radius: 50%;
+	color: var(--pulsetech-brand-ink);
+	display: inline-flex;
+	justify-content: center;
+	padding: var(--wp--preset--spacing--30);
+	text-decoration: none;
+
+	&:hover {
+		opacity: 0.85;
+	}
+
+	&:focus-visible {
+		outline: 3px solid var(--wp--preset--color--accent);
+		outline-offset: 2px;
+	}
+}
+
+.pulsetech-share__link--facebook {
+	--pulsetech-brand: var(--wp--custom--brand--facebook);
+	--pulsetech-brand-ink: var(--wp--preset--color--paper);
+}
+
+.pulsetech-share__link--linkedin {
+	--pulsetech-brand: var(--wp--custom--brand--linkedin);
+	--pulsetech-brand-ink: var(--wp--preset--color--paper);
+}
+
+/* White on this green is 2:1, so the icon is dark. */
+.pulsetech-share__link--whatsapp {
+	--pulsetech-brand: var(--wp--custom--brand--whatsapp);
+	--pulsetech-brand-ink: var(--wp--preset--color--ink);
+}
+
+.pulsetech-share__link--telegram {
+	--pulsetech-brand: var(--wp--custom--brand--telegram);
+	--pulsetech-brand-ink: var(--wp--preset--color--paper);
+}
+
+.pulsetech-share__link--email {
+	--pulsetech-brand: var(--wp--custom--brand--email);
+	--pulsetech-brand-ink: var(--wp--preset--color--paper);
+}
+
+.pulsetech-share__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	margin-block-start: var(--wp--preset--spacing--40);
 }
 
 .pulsetech-article__breadcrumbs {
@@ -119,6 +219,7 @@
 .pulsetech-article__byline {
 	border-block: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--line);
 	padding-block: var(--wp--preset--spacing--30);
+	position: relative;
 
 	& .wp-block-post-date,
 	& .wp-block-post-time-to-read {
@@ -128,10 +229,23 @@
 	}
 }
 
-/* On its own line, above the dates. */
+/*
+ * The Share button sits beside the author, out of the flow, so that its height
+ * adds no space between the author and the dates. The author line leaves room
+ * for it.
+ */
+.pulsetech-article__byline .pulsetech-share {
+	inset-block-start: var(--wp--preset--spacing--30);
+	inset-inline-end: 0;
+
+	/* Centres the taller button on the author line. */
+	margin: calc(-1 * var(--wp--preset--spacing--20)) 0 0;
+	position: absolute;
+}
+
 .pulsetech-article__author {
-	flex-basis: 100%;
 	font-weight: 700;
+	padding-inline-end: 7rem;
 
 	& a {
 		color: inherit;
