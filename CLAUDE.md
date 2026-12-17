@@ -112,7 +112,7 @@ difference in the audit, do not "fix" it silently.
 - Local env: `@wordpress/env` (PHP 8.4, Query Monitor, optional Redis). Root scripts:
   `env:start`, `env:stop`, `wp`, `build`, `start`, `lint:js`, `lint:style`, `test:unit`, `test`.
 - `mu-plugins/pulsetech-core`, loaded by `mu-plugins/pulsetech-core-loader.php` (Composer, `10up/wp-framework`, PSR-4 `PulseTech\Core\` -> `src/`):
-  `Plugin`, `PostTypes\GuestAuthor`, `PostTypes\Campaign` (empty file),
+  `Plugin`, `PostTypes\GuestAuthor`,
   `Taxonomies\Topic` (taxonomy `topic`), `Editor\AllowedBlocks`, `Blocks\Registrar`
   (registers `dist/blocks/*/block.json` and block category `pulsetech`),
   `Http\CacheHeaders`, `Rest\ArticlesController` (`pulsetech/v1`, explicit

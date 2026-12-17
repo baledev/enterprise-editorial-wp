@@ -99,7 +99,6 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Seo\ArticleMeta` | `Seo/ArticleMeta.php` | Prints `NewsArticle` JSON-LD, Open Graph and Twitter Card tags in `wp_head` (ADR 0006) |
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |
 | `PostTypes\GuestAuthor` | `PostTypes/GuestAuthor.php` | Registers the `guest_author` post type, linked to articles by `Content\GuestAuthors` |
-| `PostTypes\Campaign` | `PostTypes/Campaign.php` | Placeholder for a `campaign` post type: the file is empty, the class does not exist |
 | `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`, `tutorial`) for `post` |
 | `Taxonomies\Topic` | `Taxonomies/Topic.php` | Registers the `topic` taxonomy for `post` |
 
@@ -118,6 +117,7 @@ New decisions are recorded in [`docs/adr/`](adr/), one file each:
 | [0003](adr/0003-blocks-live-in-the-mu-plugin.md) | Custom blocks live in the must-use plugin |
 | [0004](adr/0004-design-source-html-mockups.md) | The design source is the specification and HTML mockups, not Figma |
 | [0007](adr/0007-guest-authors-are-linked-by-post-meta.md) | Guest authors are linked to articles by post meta |
+| [0008](adr/0008-no-campaign-post-type.md) | No campaign post type: the landing stays a page template |
 
 The records below (ADR-001 to 021) were written before that folder existed. They are kept as history, translated from Indonesian.
 
