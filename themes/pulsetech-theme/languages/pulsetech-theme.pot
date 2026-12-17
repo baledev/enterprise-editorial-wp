@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T16:54:34+00:00\n"
+"POT-Creation-Date: 2026-12-17T04:17:45+00:00\n"
 "Project-Id-Version: PulseTech 0.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/pulsetech-theme\n"
 "X-Domain: pulsetech-theme\n"
@@ -18,7 +18,7 @@ msgstr ""
 #. Author of the theme
 #: style.css:2
 #: style.css:3
-#: functions.php:76
+#: functions.php:121
 msgid "PulseTech"
 msgstr ""
 
@@ -27,21 +27,35 @@ msgstr ""
 msgid "Block theme for PulseTech Magazine"
 msgstr ""
 
-#: functions.php:155
+#: functions.php:93
+msgid "Email"
+msgstr ""
+
+#: functions.php:100
+msgid "Share by email"
+msgstr ""
+
+#. translators: %s: name of a sharing channel, for example Facebook.
+#: functions.php:103
+#, php-format
+msgid "Share on %s (opens in a new tab)"
+msgstr ""
+
+#: functions.php:202
 msgid "Copy"
 msgstr ""
 
-#: functions.php:156
-#: patterns/copy-link.php:14
+#: functions.php:203
+#: patterns/share-links.php:27
 msgid "Copied"
 msgstr ""
 
-#: functions.php:157
-#: patterns/copy-link.php:14
+#: functions.php:204
+#: patterns/share-links.php:27
 msgid "Copy blocked"
 msgstr ""
 
-#: functions.php:223
+#: functions.php:270
 msgid "Updated"
 msgstr ""
 
@@ -52,15 +66,6 @@ msgstr ""
 
 #: patterns/color-scheme-toggle.php:14
 msgid "Dark mode"
-msgstr ""
-
-#: patterns/copy-link.php:3
-msgctxt "Pattern title"
-msgid "Copy link button"
-msgstr ""
-
-#: patterns/copy-link.php:14
-msgid "Copy link"
 msgstr ""
 
 #: patterns/footer.php:3
@@ -238,6 +243,23 @@ msgstr ""
 #: patterns/search-form.php:13
 msgctxt "button"
 msgid "Search"
+msgstr ""
+
+#: patterns/share-links.php:3
+msgctxt "Pattern title"
+msgid "Share links"
+msgstr ""
+
+#: patterns/share-links.php:22
+msgid "Share this article"
+msgstr ""
+
+#: patterns/share-links.php:26
+msgid "Share"
+msgstr ""
+
+#: patterns/share-links.php:27
+msgid "Copy link"
 msgstr ""
 
 #: patterns/sidebar.php:3
