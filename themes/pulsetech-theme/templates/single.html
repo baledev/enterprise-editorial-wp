@@ -10,16 +10,22 @@
 
 <!-- wp:post-title {"level":1,"className":"pulsetech-article__title","lock":{"move":true,"remove":true}} /-->
 
-<!-- wp:group {"className":"pulsetech-article__byline","style":{"spacing":{"blockGap":{"top":"0","left":"var:preset|spacing|30"}}},"layout":{"type":"flex","flexWrap":"wrap"}} -->
-<div class="wp-block-group pulsetech-article__byline"><!-- wp:post-author-name {"isLink":true,"className":"pulsetech-article__author","fontSize":"small"} /-->
+<!-- wp:group {"className":"pulsetech-article__byline","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"},"style":{"spacing":{"blockGap":"var:preset|spacing|30"}}} -->
+<div class="wp-block-group pulsetech-article__byline"><!-- wp:pattern {"slug":"pulsetech/author-avatar"} /-->
 
-<!-- wp:post-date /-->
+<!-- wp:group {"className":"pulsetech-article__people","style":{"spacing":{"blockGap":"0"}}} -->
+<div class="wp-block-group pulsetech-article__people"><!-- wp:post-author-name {"isLink":true,"className":"pulsetech-article__author","fontSize":"small"} /-->
+
+<!-- wp:group {"className":"pulsetech-article__meta","style":{"spacing":{"blockGap":{"top":"0","left":"var:preset|spacing|30"}}},"layout":{"type":"flex","flexWrap":"wrap"}} -->
+<div class="wp-block-group pulsetech-article__meta"><!-- wp:post-date /-->
 
 <!-- wp:post-date {"className":"pulsetech-article__updated","metadata":{"bindings":{"datetime":{"source":"core/post-data","args":{"field":"modified"}}}}} /-->
 
-<!-- wp:post-time-to-read {"displayAsRange":false} /-->
+<!-- wp:post-time-to-read {"displayAsRange":false} /--></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
 
-<!-- wp:pattern {"slug":"pulsetech/copy-link"} /--></div>
+<!-- wp:pattern {"slug":"pulsetech/share-links"} /--></div>
 <!-- /wp:group -->
 
 <!-- wp:post-featured-image {"className":"pulsetech-article__media"} /-->

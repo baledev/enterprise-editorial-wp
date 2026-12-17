@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Indonesian\n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-16T16:54:38+00:00\n"
+"PO-Revision-Date: 2026-12-17T04:28:06+00:00\n"
 "POT-Creation-Date: 2026-12-16T16:47:29+00:00\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Project-Id-Version: \n"
@@ -16,7 +16,7 @@ msgstr ""
 #. Author of the theme
 #: style.css:2
 #: style.css:3
-#: functions.php:76
+#: functions.php:148
 msgid "PulseTech"
 msgstr "PulseTech"
 
@@ -25,21 +25,35 @@ msgstr "PulseTech"
 msgid "Block theme for PulseTech Magazine"
 msgstr "Tema blok untuk Majalah PulseTech"
 
-#: functions.php:155
+#: functions.php:115
+msgid "Email"
+msgstr "Email"
+
+#: functions.php:125
+msgid "Share by email"
+msgstr "Bagikan lewat email"
+
+#. translators: %s: name of a sharing channel, for example Facebook.
+#: functions.php:128
+#, php-format
+msgid "Share on %s (opens in a new tab)"
+msgstr "Bagikan di %s (dibuka di tab baru)"
+
+#: functions.php:229
 msgid "Copy"
 msgstr "Salin"
 
-#: functions.php:156
-#: patterns/copy-link.php:14
+#: functions.php:230
+#: patterns/share-links.php:45
 msgid "Copied"
 msgstr "Tersalin"
 
-#: functions.php:157
-#: patterns/copy-link.php:14
+#: functions.php:231
+#: patterns/share-links.php:45
 msgid "Copy blocked"
 msgstr "Penyalinan diblokir"
 
-#: functions.php:223
+#: functions.php:297
 msgid "Updated"
 msgstr "Diperbarui"
 
@@ -51,15 +65,6 @@ msgstr "Tombol mode gelap"
 #: patterns/color-scheme-toggle.php:14
 msgid "Dark mode"
 msgstr "Mode gelap"
-
-#: patterns/copy-link.php:3
-msgctxt "Pattern title"
-msgid "Copy link button"
-msgstr "Tombol salin tautan"
-
-#: patterns/copy-link.php:14
-msgid "Copy link"
-msgstr "Salin tautan"
 
 #: patterns/footer.php:3
 msgctxt "Pattern title"
@@ -237,6 +242,31 @@ msgstr "Cari"
 msgctxt "button"
 msgid "Search"
 msgstr "Cari"
+
+#: patterns/share-links.php:3
+msgctxt "Pattern title"
+msgid "Share links"
+msgstr "Tautan bagikan"
+
+#: patterns/share-links.php:27
+msgid "Share"
+msgstr "Bagikan"
+
+#: patterns/share-links.php:31
+msgid "Share this article"
+msgstr "Bagikan artikel ini"
+
+#: patterns/share-links.php:32
+msgid "Close"
+msgstr "Tutup"
+
+#: patterns/share-links.php:44
+msgid "More options"
+msgstr "Opsi lainnya"
+
+#: patterns/share-links.php:45
+msgid "Copy link"
+msgstr "Salin tautan"
 
 #: patterns/sidebar.php:3
 msgctxt "Pattern title"
