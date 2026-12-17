@@ -1,0 +1,25 @@
+/* Static pages: one text column, same header and prose as an article. */
+
+.pulsetech-page {
+	display: grid;
+	gap: var(--wp--preset--spacing--50);
+	justify-content: center;
+	padding-block: var(--wp--preset--spacing--40) var(--wp--preset--spacing--60);
+}
+
+.pulsetech-page > * {
+	margin-block: 0;
+	min-inline-size: 0;
+}
+
+.pulsetech-page__body,
+.pulsetech-page__newsletter {
+	inline-size: min(100%, var(--wp--style--global--content-size));
+}
+
+.pulsetech-page .pulsetech-article__title {
+	font-size: var(--wp--custom--article--title-size);
+	letter-spacing: -0.025em;
+	margin-block: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40);
+	overflow-wrap: break-word;
+}
