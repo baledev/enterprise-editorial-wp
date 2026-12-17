@@ -243,6 +243,36 @@
 	position: absolute;
 }
 
+.pulsetech-avatar {
+	align-items: center;
+	background: var(--wp--preset--color--primary);
+	block-size: var(--wp--custom--avatar--size);
+	border-radius: 50%;
+	color: var(--wp--preset--color--paper);
+	display: inline-flex;
+	flex-shrink: 0;
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 700;
+	inline-size: var(--wp--custom--avatar--size);
+	justify-content: center;
+	overflow: hidden;
+	position: relative;
+}
+
+.pulsetech-avatar__image {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	object-fit: cover;
+	opacity: 0;
+	position: absolute;
+
+	/* Set by the article script once the picture has loaded. */
+	&.is-loaded {
+		opacity: 1;
+	}
+}
+
 .pulsetech-article__author {
 	font-weight: 700;
 	padding-inline-end: 7rem;

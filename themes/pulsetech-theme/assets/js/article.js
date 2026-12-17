@@ -24,6 +24,18 @@ window.addEventListener('scroll', update, { passive: true });
 window.addEventListener('resize', update);
 update();
 
+// An author without an avatar answers 404, so the picture stays hidden and the
+// initials under it show. The picture appears only once it has loaded.
+document.querySelectorAll('.pulsetech-avatar__image').forEach((image) => {
+	const show = () => image.classList.add('is-loaded');
+
+	if (image.complete && image.naturalWidth > 0) {
+		show();
+	} else {
+		image.addEventListener('load', show, { once: true });
+	}
+});
+
 // Without the clipboard (an insecure origin) the button stays hidden. It copies
 // the core shortlink, which redirects to the permalink.
 if (window.navigator.clipboard) {

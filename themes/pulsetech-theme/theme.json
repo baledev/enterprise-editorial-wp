@@ -135,6 +135,7 @@
 				"textSize": "1.0625rem",
 				"titleSize": "clamp(1.875rem, 4vw, 2.625rem)"
 			},
+			"avatar": { "size": "2.75rem" },
 			"borderWidth": { "accent": "4px", "hairline": "1px", "strong": "2px" },
 			"brand": {
 				"email": "#5B6475",

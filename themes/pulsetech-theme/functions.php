@@ -71,6 +71,29 @@ function get_publication_pages(): array {
 }
 
 /**
+ * Initials of a name for the avatar placeholder: the first letter of the first
+ * and of the last word.
+ *
+ * @param string $name Display name.
+ * @return string Up to two upper-case letters, or an empty string.
+ */
+function get_initials( string $name ): string {
+	$words = preg_split( '/\s+/u', trim( $name ), -1, PREG_SPLIT_NO_EMPTY );
+
+	if ( ! is_array( $words ) || [] === $words ) {
+		return '';
+	}
+
+	$letters = mb_substr( $words[0], 0, 1 );
+
+	if ( count( $words ) > 1 ) {
+		$letters .= mb_substr( $words[ count( $words ) - 1 ], 0, 1 );
+	}
+
+	return mb_strtoupper( $letters );
+}
+
+/**
  * Share channels of an article: plain intent URLs, with no script or SDK.
  *
  * The URL and the title are percent-encoded, so that `mailto:` and the
