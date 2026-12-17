@@ -230,17 +230,16 @@
 }
 
 /*
- * The Share button sits beside the author, out of the flow, so that its height
- * adds no space between the author and the dates. The author line leaves room
- * for it.
+ * The Share button sits out of the flow, centred on the avatar and the text
+ * block, so that its height adds no space between the author and the dates. The
+ * author line leaves room for it.
  */
 .pulsetech-article__byline .pulsetech-share {
-	inset-block-start: var(--wp--preset--spacing--30);
+	inset-block-start: 50%;
 	inset-inline-end: 0;
-
-	/* Centres the taller button on the author line. */
-	margin: calc(-1 * var(--wp--preset--spacing--20)) 0 0;
+	margin: 0;
 	position: absolute;
+	transform: translateY(-50%);
 }
 
 .pulsetech-avatar {
