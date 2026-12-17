@@ -95,6 +95,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Content\TopicColor` | `Content/TopicColor.php` | Colour preset of a topic, stored as term meta |
 | `Editor\AllowedBlocks` | `Editor/AllowedBlocks.php` | Restricts the blocks available when editing a `post` |
 | `Http\CacheHeaders` | `Http/CacheHeaders.php` | Sends `Cache-Control` for pages a shared cache may store (ADR-015) |
+| `Seo\ArticleMeta` | `Seo/ArticleMeta.php` | Prints `NewsArticle` JSON-LD, Open Graph and Twitter Card tags in `wp_head` (ADR 0006) |
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |
 | `PostTypes\GuestAuthor` | `PostTypes/GuestAuthor.php` | Registers the `guest_author` post type |
 | `PostTypes\Campaign` | `PostTypes/Campaign.php` | Placeholder for a `campaign` post type: the file is empty, the class does not exist |
