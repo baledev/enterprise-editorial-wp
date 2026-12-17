@@ -40,6 +40,7 @@ final class AllowedBlocks implements ModuleInterface {
 		'pulsetech/tldr',
 		'pulsetech/table-of-contents',
 		'pulsetech/ad-slot',
+		'pulsetech/sponsored-label',
 	];
 
 	/**

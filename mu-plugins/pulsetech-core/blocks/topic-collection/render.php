@@ -12,6 +12,7 @@
 
 use PulseTech\Core\Content\CodeSample;
 use PulseTech\Core\Content\ShownPosts;
+use PulseTech\Core\Content\Sponsored;
 use PulseTech\Core\Content\TopicColor;
 use PulseTech\Core\Taxonomies\Flag;
 
@@ -43,8 +44,6 @@ if ( $inherit ) {
 	$collection = clone $GLOBALS['wp_query'];
 	$collection->rewind_posts();
 } else {
-	$permalinks = get_option( 'permalink_structure' );
-
 	$query_args = [
 		'post_type'              => 'post',
 		'post_status'            => 'publish',
@@ -53,8 +52,8 @@ if ( $inherit ) {
 		'ignore_sticky_posts'    => true,
 		// Extra posts replace the skipped ones; filtering here avoids post__not_in.
 		'posts_per_page'         => $per_page + count( $shown ),
-		// Terms are needed for the topic labels and for a %category% permalink.
-		'update_post_term_cache' => $has_labels || ( is_string( $permalinks ) && str_contains( $permalinks, '%category%' ) ),
+		// Terms are needed for the sponsored label, the topic labels and a %category% permalink.
+		'update_post_term_cache' => true,
 	];
 
 	$tax_query = [];
@@ -201,6 +200,9 @@ if ( $inherit && $collection->max_num_pages > 1 ) {
 					<pre class="pt-topics__code" tabindex="0"><code><?php echo esc_html( $code ); ?></code></pre>
 				<?php endif; ?>
 				<div class="pt-topics__body">
+					<?php if ( Sponsored::is_sponsored( (int) get_the_ID() ) ) : ?>
+						<?php echo wp_kses_post( Sponsored::label( 'pt-topics__sponsored' ) ); ?>
+					<?php endif; ?>
 					<?php
 					if ( $topic instanceof WP_Term ) :
 						$color = TopicColor::preset( $topic );

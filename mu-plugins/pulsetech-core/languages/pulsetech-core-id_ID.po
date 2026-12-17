@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Indonesian\n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-17T03:57:53+00:00\n"
+"PO-Revision-Date: 2026-12-17T04:12:10+00:00\n"
 "POT-Creation-Date: 2026-12-16T16:47:29+00:00\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Project-Id-Version: \n"
@@ -54,7 +54,7 @@ msgstr "Artikel terkait"
 msgid "In this article"
 msgstr "Dalam artikel ini"
 
-#: blocks/topic-collection/render.php:261
+#: blocks/topic-collection/render.php:263
 msgid "Story pages"
 msgstr "Halaman artikel"
 
@@ -62,18 +62,24 @@ msgstr "Halaman artikel"
 msgid "PulseTech Core is not running because its Composer dependencies are missing. In wp-content/mu-plugins/pulsetech-core, run:"
 msgstr "PulseTech Core tidak berjalan karena dependensi Composer belum terpasang. Di wp-content/mu-plugins/pulsetech-core, jalankan:"
 
-#: src/Content/GuestAuthors.php:160
-#: src/Content/GuestAuthors.php:196
+#: src/Content/GuestAuthors.php:158
+#: src/Content/GuestAuthors.php:194
 msgid "Guest authors"
 msgstr "Penulis tamu"
 
-#: src/Content/GuestAuthors.php:191
+#: src/Content/GuestAuthors.php:189
 msgid "No published guest authors yet."
 msgstr "Belum ada penulis tamu yang terbit."
 
-#: src/Content/GuestAuthors.php:195
+#: src/Content/GuestAuthors.php:193
 msgid "Credited in the byline before the post author. The post author still owns the article."
 msgstr "Dicantumkan di byline sebelum penulis pos. Penulis pos tetap pemilik artikel."
+
+#: src/Content/Sponsored.php:41
+#: src/Taxonomies/Flag.php:114
+#: blocks/sponsored-label/index.js:9
+msgid "Sponsored"
+msgstr "Bersponsor"
 
 #: src/Content/TopicColor.php:95
 #: src/Content/TopicColor.php:111
@@ -484,6 +490,16 @@ msgstr "Artikel terkait"
 msgctxt "block description"
 msgid "Other articles with the same topic."
 msgstr "Artikel lain dengan topik yang sama."
+
+#: blocks/sponsored-label/block.json
+msgctxt "block title"
+msgid "Sponsored Label"
+msgstr "Label Bersponsor"
+
+#: blocks/sponsored-label/block.json
+msgctxt "block description"
+msgid "Shows a \"Sponsored\" label when the article has the sponsored flag."
+msgstr "Menampilkan label \"Bersponsor\" bila artikel memiliki flag sponsored."
 
 #: blocks/table-of-contents/block.json
 msgctxt "block title"

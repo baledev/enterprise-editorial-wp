@@ -108,9 +108,10 @@ final class Flag extends AbstractTaxonomy {
 	 */
 	public static function create_terms(): void {
 		$flags = [
-			'featured' => __( 'Featured', 'pulsetech-core' ),
-			'opinion'  => __( 'Opinion', 'pulsetech-core' ),
-			'tutorial' => __( 'Tutorial', 'pulsetech-core' ),
+			'featured'  => __( 'Featured', 'pulsetech-core' ),
+			'opinion'   => __( 'Opinion', 'pulsetech-core' ),
+			'tutorial'  => __( 'Tutorial', 'pulsetech-core' ),
+			'sponsored' => __( 'Sponsored', 'pulsetech-core' ),
 		];
 
 		foreach ( $flags as $slug => $name ) {

@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pulsetech/sponsored-label",
+	"title": "Sponsored Label",
+	"category": "pulsetech",
+	"icon": "megaphone",
+	"description": "Shows a \"Sponsored\" label when the article has the sponsored flag.",
+	"textdomain": "pulsetech-core",
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

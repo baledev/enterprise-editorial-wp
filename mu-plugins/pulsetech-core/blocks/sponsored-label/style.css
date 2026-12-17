@@ -1,0 +1,17 @@
+/* Same pair as the surface sections: it follows the dark mode mapping. */
+.pt-sponsored {
+	background: var(--wp--preset--color--surface);
+	border: var(--wp--custom--border-width--hairline) solid var(--wp--preset--color--foreground);
+	border-radius: var(--wp--custom--radius);
+	color: var(--wp--preset--color--foreground);
+	display: inline-block;
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	padding: var(--wp--preset--spacing--20);
+	text-transform: uppercase;
+}
+
+.wp-block-pulsetech-sponsored-label {
+	margin-block: 0;
+}

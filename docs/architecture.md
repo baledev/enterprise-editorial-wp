@@ -58,6 +58,7 @@ The theme never calls plugin classes. The two integrate through WordPress hooks,
 │       │   ├── headline-ticker/    # pulsetech/headline-ticker (dynamic, view script)
 │       │   ├── hero-editorial/     # pulsetech/hero-editorial (static)
 │       │   ├── related-posts/      # pulsetech/related-posts (dynamic)
+│       │   ├── sponsored-label/    # pulsetech/sponsored-label (dynamic)
 │       │   ├── table-of-contents/  # pulsetech/table-of-contents (dynamic, view script)
 │       │   ├── tldr/               # pulsetech/tldr (static, InnerBlocks)
 │       │   └── topic-collection/   # pulsetech/topic-collection (dynamic)
@@ -92,6 +93,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Content\CodeSample` | `Content/CodeSample.php` | First code block of an article, previewed by Topic Collection (not a module) |
 | `Content\GuestAuthors` | `Content/GuestAuthors.php` | Post meta, editor box and byline for guest authors (ADR 0007) |
 | `Content\Headings` | `Content/Headings.php` | Gives the H2 headings of article content the IDs that the table of contents links to |
+| `Content\Sponsored` | `Content/Sponsored.php` | Reads the `sponsored` flag and builds the label (not a module) |
 | `Content\ShownPosts` | `Content/ShownPosts.php` | Remembers the articles that collection blocks printed in this request (not a module) |
 | `Content\TopicColor` | `Content/TopicColor.php` | Colour preset of a topic, stored as term meta |
 | `Editor\AllowedBlocks` | `Editor/AllowedBlocks.php` | Restricts the blocks available when editing a `post` |
@@ -99,7 +101,7 @@ The plugin namespace is `PulseTech\Core`, mapped to `src/` by PSR-4 in `mu-plugi
 | `Seo\ArticleMeta` | `Seo/ArticleMeta.php` | Prints `NewsArticle` JSON-LD, Open Graph and Twitter Card tags in `wp_head` (ADR 0006) |
 | `Rest\ArticlesController` | `Rest/ArticlesController.php` | `pulsetech/v1` routes: articles by topic, pin an article (ADR-016) |
 | `PostTypes\GuestAuthor` | `PostTypes/GuestAuthor.php` | Registers the `guest_author` post type, linked to articles by `Content\GuestAuthors` |
-| `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`, `tutorial`) for `post` |
+| `Taxonomies\Flag` | `Taxonomies/Flag.php` | Registers the `pt_flag` taxonomy (`featured`, `opinion`, `tutorial`, `sponsored`) for `post` |
 | `Taxonomies\Topic` | `Taxonomies/Topic.php` | Registers the `topic` taxonomy for `post` |
 
 A component is a module: a class under `src/` that implements `TenupFramework\ModuleInterface`. It is discovered and registered without any wiring (ADR-019). The entry point `plugin.php` only guards `ABSPATH`, loads the Composer autoloader and hands over to `Plugin`.
